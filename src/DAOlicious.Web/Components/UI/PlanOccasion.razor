@@ -20,7 +20,7 @@
             <PlanTimelineSheet View="view" Today="Today" />
             @if (view.Courses.Count > 0)
             {
-                <a href="@DAOlicious.Web.Components.Pages.MenuBookletPage.OccasionHref(occasion.Id)" class="btn btn--quiet btn--sm" aria-label="@T["Booklet.Card.Label", occasion.Name]"><Icon Name="printer" />@T["Booklet.Card"]</a>
+                <MenuTile Day="Day" Meals="Dishes" View="view" />
             }
             @if (!Past)
             {
@@ -86,6 +86,9 @@
 
     /// <summary>The day's occasions with their timelines.</summary>
     [Parameter] public IReadOnlyList<OccasionView> Occasions { get; set; } = [];
+
+    /// <summary>The day's dishes, for the menu card.</summary>
+    [Parameter] public IReadOnlyList<ShownMeal> Dishes { get; set; } = [];
 
     /// <summary>Whether the day can still be planned.</summary>
     [Parameter] public bool CanPlan { get; set; }

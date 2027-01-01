@@ -5,6 +5,7 @@
 @using DAOlicious.Web.Recipes
 @inject CookbookBuilder Builder
 @inject CookbookStore Books
+@inject RecipePhotoFiles Files
 @inject MenuDesignStore Designs
 @inject DAOlicious.Web.Import.DraftReading Reading
 @inject DAOlicious.Web.Import.DraftStore Drafts
@@ -15,7 +16,7 @@
 @inject NavigationManager Nav
 
 <PageTitle>@T["Page.Title", T["Cookbook.Heading"]]</PageTitle>
-<HeadContent><link rel="stylesheet" href="@Assets["css/pages/menu-booklet.css"]" /><link rel="stylesheet" href="@Assets["css/pages/menu-designs.css"]" /><link rel="stylesheet" href="@Assets["css/pages/cookbook.css"]" /></HeadContent>
+<HeadContent><link rel="stylesheet" href="@Assets["css/pages/menu-cover.css"]" /><link rel="stylesheet" href="@Assets["css/pages/menu-booklet.css"]" /><link rel="stylesheet" href="@Assets["css/pages/menu-designs.css"]" /><link rel="stylesheet" href="@Assets["css/pages/cookbook.css"]" /></HeadContent>
 
 @* The household's cookbook to print (docs/features/printed-cookbook.md): its favourites as sheets of
    paper, in the looks and with the recipe sheet of the printed menu. *@
@@ -206,17 +207,17 @@ else
     private bool _designing;
     private bool _designFailed;
 
-    private List<CookbookRecipe> Covers => [.. _print.Recipes.Where(r => r.Sheet.Image is not null)];
+    private List<CookbookRecipe> Covers => [.. _print.Recipes.Where(r => Files.FillsASheet(r.Sheet.Image))];
 
     /// <summary>
     /// What an option of the cover stores. The usual one stores nothing, so a later own photo can still take its place;
-    /// in a gift that may not print the photo of the chosen cover, it stands for that choice, which is still good for "For us".
+    /// where the chosen cover cannot be shown (a gift may not print its photo, or that is too small), it stands for that choice, which can be good again later.
     /// </summary>
     private string CoverValue(CookbookRecipe recipe) =>
         recipe.Id == _book.Cover || recipe != _print.UsualCover ? recipe.Id : KeptCover ?? "";
 
     private string? KeptCover =>
-        _book.Gift && _print.Cover?.Id != _book.Cover ? _print.Choices.FirstOrDefault(c => c.Included && c.Id == _book.Cover)?.Id : null;
+        _print.Cover?.Id != _book.Cover ? _print.Choices.FirstOrDefault(c => c.Included && c.Id == _book.Cover)?.Id : null;
 
     protected override void OnParametersSet()
     {

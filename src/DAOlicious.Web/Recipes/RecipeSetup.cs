@@ -23,6 +23,7 @@ public static class RecipeSetup
         // each of these resolves per request like the household's stores.
         _ = services.AddSingleton(new SharedRecipes(
             dbPath, Path.Combine(Path.GetDirectoryName(dbPath)!, RecipePhotoStore.FolderName)));
+        _ = services.AddTransient<RecipePhotoFiles>();
         // With the household's substitute experience and its picks per recipe: every reader picks the same substitute;
         // with its own version of a recipe as the text every reader shows. A dish of the culinary journey opens before it is taken.
         _ = services.AddTransient<IRecipeQuery>(sp => new RankedRecipeQuery(

@@ -89,14 +89,13 @@ public sealed record MenuBooklet(
     IReadOnlyList<MenuCooking> Recipes,
     IReadOnlyList<(string Department, IReadOnlyList<ShoppingLine> Lines)> Shopping)
 {
-    /// <summary>The overview's photo, from the first dish that has one; null when the dishes need the room themselves.</summary>
-    public string? Photo
+    /// <summary>The overview's photo, from the first dish with a large one; null when the dishes need the room themselves.</summary>
+    /// <param name="files">The photos' files, which say how large they are.</param>
+    public string? PhotoFrom(RecipePhotoFiles files)
     {
-        get
-        {
-            var dishes = Days.SelectMany(d => d.Dishes).ToList();
-            return dishes.Count > 10 ? null : dishes.Select(d => d.Image).FirstOrDefault(i => i is not null);
-        }
+        ArgumentNullException.ThrowIfNull(files);
+        var dishes = Days.SelectMany(d => d.Dishes).ToList();
+        return dishes.Count > 10 ? null : dishes.Select(d => d.Image).FirstOrDefault(files.FillsASheet);
     }
 }
 

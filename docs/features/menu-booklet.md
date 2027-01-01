@@ -7,7 +7,9 @@ by day, one sheet per recipe and the shopping list.
 1. **The menu is the plan.** Dishes come from the planned meals of the chosen days; there is no
    second list to keep. The printer button of `/week` opens the week, cut to the days that
    have dishes (from today on, while any are left). "Menu card" on an occasion
-   ([occasions.md](occasions.md)) opens only that meal as a card with its courses.
+   ([occasions.md](occasions.md)) opens only that meal as a card with its courses; the link shows that
+   card itself, small (`MenuTile`). A day with several dishes at one meal has the same tile for the
+   whole day, lunch and dinner alone do not.
 2. **The address holds the choice** (`from`, `to`, `occasion`, `title`, `show`, `design`, `tolerance`). A menu
    covers at most 14 days (`MenuRange`). When the two days cross or lie too far apart, the one
    just changed stays and the other moves along (`was` carries the first day shown before).
@@ -63,9 +65,9 @@ by day, one sheet per recipe and the shopping list.
     the picture itself (`js/menu-photos.js`) and ends in the paper's white. A dark photo (its lower
     corners decide) would turn to grey fog on the way: it runs into its own dark instead, and the name stands on it in white. A long recipe (over 20 lines) has photo and ingredients on
     one sheet and the steps on the next. A photo narrower than 800 px takes the top right
-    corner instead of blurring, and melts towards the name beside it as well; the overview leaves it out. Without a photo the design's drawing takes the corner, in the plain
+    corner instead of blurring, and melts towards the name beside it as well; the overview takes the next dish with a large one (`RecipePhotoFiles.FillsASheet`, so the tile in the week agrees). Without a photo the design's drawing takes the corner, in the plain
     design the recipe's number, large; short recipes get larger text. The overview has the drawing, or
-    in the plain design the first dish's photo. The card for the table has no photo, in the plain
+    in the plain design the first dish's large photo. The card for the table has no photo, in the plain
     design its day as the number. Printing waits up to four seconds for photos still loading or melting. Without script a photo ends in a straight edge.
 11. **One sentence designs it** (`MenuOwnDesign`, `menu-designs.json`, `MenuDesignStore`): the field right below the
     first sheet takes "Grandma's 80th, lavender" and later changes such as "less playful"; examples are there to

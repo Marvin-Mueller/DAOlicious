@@ -1000,6 +1000,8 @@
   "Booklet.Title": "Menü drucken",
   "Booklet.Card": "Menükarte",
   "Booklet.Card.Label": "Menükarte für {0}",
+  "Booklet.Day": "Menü",
+  "Booklet.Day.Label": "Menü für {0}",
   "Booklet.Name.Default": "Unser Menü",
   "Booklet.From": "Von",
   "Booklet.To": "Bis",

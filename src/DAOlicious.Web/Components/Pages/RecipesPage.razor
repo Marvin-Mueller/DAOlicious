@@ -14,6 +14,7 @@
 @inject HouseholdTaste Taste
 
 <PageTitle>@T["Page.Title", T["Nav.Recipes"]]</PageTitle>
+<HeadContent><link rel="stylesheet" href="@Assets["css/pages/menu-cover.css"]" /></HeadContent>
 
 <div class="page-toolbar page-toolbar--home">
     <header class="page-header">
@@ -85,7 +86,7 @@ else if (_dietUnknown > 0)
         }
         @if (LeadsToTheBook)
         {
-            <CookbookCard />
+            <CookbookCard Source="_source" />
         }
     </div>
 }
@@ -197,6 +198,7 @@ else
         ? _view.FilterCount == 1
         : _view.FilterCount == 0 && _extras.Values.Any(e => e is { Favorite: true, DeletedAt: null }));
     private RecipeListView _view = new();
+    private RecipeListSource? _source;
     private IReadOnlyDictionary<string, RecipeExtras> _extras = new Dictionary<string, RecipeExtras>();
     private int _total;
     private DAOlicious.Data.RecipeDetail? _deleted;
@@ -264,6 +266,7 @@ else
         try
         {
             var source = RecipeListSource.Load(RecipeQuery, Extras, _audience, ShowRed, T.Language.Content);
+            _source = source;
             _extras = source.Extras;
             var evaluated = source.Recipes;
             _total = evaluated.Count;

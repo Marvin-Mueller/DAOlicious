@@ -66,9 +66,13 @@ internal sealed class FakeRecipeQuery : IRecipeQuery
     public Dictionary<(string Id, string Language), string> TranslatedTitles { get; } = [];
 
     /// <inheritdoc/>
-    public IReadOnlyList<RecipeListItem> Query(RecipeFilter filter) => Failure is { } failure ? throw failure : Items;
+    public IReadOnlyList<RecipeListItem> Query(RecipeFilter filter) =>
+        Failure is { } failure ? throw failure : [.. Items.Where(i => !(HidesRed && filter.HideRed && i.Verdict == Verdict.Red))];
 
-    /// <summary>What <see cref="Query"/> returns, whatever the filter (empty by default).</summary>
+    /// <summary>Whether <see cref="Query"/> leaves out red recipes when asked to.</summary>
+    public bool HidesRed { get; set; }
+
+    /// <summary>What <see cref="Query"/> returns; only <see cref="HidesRed"/> filters it (empty by default).</summary>
     public List<RecipeListItem> Items { get; } = [];
 
     /// <summary>What <see cref="IngredientDepartments"/> returns (empty by default); throws <see cref="Failure"/> when set.</summary>
