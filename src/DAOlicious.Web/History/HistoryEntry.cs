@@ -34,6 +34,9 @@ public enum HistorySource
 
     /// <summary>A meal read from a photo went into one person's diary.</summary>
     Meal = 9,
+
+    /// <summary>The scan of an export slip marked it as stamped.</summary>
+    Slip = 10,
 }
 
 /// <summary>One row of a store before and after; null = the row was not there.</summary>

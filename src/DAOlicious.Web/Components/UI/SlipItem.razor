@@ -1,14 +1,19 @@
 @using DAOlicious.Web.Shopping.Abroad
 @using DAOlicious.Web.Shopping.Currencies
 @inject BorderView Border
-@* One export slip: shop, purchase and what comes back, and its two steps as chips that a second tap takes back. *@
+@* One export slip: shop, purchase and what comes back, and its steps as chips that a second tap
+   takes back. One in the customs app needs no stamp. *@
 @if (Border.RuleOf(Slip) is { } rule)
 {
     <li class="slip" data-testid="export-slip">
         <span class="slip__shop">@Slip.Market</span>
         <span class="slip__refund"><span aria-hidden="true">@T["Shopping.Slips.Refund", Back]</span><span class="visually-hidden">@T["Shopping.Slips.Refund.Spoken", Back]</span></span>
         <span class="slip__meta">@Day(Slip.Day) · @Text(Slip.Amount)</span>
-        @if (Slip.StampedAt is null)
+        @if (Slip is { Digital: true, RedeemedAt: null } && Border.IsNew(Slip))
+        {
+            <span class="slip__meta slip__until">@T["Shopping.Slips.Announce"]</span>
+        }
+        else if (Slip is { Digital: false, StampedAt: null })
         {
             <span class="slip__meta slip__until">@T["Shopping.Slips.Until", Day(rule.LastDay(Slip.Day))]</span>
         }
@@ -19,16 +24,27 @@
             {
                 <input type="hidden" name="@ShoppingPriceEndpoints.NotedParam" value="@noted" />
             }
-            <button type="submit" class="chip slip__step" name="stamped" value="@(Slip.StampedAt is null ? "1" : "0")" aria-pressed="@Pressed(Slip.StampedAt)"><Icon Name="stamp" />@T["Shopping.Slips.Stamped"]</button>
-            @if (Slip.StampedAt is not null)
+            @if (Slip.Digital || (rule.Digital is not null && Slip.StampedAt is null && !OnPaper))
+            {
+                <button type="submit" class="chip slip__step" name="digital" value="@(Slip.Digital ? "0" : "1")" aria-pressed="@(Slip.Digital ? "true" : "false")"><Icon Name="phone" />@T["Shopping.Slips.Digital"]</button>
+            }
+            @if (!Slip.Digital)
+            {
+                <button type="submit" class="chip slip__step" name="stamped" value="@(Slip.StampedAt is null ? "1" : "0")" aria-pressed="@Pressed(Slip.StampedAt)"><Icon Name="stamp" />@T["Shopping.Slips.Stamped"]</button>
+            }
+            @if (Slip.Digital || Slip.StampedAt is not null)
             {
                 <button type="submit" class="chip slip__step" name="redeemed" value="@(Slip.RedeemedAt is null ? "1" : "0")" aria-pressed="@Pressed(Slip.RedeemedAt)"><Icon Name="coins" />@T["Shopping.Slips.Redeemed"]</button>
             }
-            else
+            else if (!OnPaper)
             {
                 <button type="submit" class="btn btn--quiet" name="remove" value="1" aria-label="@T["Shopping.Slips.None.Of", Slip.Market, Day(Slip.Day)]">@T["Shopping.Slips.None"]</button>
             }
         </form>
+        @if (!OnPaper && Slip is { Digital: false, StampedAt: null })
+        {
+            <DigitalSlipHint MarketId="@Slip.MarketId" />
+        }
     </li>
 }
 
@@ -38,6 +54,9 @@
 
     /// <summary>Set on the page after a receipt, so a tap comes back there: how many prices were noted.</summary>
     [Parameter] public int? Noted { get; set; }
+
+    /// <summary>The paper was just scanned, so it exists and is not digital.</summary>
+    [Parameter] public bool OnPaper { get; set; }
 
     private string Back => Text(Border.Refund([Slip]));
 

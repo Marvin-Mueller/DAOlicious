@@ -79,7 +79,8 @@ public sealed partial record AllowanceGroup(
 /// <param name="Vat">The country's reduced VAT in percent: most food, and the least a net value can differ from the price paid.</param>
 /// <param name="Months">The goods must leave the country by the end of this many months after the month of purchase.</param>
 /// <param name="Source">Official page.</param>
-public sealed record ExportSlipRule(decimal Over, string Symbol, DateOnly? Until, decimal Vat, int Months, Uri Source)
+/// <param name="Digital">The slip without a stamp, where the country has one.</param>
+public sealed record ExportSlipRule(decimal Over, string Symbol, DateOnly? Until, decimal Vat, int Months, Uri Source, DigitalSlipRule? Digital = null)
 {
     /// <summary>Last day to have a slip stamped for what was bought on that day.</summary>
     public DateOnly LastDay(DateOnly bought) => new DateOnly(bought.Year, bought.Month, 1).AddMonths(Months + 1).AddDays(-1);
@@ -90,6 +91,13 @@ public sealed record ExportSlipRule(decimal Over, string Symbol, DateOnly? Until
     /// <summary>Whether the rule still holds on that day.</summary>
     public bool Holds(DateOnly day) => Until is not { } until || day <= until;
 }
+
+/// <summary>The slip in an app of the customs office: it sees the border crossing itself, so nothing is stamped.</summary>
+/// <param name="App">Official page of the app.</param>
+/// <param name="Chains">Chains with branches that take part; only the shop itself knows for sure.</param>
+/// <param name="Checked">When the chains were looked up.</param>
+/// <param name="Source">Where they were published.</param>
+public sealed record DigitalSlipRule(Uri App, IReadOnlyList<string> Chains, DateOnly Checked, Uri Source);
 
 /// <summary>A dated exchange rate, good enough for an estimate.</summary>
 /// <param name="Euro">One euro in the home currency.</param>

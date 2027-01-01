@@ -32,6 +32,9 @@
 .slip__shop { font: var(--type-headline); overflow-wrap: anywhere; }
 .slip__meta { color: var(--color-text-2); font: var(--type-footnote); }
 .slip__until { text-align: end; }
+.slip__steps .btn { padding-inline: var(--space-2); }
+.slip__app { display: inline-flex; grid-column: 1 / -1; gap: var(--space-2); align-items: center; min-height: var(--tap-min); font: var(--type-footnote); }
+.slip__app .icon { width: 1.25rem; height: 1.25rem; }
 .slip__steps { grid-column: 1 / -1; align-items: center; margin-top: var(--space-1); }
 
 /* A tap brings the stamp down: the symbol tilts and grows a little. */

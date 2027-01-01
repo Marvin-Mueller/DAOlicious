@@ -38,7 +38,7 @@ public static class HistoryText
         ArgumentNullException.ThrowIfNull(entry);
         return entry.Source switch
         {
-            HistorySource.RecipeAdded or HistorySource.Meal => null,
+            HistorySource.RecipeAdded or HistorySource.Meal or HistorySource.Slip => null,
             HistorySource.RecipeOnList or HistorySource.WeekOnList => Keys(entry, "list", IsBought),
             HistorySource.Receipt => Keys(entry, "prices", c => c.After is not null),
             HistorySource.Cooked => Keys(entry, "pantry", _ => true),
@@ -58,6 +58,7 @@ public static class HistoryText
             HistorySource.Receipt => t.Plural("History.Prices", Count(entry) ?? 0),
             HistorySource.Cooked => t["History.Used.Count", Count(entry) ?? 0],
             HistorySource.Meal => t["History.Diary"],
+            HistorySource.Slip => t["History.Slip"],
             HistorySource.Restock => t["History.Restock"],
             HistorySource.PutAway or HistorySource.Scan or HistorySource.None or _ => entry.Changes.Any(c => c.Store == "pantry") ? t["History.ToPantry"] : t["History.OnList"],
         };
@@ -74,6 +75,7 @@ public static class HistoryText
             HistorySource.Cooked => "utensils",
             HistorySource.Restock => "refresh",
             HistorySource.Meal => "notebook",
+            HistorySource.Slip => "stamp",
             HistorySource.PutAway => "home",
             HistorySource.RecipeOnList or HistorySource.WeekOnList or HistorySource.Scan or HistorySource.None or _ =>
                 entry.Changes.Any(c => c.Store == "pantry") ? "home" : "bag",

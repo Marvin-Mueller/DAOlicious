@@ -130,6 +130,10 @@
             }
         </ul>
     }
+    @if (count.Shops.FirstOrDefault(s => Border.DigitalFor(s.Id) is not null) is { } app)
+    {
+        <DigitalSlipHint MarketId="@app.Id" />
+    }
     <details class="fold abroad__all" data-keep-open="shop-abroad">
         <summary class="fold__summary"><span>@T["Shopping.Abroad.Free"]</span><Icon Name="chevron-down" Class="fold__chevron" /></summary>
         <ul class="abroad__rules">

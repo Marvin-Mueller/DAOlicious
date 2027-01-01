@@ -40,9 +40,23 @@ public sealed class BorderView(
     /// and an unstamped one only while the goods may still leave.
     /// </summary>
     public IReadOnlyList<ExportSlip> Slips => field ??= [.. slips.All().Where(s => s.Earns && RuleOf(s) is { } rule
-        && (s.RedeemedAt is { } done ? audiences.LocalDate(done) == audiences.Today() : s.StampedAt is not null || audiences.Today() <= rule.LastDay(s.Day)))];
+        && (s.RedeemedAt is { } done ? audiences.LocalDate(done) == audiences.Today() : s.Waits || audiences.Today() <= rule.LastDay(s.Day)))];
 
-    /// <summary>Stamped slips of the shops of this trip; one from today belongs to the purchase just made and waits for the next trip.</summary>
+    /// <summary>What still has to happen at the border: paper without its stamp, and on the day of the purchase the customs app.</summary>
+    public IReadOnlyList<ExportSlip> ToExport => [.. Slips.Where(s => s.RedeemedAt is null && (s.Digital ? IsNew(s) : s.StampedAt is null))];
+
+    /// <summary>Bought today, so the goods are still on the way home.</summary>
+    public bool IsNew(ExportSlip slip) => slip?.Day == audiences.Today();
+
+    /// <summary>The digital slip, for a shop whose chain takes part and that never gave one here; else null.</summary>
+    public DigitalSlipRule? DigitalFor(string marketId) =>
+        markets.Favourites().FirstOrDefault(m => m.Id == marketId) is { } shop && MarketCountry.Of(shop) is { } country
+            && ExportSlip.RuleOf(country, Home)?.Digital is { } digital && digital.Chains.Contains(shop.Chain)
+            && !slips.All().Any(s => s.MarketId == marketId && s.Digital)
+                ? digital
+                : null;
+
+    /// <summary>Slips to redeem at the shops of this trip; one from today belongs to the purchase just made and waits for the next trip.</summary>
     public IReadOnlyList<ExportSlip> SlipsOfTrip
     {
         get
@@ -70,8 +84,8 @@ public sealed class BorderView(
     public BorderShop? BetterInCash => Count?.Shops.FirstOrDefault(shop => shop is { Paid: false, Reached: true }
         && shop.Sum - Refund(SlipsOfTrip.Where(s => s.MarketId == shop.Id)) <= shop.Over);
 
-    /// <summary>What to take along on this trip; empty once shopping has begun, then it is too late.</summary>
-    public IReadOnlyList<string> ToTake => SlipsOfTrip.Count > 0 && !Shopping ? TakeAlong.For(list.GetAll()) : [];
+    /// <summary>What to take along on this trip for slips on paper; empty once shopping has begun, then it is too late.</summary>
+    public IReadOnlyList<string> ToTake => SlipsOfTrip.Any(s => !s.Digital) && !Shopping ? TakeAlong.For(list.GetAll()) : [];
 
     /// <summary>What of it is packed.</summary>
     public IReadOnlyList<string> Packed => TakeAlong.Packed(trips.Get(), TakeAlong.Since(list.TripStartedAt(), time.GetUtcNow()));

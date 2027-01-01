@@ -38,11 +38,11 @@
 {
     <div class="slips" data-tour="shop-slips">
         <button type="button" class="slips__row" popovertarget="@SheetId" aria-haspopup="dialog">
-            <span class="visually-hidden">@T["Shopping.Slips.Title"], @T["Shopping.Slips.Spoken", _shown.Count(s => s.StampedAt is null), _shown.Count(s => s.Waits)]</span>
+            <span class="visually-hidden">@T["Shopping.Slips.Title"], @T["Shopping.Slips.Spoken", _shown.Count(s => !s.Waits), _shown.Count(s => s.Waits)]</span>
             <span class="slips__icons" aria-hidden="true">
                 @foreach (var slip in _shown.Take(MaxSymbols))
                 {
-                    <span data-stamped="@(slip.StampedAt is null ? null : "")"><Icon Name="@(slip.StampedAt is null ? "receipt" : "stamp")" /></span>
+                    <span data-stamped="@(slip.Waits ? "" : null)"><Icon Name="@(slip.Digital ? "phone" : slip.StampedAt is null ? "receipt" : "stamp")" /></span>
                 }
                 @if (_shown.Count > MaxSymbols)
                 {
@@ -95,17 +95,18 @@
 
     protected override void OnParametersSet()
     {
-        // The slips of this trip's shops first; without any, those that still need their stamp.
+        // The slips of this trip's shops first; without any, those that still have to cross the border.
         var trip = Border.SlipsOfTrip;
-        _shown = trip.Count > 0 ? trip : [.. Border.Slips.Where(s => s.StampedAt is null)];
+        _shown = trip.Count > 0 ? trip : Border.ToExport;
         _take = Border.ToTake.Any(item => !Border.Packed.Contains(item));
         _trip = trip.Count > 0;
         // The first deadline that runs out.
-        _until = _trip ? null : _shown.Min(s => Border.RuleOf(s)?.LastDay(s.Day));
+        _until = _trip ? null : _shown.Where(s => !s.Digital).Min(s => Border.RuleOf(s)?.LastDay(s.Day));
     }
 
     private string NextStep => this switch
     {
+        { _trip: false } when _shown.All(s => s.Digital) => T["Shopping.Slips.Announce"],
         { _trip: false } => T["Shopping.Slips.Stamp"],
         { _take: true } => T["Shopping.Slips.Title"],
         _ when Border.BetterInCash is not null => T["Shopping.Slips.Cash"],

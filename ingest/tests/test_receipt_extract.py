@@ -110,8 +110,23 @@ def test_photo_is_transcribed_with_one_request(tmp_path: Path) -> None:
     request = client.requests[0]
     assert "loyalty card numbers" in request["system"]
     schema = request["output_config"]["format"]["schema"]
-    assert schema["required"] == ["receipt", "text"]
+    assert schema["required"] == ["receipt", "text", "slip"]
     assert request["messages"][0]["content"][0]["type"] == "image"
+
+
+@pytest.mark.parametrize(
+    ("answer", "stored"),
+    [("stamped", "stamped"), ("open", "open"), ("unsure", "unsure"), ("none", None), ("odd", None)],
+)
+def test_customs_form_says_whether_it_is_stamped(
+    tmp_path: Path, answer: str, stored: str | None
+) -> None:
+    folder = _folder(tmp_path, "01.jpg", _jpeg())
+    client = FakeClient({"receipt": True, "text": "Demo\nTotal 62,35", "slip": answer})
+
+    assert extract_receipt(folder, client=client).get("slip") == stored
+    assert json.loads((folder / "receipt.json").read_text(encoding="utf-8")).get("slip") == stored
+    assert "passport number" in client.requests[0]["system"]
 
 
 def test_not_a_receipt_is_an_error(tmp_path: Path) -> None:

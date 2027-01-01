@@ -5,7 +5,7 @@ namespace DAOlicious.Web.Shopping.Abroad;
 
 /// <summary>
 /// The export slip of one receipt from abroad: stamped at customs on the way home, redeemed at the
-/// same shop on the next visit. Only taps say how far it is, customs cannot be asked.
+/// same shop on the next visit. Taps and a scan of the paper say how far it is, customs cannot be asked.
 /// </summary>
 /// <param name="Id">Id of the slip.</param>
 /// <param name="MarketId">The shop that pays the VAT back.</param>
@@ -18,12 +18,13 @@ namespace DAOlicious.Web.Shopping.Abroad;
 /// <param name="Earns">False for a receipt without a slip (too low, or the shop gave none): it only counts towards what was bought that day.</param>
 /// <param name="Time">Time of day printed on the receipt, when it was read.</param>
 /// <param name="SavedAt">When the receipt was saved: what is ticked at the shop later is not on it. Null in older rows.</param>
+/// <param name="Digital">In the customs app: nothing to stamp and nothing to take along.</param>
 public sealed record ExportSlip(
     string Id, string MarketId, string Market, string Country, DateOnly Day, decimal Amount,
-    DateTimeOffset? StampedAt = null, DateTimeOffset? RedeemedAt = null, bool Earns = true, string? Time = null, DateTimeOffset? SavedAt = null)
+    DateTimeOffset? StampedAt = null, DateTimeOffset? RedeemedAt = null, bool Earns = true, string? Time = null, DateTimeOffset? SavedAt = null, bool Digital = false)
 {
-    /// <summary>Stamped, and the money is still at the shop.</summary>
-    public bool Waits => StampedAt is not null && RedeemedAt is null;
+    /// <summary>Stamped or in the customs app, and the money is still at the shop.</summary>
+    public bool Waits => (Digital || StampedAt is not null) && RedeemedAt is null;
 
     /// <summary>
     /// What a receipt from abroad leaves behind, or null when the shop is at home or nobody knows. Above the
@@ -95,22 +96,28 @@ public sealed class ExportSlipStore(HouseholdFolder household)
                 return read;
             }
 
+            // The way the last slip of this shop went.
+            slip = slip with { Digital = slip.Earns && all.Find(s => s.MarketId == slip.MarketId && s.Earns) is { Digital: true } };
             Save([slip, .. all.Where(s => s.Earns || s.Day.AddDays(PlainDays) >= slip.Day)]);
             return slip;
         }
     }
 
-    /// <summary>Marks a slip as stamped, or takes that back together with "redeemed".</summary>
+    /// <summary>Marks a slip as stamped (so it is on paper), or takes that back together with "redeemed".</summary>
     public void Stamp(string? id, bool stamped, DateTimeOffset at) =>
-        Change(s => s.Id == id, s => stamped ? s with { StampedAt = s.StampedAt ?? at } : s with { StampedAt = null, RedeemedAt = null });
+        Change(s => s.Id == id, s => stamped ? s with { StampedAt = s.StampedAt ?? at, Digital = false } : s with { StampedAt = null, RedeemedAt = null });
+
+    /// <summary>Marks a slip as one in the customs app, or as one on paper again.</summary>
+    public void GoDigital(string? id, bool digital) =>
+        Change(s => s.Id == id, s => s with { Digital = digital, StampedAt = null, RedeemedAt = null });
 
     /// <summary>Marks slips of one shop from before a day as redeemed; what is redeemed was stamped.</summary>
     public void Redeem(string marketId, IReadOnlyCollection<string> ids, DateOnly before, DateTimeOffset at) =>
-        Change(s => s.MarketId == marketId && s.Day < before && s.RedeemedAt is null && ids.Contains(s.Id), s => s with { StampedAt = s.StampedAt ?? at, RedeemedAt = at });
+        Change(s => s.MarketId == marketId && s.Day < before && s.RedeemedAt is null && ids.Contains(s.Id), s => s with { StampedAt = s.StampedAt ?? (s.Digital ? null : at), RedeemedAt = at });
 
     /// <summary>Marks one slip as redeemed, or takes that back.</summary>
     public void Redeem(string? id, bool redeemed, DateTimeOffset at) =>
-        Change(s => s.Id == id, s => redeemed ? s with { StampedAt = s.StampedAt ?? at, RedeemedAt = s.RedeemedAt ?? at } : s with { RedeemedAt = null });
+        Change(s => s.Id == id, s => redeemed ? s with { StampedAt = s.StampedAt ?? (s.Digital ? null : at), RedeemedAt = s.RedeemedAt ?? at } : s with { RedeemedAt = null });
 
     /// <summary>The shop gave no slip; what the receipt came to still counts that day.</summary>
     public void Remove(string? id) => Change(s => s.Id == id, s => s with { Earns = false });
@@ -118,7 +125,7 @@ public sealed class ExportSlipStore(HouseholdFolder household)
     /// <summary>The rows for the history: undoing a receipt takes its slip along, whatever was tapped on it since.</summary>
     internal History.IHistoryRows HistoryRows => new History.HistoryRows<ExportSlip>(
         "slips", _gate, Load, s => s.Id, Save,
-        same: (a, b) => a with { StampedAt = b.StampedAt, RedeemedAt = b.RedeemedAt, Earns = b.Earns, Time = b.Time, SavedAt = b.SavedAt } == b);
+        same: (a, b) => a with { StampedAt = b.StampedAt, RedeemedAt = b.RedeemedAt, Earns = b.Earns, Time = b.Time, SavedAt = b.SavedAt, Digital = b.Digital } == b);
 
     private void Change(Func<ExportSlip, bool> which, Func<ExportSlip, ExportSlip> how)
     {

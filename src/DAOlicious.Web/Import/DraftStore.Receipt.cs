@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using DAOlicious.Web.Shopping.Abroad;
 
 namespace DAOlicious.Web.Import;
 
@@ -28,7 +29,18 @@ public sealed partial class DraftStore
         && File.ReadAllText(Path.Combine(FolderOf(id!), "kind.txt")).Trim() == ReceiptKind;
 
     /// <summary>The text the ingest read from a receipt, or null while it is not read (yet).</summary>
-    public string? ReceiptTextOf(string? id)
+    public string? ReceiptTextOf(string? id) => ReceiptField(id, "text");
+
+    /// <summary>What the customs field shows when the photo is an export slip; null for an ordinary receipt.</summary>
+    public PaperStamp? PaperSlipOf(string? id) => ReceiptField(id, "slip") switch
+    {
+        "stamped" => PaperStamp.Stamped,
+        "open" => PaperStamp.Open,
+        "unsure" => PaperStamp.Unsure,
+        _ => null,
+    };
+
+    private string? ReceiptField(string? id, string name)
     {
         if (!IsReceipt(id))
         {
@@ -38,7 +50,7 @@ public sealed partial class DraftStore
         var file = Path.Combine(FolderOf(id!), "receipt.json");
         try
         {
-            return File.Exists(file) ? (string?)JsonNode.Parse(File.ReadAllText(file))?["text"] : null;
+            return File.Exists(file) ? (string?)JsonNode.Parse(File.ReadAllText(file))?[name] : null;
         }
         catch (System.Text.Json.JsonException)
         {

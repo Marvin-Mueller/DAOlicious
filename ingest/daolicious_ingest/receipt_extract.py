@@ -16,7 +16,8 @@ Design constraints (CLAUDE.md, ADR 0001/0011/0030):
     the date only; loyalty card numbers, payment card digits and cashier names
     are left out. The upload is deleted by the web app once this has run.
 
-Writes ``receipt.json`` (``{"text": ..., "source": "pdf" | "claude"}``) into
+Writes ``receipt.json`` (``{"text": ..., "source": "pdf" | "claude"}``, for a customs form
+also ``"slip": "stamped" | "open" | "unsure"``) into
 the draft folder; the CLI is ``extract_draft`` (``kind.txt`` = ``receipt``).
 """
 
@@ -42,6 +43,9 @@ MAX_TEXT_CHARS = 20_000
 # A text layer shorter than this is a scan with a stray word, not a receipt.
 _MIN_PDF_TEXT_CHARS = 40
 
+# What the customs field of an export slip shows (``DraftStore.PaperSlipOf``).
+SLIP_STATES = ("stamped", "open", "unsure")
+
 _SYSTEM_PROMPT = """\
 You transcribe a shop receipt (photo or PDF) for a household that notes what it paid.
 Write the receipt as plain text, one printed line per line, in the receipt's own
@@ -51,15 +55,25 @@ printed (for example "Vollmilch UHT 1l 1.65"), discounts and deposits on their o
 line, and the total. Leave out loyalty card numbers, payment card digits, cashier
 or staff names, addresses, phone numbers and VAT tables. Do not translate,
 correct or guess anything that is not printed. If it is not a receipt, answer
-with an empty text and receipt false."""
+with an empty text and receipt false.
+
+A form for the VAT refund at customs counts as a receipt too, alone or together with its
+receipt: "Ausfuhr- und Abnehmerbescheinigung", "Ausfuhrkassenzettel", a tax free form.
+If it lists no items, write only the shop, the day of purchase and "Total <amount>", and
+never the buyer's name, address or passport number, nor the date of a stamp. For such a
+form slip says what is in the field for the customs office: "stamped" only when the stamp
+of a customs office is clearly there, "open" when that field is clearly empty, "unsure"
+otherwise. The stamp or signature of the shop does not count. Without such a form slip
+is "none"."""
 
 _OUTPUT_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
         "receipt": {"type": "boolean"},
         "text": {"type": "string"},
+        "slip": {"type": "string", "enum": ["none", *SLIP_STATES]},
     },
-    "required": ["receipt", "text"],
+    "required": ["receipt", "text", "slip"],
     "additionalProperties": False,
 }
 
@@ -105,6 +119,7 @@ def extract_receipt(
     if all(_is_pdf(p) for p in inputs):
         text = "\n".join(t for t in (pdf_text(p) for p in inputs) if t)
     source = "pdf"
+    slip = None
     if len(text) < _MIN_PDF_TEXT_CHARS:
         if client is None:
             raise DraftError("llm_off")
@@ -122,8 +137,11 @@ def extract_receipt(
         if not answer.get("receipt") or not text:
             raise DraftError("not_recipe", "no receipt")
         source = "claude"
+        slip = answer.get("slip")
 
     result = {"text": text[:MAX_TEXT_CHARS], "source": source}
+    if slip in SLIP_STATES:
+        result["slip"] = slip
     (draft_dir / "receipt.json").write_text(
         json.dumps(result, ensure_ascii=False), encoding="utf-8"
     )

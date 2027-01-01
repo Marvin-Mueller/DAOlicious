@@ -16,7 +16,8 @@
    ingredients with the package before anything is rated. A photo without a readable German list says that
    the barcode or that list is needed, and leads to the fields to type it in.
 4. **A receipt goes on to its check against the shopping list.** That page says so when the list is
-   empty.
+   empty. A form for the VAT refund counts as a receipt: with its customs stamp it marks the export slip it
+   belongs to at once, with one message and an undo ([plan](../plans/shopping-abroad.md), stage 3).
 5. **A QR code with a link is shown, never opened.** Its page is not read before "Add". Packages carry QR
    codes with advertising, so a barcode in the picture wins, and a QR code counts only after about a
    second without one. On `/import` barcodes are ignored and QR codes read. An

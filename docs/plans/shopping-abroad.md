@@ -1,6 +1,6 @@
 # Shopping abroad: allowances, export slips, stocking up
 
-> Stages 1, 2, 2a, 2b, 3a and 4 are built. The other stages are open.
+> Stages 1 to 4 are built, except the reminder before leaving (3c). Stage 5 is open.
 
 ## Problem
 Households near a border often shop on the other side. What they may bring home free of duty, from which
@@ -42,7 +42,8 @@ same sheet at any time. No new page.
 | 2c | The same by kind of food (2-4) | open |
 | 2b | Several purchases in a day: one total, each receipt above the slip's limit | built |
 | 3a | Export slips by themselves from a receipt, with deadline: open, stamped, redeemed; what to take along; the question at the next receipt | built |
-| 3b | Reading the stamped slip with the round button, the digital slip, the reminder before leaving | open |
+| 3b | Reading the stamped slip with the round button, the digital slip | built |
+| 3c | The reminder before leaving | open: needs the day of a trip, which the app does not know yet |
 | 4 | What to stock up on, how much and when | open |
 | 5 | Is the trip worth it, holidays abroad, cold chain | open |
 
@@ -130,7 +131,7 @@ The app cannot learn from customs what became of a slip.
 - **Open:** created by itself when a receipt above the limit from a market abroad is saved. What counts is the
   printed total, without one the sum of the lines. The page after saving shows the slip with "Stamped" and
   "No slip". Undoing the receipt in the history takes the slip along.
-- **Stamped:** one tap, a second tap takes it back (3b: scan the slip with the round button).
+- **Stamped:** one tap, a second tap takes it back, or the scan of the slip (below).
 - **Redeemed:** one tap, or the receipt check asks in one switch, only when older slips of this
   shop are open: all of them are meant, single ones can be left out. No answer leaves
   them open. Reading the refund off the receipt itself waits for real receipts that name it reliably.
@@ -140,8 +141,8 @@ The app cannot learn from customs what became of a slip.
 - **Take along while planning, not in the shop:** in the shop it is too late, the slip lies at
   home. As soon as a market with stamped slips is on the trip, "Take along" shows
   the slips, an ID, and a cool bag when chilled food is on the list, each a chip to tick. Once everything is packed or
-  the first line is ticked, only how to redeem is left. 3b: if the day is known, the opt-in reminder may name it
-  before leaving.
+  the first line is ticked, only how to redeem is left. 3c: once the app
+  knows the day of a trip, the opt-in reminder may name it before leaving.
 - **On the list:** one line with a symbol per slip and what they bring back (the reduced VAT in the total, an estimate,
   since some goods carry the higher rate and shops may keep a fee): the slips of the trip's shops, else those that
   still need their stamp. Stamped slips for a trip that is not planned wait in the "⋯" menu.
@@ -152,20 +153,25 @@ The app cannot learn from customs what became of a slip.
   (no. 1.6) takes the invoice amount as the measure and says nothing about offset refunds, so the hint must be
   worded as "may". How each chain pays out is up to the shop; to be checked per chain and stored
   with its source.
-- **Recognising a paper slip:** the scan reads the form (official title
+- **Scanning a paper slip** (official title
   ["Ausfuhr- und Abnehmerbescheinigung"](https://www.zoll.de/SharedDocs/Downloads/DE/FormulareMerkblaetter/Privatpersonen/ausfuhr_abnehmerbescheinigung.pdf?__blob=publicationFile),
-  often called "Ausfuhrkassenzettel"), shop, date and amount, and matches them to the saved receipt. It looks for the stamp in the
-  photo and asks "Stamped?" only when unsure.
-- **Digital slip (dAKZ):** the customs app replaces paper and stamp: the shop scans the customer's card, the
-  app recognises the crossing, the proof arrives in the app. Voluntary, from age 18. Such a slip needs no "stamped" step and
-  nothing to take along. No way to read that app from outside and no export function was found, nor a number that links a slip
-  to its receipt. So the slip comes from the receipt, and "exported" is one tap or a shared screenshot.
-- **Suggesting the digital slip:** once, when a trip to a shop that takes part is planned or after the first
-  receipt from there, with a link to the customs app. Afterwards it is assumed for that shop; a scanned paper
-  slip corrects it. Support belongs to a branch, not a chain (Lidl started with some border branches), so the
-  list is data with source and date, and what the household reports counts first. Without a reliable source:
-  "ask at the till". Open: press reports disagree whether it is still a pilot or, since
-  [November 2026](https://ms-aktuell.de/?p=186374), regular; no page of customs with the branches was found.
+  often "Ausfuhrkassenzettel"): to the scan it is a receipt. The reader writes shop, day and amount, never the buyer's
+  data, and says whether the customs field is stamped, empty or hard to tell (`receipt_extract.py`).
+  `PaperSlip` looks for the household's slip with that amount that nothing printed speaks against.
+  - One slip and a clear stamp: marked at once, with the usual message and its undo in the history.
+  - No clear stamp, or only the shop and the day fit: the page shows the slip with its steps, one tap is left.
+  - Not known yet: shop, day and amount are saved with one tap and make the slip, stamped if the paper is. A form
+    that lists the items goes through the ordinary receipt check.
+- **Digital slip (dAKZ):** the customs app replaces paper and stamp: the shop scans the customer's card, the goods are
+  announced in the app, and it [records the crossing by itself](https://www.zoll.de/DE/Fachthemen/Steuern/Umsatzsteuererstattung/umsatzsteuererstattung.html).
+  In regular operation since [November 2026](https://www.zoll.de/SharedDocs/Fachmeldungen/Aktuelle-Einzelmeldungen/2026/vst_digitaler_ausfuhrkassenzettel_ueberfuehrung_in_regelbetrieb.html).
+  The chip "Digital" says a slip is one. On the day of the purchase the list names the app, from the next
+  day on the slip waits to be redeemed: nothing to stamp, to confirm or to take along. The next slip of that shop
+  is digital too, until its newest one is on paper. The app cannot be read from outside.
+- **Suggesting the digital slip:** a link to the app of customs, in the border sheet of a trip to a chain that takes part
+  and on its open slips, until the household has had a digital one there. Branches take part, not chains, so the words
+  say "at some branches". The chains are data with source and date (`digital` in the rules). Customs has no page
+  with the branches that could be read; the source quotes its list of 2026-12-27.
 
 ### 4. Stocking up (built)
 - **What:** only what the household buys regularly anyway (`BuyingHabits`, [restock.md](../features/restock.md) point 7),

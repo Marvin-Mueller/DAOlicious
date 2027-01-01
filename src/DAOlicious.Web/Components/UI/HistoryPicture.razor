@@ -47,7 +47,7 @@ else
                 return;
             }
 
-            if (Entry.Source is HistorySource.Receipt)
+            if (Entry.Source is HistorySource.Receipt or HistorySource.Slip)
             {
                 return;
             }

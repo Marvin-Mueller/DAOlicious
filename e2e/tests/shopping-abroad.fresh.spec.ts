@@ -246,6 +246,13 @@ test('Export slips: from the receipt over packing to redeeming', async ({ page }
   await save();
   await expect(slip).toContainText(/61\.20\s€/);
   const saved = page.url();
+  // In the customs app there is nothing to stamp; a second tap makes it paper again.
+  const digital = slip.getByRole('button', { name: 'Digital' });
+  await afterPost(page, () => digital.click());
+  await expect(digital).toHaveAttribute('aria-pressed', 'true');
+  await expect(slip.getByRole('button', { name: 'Abgestempelt' })).toHaveCount(0);
+  await afterPost(page, () => digital.click());
+  await expect(digital).toHaveAttribute('aria-pressed', 'false');
   await page.goto('/shopping');
   const row = page.locator('.slips__row');
   await expect(row).toContainText('am Zoll stempeln lassen');
