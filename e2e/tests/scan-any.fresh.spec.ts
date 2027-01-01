@@ -475,7 +475,14 @@ for (const { kind, field, value } of kinds) {
     await page.getByRole('link', { name: /Etwas anderes\?/ }).click();
     await page.getByRole('button', { name: kind, exact: true }).click();
     if (field) await expect(page.getByLabel(field, { exact: true })).toHaveValue(value, { timeout: 60_000 });
-    else if (kind === 'Einkaufsliste') await expect(page.getByRole('link', { name: value })).toBeVisible({ timeout: 60_000 });
+    else if (kind === 'Einkaufsliste') {
+      await expect(page.getByRole('link', { name: value })).toBeVisible({ timeout: 60_000 });
+      // The list belongs to the whole household: what was read must not wait there for the other specs.
+      await page.locator('[data-added-note]').getByRole('button', { name: 'Rückgängig' }).click();
+      await expect(page.locator('[data-added-note]')).toBeHidden();
+      await page.goto('/shopping');
+      await expect(page.getByText('2 l Milch')).toHaveCount(0);
+    }
     else await expect(page.getByText(value).first()).toBeVisible({ timeout: 60_000 });
   });
 }
