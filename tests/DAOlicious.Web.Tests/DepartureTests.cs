@@ -147,7 +147,7 @@ public sealed class DepartureTests : IDisposable
         Assert.DoesNotContain(Chips, await Start(), StringComparison.Ordinal);
 
         var evening = new DateTimeOffset(Today.AddDays(-1), new TimeOnly(20, 0), TimeSpan.Zero);
-        File.WriteAllText(Path.Combine(_dir, ShoppingListStore.TripFileName),
+        await File.WriteAllTextAsync(Path.Combine(_dir, ShoppingListStore.TripFileName),
             System.Text.Json.JsonSerializer.Serialize(new[] { new ShoppingTrip(German.Id, StartedAt: evening) }, System.Text.Json.JsonSerializerOptions.Web));
         Assert.Contains(">Mitnehmen</span>", await Start(), StringComparison.Ordinal);
 
