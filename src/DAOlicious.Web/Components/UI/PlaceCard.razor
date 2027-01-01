@@ -1,0 +1,28 @@
+@* A slim paper card that leads to a place of its own (cookbook, culinary journey); two stand side by side in .place-cards. *@
+<a href="@Href" class="row place-card" data-tour="@Tour" data-testid="@TestId">
+    <Icon Name="@Icon" />
+    <span class="row__body">
+        <span class="row__title">@Title</span>
+        <span class="row__meta">@Meta</span>
+    </span>
+</a>
+
+@code {
+    /// <summary>The place's address.</summary>
+    [Parameter, EditorRequired] public string Href { get; set; } = "";
+
+    /// <summary>Icon name.</summary>
+    [Parameter, EditorRequired] public string Icon { get; set; } = "";
+
+    /// <summary>The place's name.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    /// <summary>One line on what waits there.</summary>
+    [Parameter, EditorRequired] public string Meta { get; set; } = "";
+
+    /// <summary>Tour target.</summary>
+    [Parameter] public string? Tour { get; set; }
+
+    /// <summary>Test id.</summary>
+    [Parameter] public string? TestId { get; set; }
+}

@@ -145,7 +145,7 @@ their structural decision above, their design moved to
 - 0054 Technique how-tos: steps tagged at ingest, how-tos as knowledge articles: moved to [features/techniques.md](../features/techniques.md)
 - 0055 Rating per person: stars next to "Tolerated it?", never part of the traffic light: moved to [features/rating.md](../features/rating.md)
 - 0056 Substitutes: one sheet from the stored flag, household learning only reorders: moved to [features/substitutes.md](../features/substitutes.md)
-- 0057 "Surprise me" fills the week from dishes everyone liked, as a mode of "Fill the week": moved to [features/surprise-me.md](../features/surprise-me.md)
+- 0057 "Surprise me" fills the week from dishes everyone liked, as a mode of "Fill the week": moved to [features/week-fill.md](../features/week-fill.md)
 - 0058 Cooking course paths: content files that point at kinds of dishes, progress read from "Vertragen?": moved to [features/course-paths.md](../features/course-paths.md)
 - 0059 Cookbook pages: the book is a household detail of the recipe, not a source URL: moved to [features/cookbook-pages.md](../features/cookbook-pages.md)
 - 0060 Step photos and videos: source images stored per step at ingest, own photos as household extras: moved to [features/step-media.md](../features/step-media.md)

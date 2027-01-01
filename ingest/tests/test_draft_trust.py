@@ -312,3 +312,35 @@ def test_nutmeg_in_the_list_does_not_explain_nuts_in_a_step() -> None:
     }
     judged = judge(draft, text)
     assert (judged["sure"], judged["left_out"]) == (False, ["Nüsse"])
+
+
+HEARD = (
+    "Also das ist die Linsensuppe von der Oma, für 4 Personen. Du brauchst 200 g Linsen, "
+    "1 Zwiebel und 1 Prise Salz. Zuerst die Zwiebel andünsten. Dann die Linsen kochen."
+)
+
+
+def test_heard_text_is_no_line_the_draft_misses() -> None:
+    judged = judge(DRAFT, HEARD, heard=True)
+    assert judged["left_out"] == []
+    assert judged["doubts"] == []
+    assert judged["sure"] is False
+    assert judged["whole_unclear"] is True
+    assert judge(DRAFT, HEARD)["left_out"] == [HEARD]
+
+
+def test_heard_text_with_amounts_as_words_doubts_no_line() -> None:
+    heard = HEARD.replace("200 g", "zweihundert Gramm").replace("1 Zwiebel", "eine Zwiebel")
+    assert judge(DRAFT, heard, heard=True)["doubts"] == []
+    assert judge(DRAFT, heard)["doubts"] != []
+
+
+def test_heard_text_keeps_the_readers_doubts_and_foods_of_the_steps() -> None:
+    draft = {
+        **DRAFT,
+        "uncertain": ["1 Zwiebel"],
+        "instructions": [*DRAFT["instructions"], "Mit Butter verfeinern."],
+    }
+    judged = judge(draft, HEARD, heard=True)
+    assert judged["doubts"] == [1]
+    assert judged["left_out"] == ["Butter"]

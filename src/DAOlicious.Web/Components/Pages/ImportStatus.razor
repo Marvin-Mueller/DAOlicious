@@ -4,6 +4,7 @@
 @inject NavigationManager Nav
 @inject TimeProvider Time
 @inject DraftStore Drafts
+@inject DAOlicious.Web.Household.HouseholdRegistry Households
 
 <PageTitle>@T["Page.Title", Title]</PageTitle>
 
@@ -100,6 +101,19 @@ else
 </div>
 }
 
+@if (_sent is { } sent)
+{
+    @* Its words are taken: the recording leaves "Erzählen", which is free for the next recipe. When no draft
+       came of them it goes back; "Erzählen" asks the same (TellEndpoints.Outcome) when this page is never seen. *@
+    <div hidden data-page-script="@Assets["js/pages/told-voice.js"]" data-of="@ToldVoice.OfCheck(Households.For(HttpContext).Id)" data-from="@ToldVoice.OfTell(Households.For(HttpContext).Id)"
+         data-told-sent="@(_job is { State: ImportJobState.Failed } ? null : sent)" data-told-back="@(TellEndpoints.Outcome(Drafts, Jobs, sent).State == "failed" ? sent : null)"></div>
+}
+@if (_told is { } told)
+{
+    @* Not wanted on the check page (ToldVoice): the device's copy of the recording can go. *@
+    <div hidden data-page-script="@Assets["js/pages/told-voice.js"]" data-told-taken="@told" data-of="@ToldVoice.OfCheck(Households.For(HttpContext).Id)"></div>
+}
+
 @code {
     [Parameter]
     public Guid JobId { get; set; }
@@ -108,6 +122,12 @@ else
 
     private ImportJob? _job;
     private int _ahead;
+
+    // The recording's number on the device, when the person does not want it kept.
+    private long? _told;
+
+    // The recording's number on the device, while its words are read into a draft.
+    private long? _sent;
 
     private string Title => _job is null ? T["Import.Title"]
         : _job.Kind == ImportJobKind.ExtractDraft && IsGenerated ? T["Draft.Job.Generate"]
@@ -133,6 +153,7 @@ else
         // Converting the measures again failed: the draft read before is still there.
         { } id when Drafts.Read(id) is not null => $"/import/draft/{id}",
         { } id when Drafts.GeneratedBackOf(id) is { } back => back,
+        { } id when Drafts.ToldRecording(id) is not null => TellEndpoints.Page,
         { } id when Drafts.LinkOf(id) is { } link && DraftEndpoints.IsInstagram(link) => DraftEndpoints.InstagramAddress(link),
         { } id when Drafts.LinkOf(id) is { } link => $"/import?url={Uri.EscapeDataString(link)}#text",
         _ => "/import",
@@ -146,6 +167,8 @@ else
     {
         _job = Jobs.Find(JobId);
         _ahead = _job is null ? 0 : Jobs.JobsAhead(JobId);
+        _sent = _job is { Kind: ImportJobKind.ExtractDraft, DraftId: { } reading } && Drafts.Read(reading) is null && Drafts.ToldRecording(reading) is > 0 and var recording ? recording : null;
+        _told = _job is { Kind: ImportJobKind.SaveDraft, DraftId: { } saving } && Drafts.Teller(saving) is { Keep: false } ? Drafts.ToldRecording(saving) : null;
         if (_job is { IsFinished: true })
         {
             ImportActivity.See(Jobs, JobId, HttpContext); // the round button lets go of it now
@@ -154,7 +177,7 @@ else
         // A finished single-recipe import goes straight to the recipe, a read draft to its review.
         if (_job is { State: ImportJobState.Succeeded, Kind: ImportJobKind.Recipe or ImportJobKind.SaveDraft, RecipeHref: { } recipe })
         {
-            Nav.NavigateTo(recipe);
+            Nav.NavigateTo(_job.DraftId is { } saved && TellEndpoints.AfterSave(Drafts, saved) is { } told ? $"{recipe}{(recipe.Contains('?', StringComparison.Ordinal) ? '&' : '?')}{told[1..]}" : recipe);
         }
         else if (_job is { State: ImportJobState.Succeeded, Kind: ImportJobKind.ExtractDraft, DraftId: { } draftId })
         {

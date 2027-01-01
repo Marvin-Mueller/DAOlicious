@@ -63,7 +63,7 @@
     let taking = false; // the server's timers are being written: no news to tell
     let owed = false; // a step was turned before the page was compared
     let adopted = ''; // the cooking whose place this page took over: a slow second answer must not turn the step back
-    let over = false; // two people have finished it together: nothing to go on with until a step is turned
+    let over = false; // finished, together or with a tap here: nothing to go on with until a step is turned
     let overAt = '';
     let telling = 0;
     let retry = 0;
@@ -225,6 +225,8 @@
         if (!own || own.gone) return;
         if (timersOf(recipe).some(t => !t.rung)) { setMine(recipe, { ...own, left: true }); return; }
         setMine(recipe, null);
+        // A form that stores the cooking keeps this page open for a moment: a word from it would begin the cooking anew.
+        if (pageNow()?.dataset.cookNow === recipe) { over = true; overAt = recipe; }
         finish(own.id);
     };
 

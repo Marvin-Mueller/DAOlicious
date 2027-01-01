@@ -18,8 +18,8 @@ CLI (used by the web app)::
 
     python -m daolicious_ingest.extract_draft --dir <draft folder>
 
-The folder holds ``input/`` (uploaded files), optional ``text.txt`` and
-``url.txt``, or ``generate.json`` for a recipe drafted from leftovers
+The folder holds ``input/`` (uploaded files), optional ``text.txt`` (told aloud when
+``told.txt`` is there) and ``url.txt``, or ``generate.json`` for a recipe drafted from leftovers
 (``generate_draft``) or as a tolerable version of a missed dish (``bring_back``).
 A read draft with ``units.txt`` is converted again for the
 measuring convention the person picked (``draft_units``). ``kind.txt`` names another reader,
@@ -35,7 +35,6 @@ on failure ``Error-Code: <code>`` and exit code 1.
 from __future__ import annotations
 
 import argparse
-import base64
 import json
 import os
 import sys
@@ -47,13 +46,13 @@ from typing import Any
 from daolicious_ingest import bring_back, dish_draft, draft_trust, draft_units, generate_draft
 from daolicious_ingest.claude_api import ClaudeClient, ClaudeError
 from daolicious_ingest.draft_error import DraftError
+from daolicious_ingest.draft_media import file_blocks
 from daolicious_ingest.llm_fixture import FixtureClient
 from daolicious_ingest.llm_role import DEFAULT_MODEL
 from daolicious_ingest.llm_translate import GERMAN_METRIC_RULES, SOURCE_LANGUAGE, language_code
 from daolicious_ingest.logs import get_logger
 from daolicious_ingest.scrape_web import social_recipe_id
 from daolicious_ingest.servings import parse_servings
-from daolicious_ingest.shrink_photo import shrink_image
 from daolicious_ingest.social_caption import (
     SocialPost,
     caption_is_usable,
@@ -63,14 +62,8 @@ from daolicious_ingest.social_caption import (
 
 _log = get_logger(__name__)
 
-MAX_FILES = 6
-MAX_FILE_BYTES = 15 * 1024 * 1024
 MAX_TEXT_CHARS = 20_000
-_API_IMAGE_LIMIT = 5 * 1024 * 1024
 _REQUEST_TIMEOUT_S = 90.0
-
-_IMAGE_TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
-                ".webp": "image/webp", ".gif": "image/gif", ".heic": "image/heic"}  # fmt: skip
 
 _SYSTEM_PROMPT = f"""\
 You transcribe recipes from photos, scans, PDFs and social media captions into \
@@ -131,36 +124,15 @@ _OUTPUT_SCHEMA: dict[str, Any] = {
 }
 
 
-def file_blocks(paths: list[Path]) -> list[dict[str, Any]]:
-    """Claude content blocks for uploaded images and PDFs (PDFs first, then images)."""
-    if len(paths) > MAX_FILES:
-        raise DraftError("too_large", f"at most {MAX_FILES} files")
-    blocks: list[dict[str, Any]] = []
-    for path in sorted(paths):
-        data = path.read_bytes()
-        if len(data) > MAX_FILE_BYTES:
-            raise DraftError("too_large", path.name)
-        suffix = path.suffix.lower()
-        if suffix == ".pdf" or data[:5] == b"%PDF-":
-            source = {"type": "base64", "media_type": "application/pdf"}
-            blocks.append({"type": "document", "source": {**source, "data": _b64(data)}})
-        elif suffix in _IMAGE_TYPES:
-            image, media_type = shrink_image(data)
-            if len(image) > _API_IMAGE_LIMIT:
-                raise DraftError("too_large", path.name)
-            source = {"type": "base64", "media_type": media_type}
-            blocks.append({"type": "image", "source": {**source, "data": _b64(image)}})
-        else:
-            raise DraftError("unsupported_file", path.name)
-    return blocks
-
-
-def _b64(data: bytes) -> str:
-    return base64.b64encode(data).decode("ascii")
+_TOLD_HINT = """\
+This recipe was told aloud and written down by speech recognition, so words can be \
+misheard and the order can jump. Put a clearly misheard word right when the recipe makes \
+it certain, and list each such line in "uncertain", as well as every ingredient without \
+an amount. Leave out stories and small talk."""
 
 
 def build_content(
-    files: list[dict[str, Any]], text: str, post: SocialPost | None
+    files: list[dict[str, Any]], text: str, post: SocialPost | None, *, is_told: bool = False
 ) -> list[dict[str, Any]]:
     """User message: files first, then the text the person or the platform gave."""
     parts: list[str] = []
@@ -169,6 +141,8 @@ def build_content(
         parts.append(f"Caption of the post{by} ({post.url}):\n{post.caption}")
     if text:
         parts.append(f"Text:\n{text[:MAX_TEXT_CHARS]}")
+    if is_told:
+        parts.append(_TOLD_HINT)
     parts.append("Turn this into the recipe draft.")
     return [*files, {"type": "text", "text": "\n\n".join(parts)}]
 
@@ -320,12 +294,13 @@ def read_inputs(  # noqa: PLR0913 -- keyword-only options of one reading
     kind = "photo" if inputs else ("social" if post is not None else "text")
     blocks = file_blocks(inputs)
     ask = partial(ask_claude, client, model, system=_SYSTEM_PROMPT + also)
+    told = (draft_dir / "told.txt").is_file()
     if not judged:
-        return to_draft(ask(build_content(blocks, text, post)), kind, post)
+        return to_draft(ask(build_content(blocks, text, post, is_told=told)), kind, post)
     with draft_trust.second_look(ask, blocks) as again:
-        draft = to_draft(ask(build_content(blocks, text, post)), kind, post)
+        draft = to_draft(ask(build_content(blocks, text, post, is_told=told)), kind, post)
         source = "\n".join(filter(None, (post.caption if post is not None else "", text)))
-        draft = draft_trust.judge(draft, source, again)
+        draft = draft_trust.judge(draft, source, again, heard=told)
     if post is not None:  # stored without asking only when it is new (ImportJobWorker)
         draft["stored_as"] = social_recipe_id(post.url)
     return draft

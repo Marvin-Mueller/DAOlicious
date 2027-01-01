@@ -1,0 +1,28 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Planning
+
+@* A planned dish that can be exchanged: swiping it right uncovers the underlay and brings the next
+   fitting dish (js/swipe-rows.js). Like SwipeRemove the underlay only submits the row's own form;
+   keyboard, screen reader and mouse use the row in its "⋯" sheet (PlanMealMore). *@
+@if (Enabled)
+{
+    <div class="swipe-act" data-swipe-swap>
+        @ChildContent
+        <button type="submit" form="@PlanMealMore.SwapFormOf(Meal)" class="swipe-act__under swipe-act__under--swap" tabindex="-1" aria-hidden="true"><Icon Name="swap" />@T["Plan.Swap.Under"]</button>
+    </div>
+}
+else
+{
+    @ChildContent
+}
+
+@code {
+    /// <summary>The planned dish.</summary>
+    [Parameter, EditorRequired] public PlannedMeal Meal { get; set; } = null!;
+
+    /// <summary>Whether another dish can take its place.</summary>
+    [Parameter] public bool Enabled { get; set; }
+
+    /// <summary>The row, one element.</summary>
+    [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = null!;
+}

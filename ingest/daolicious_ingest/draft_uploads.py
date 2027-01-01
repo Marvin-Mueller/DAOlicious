@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from daolicious_ingest.draft_error import DraftError
-from daolicious_ingest.extract_draft import MAX_FILE_BYTES, MAX_FILES
+from daolicious_ingest.draft_media import MAX_FILE_BYTES, MAX_FILES
 
 
 def uploads_of(draft_dir: Path) -> list[Path]:

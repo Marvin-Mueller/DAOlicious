@@ -1,0 +1,34 @@
+@using DAOlicious.Web.Components.Pages
+@using DAOlicious.Web.Planning
+@inject SavedMenuStore Menus
+
+@* What the week plan needs now and then, behind one "⋯": the printable menu (an empty week leads
+   there too once a menu is saved) and the budget. *@
+@if (Budget || Prints)
+{
+    <MoreSheet Id="plan-more" Title="@T["Nav.Plan"]" Label="@T["Recipe.More"]">
+        <ul class="more-sheet__list">
+            @if (Prints)
+            {
+                <li><a href="@MenuBookletPage.WeekHref(WeekStart)" class="more-row" data-more-close data-tour="plan-print"><Icon Name="printer" /><span>@T["Booklet.Title"]</span></a></li>
+            }
+            @if (Budget)
+            {
+                <li><button type="button" class="more-row" popovertarget="@PlanBudget.SheetId" data-more-then data-tour="plan-budget"><Icon Name="tag" /><span>@T["Plan.Budget.Title"]</span></button></li>
+            }
+        </ul>
+    </MoreSheet>
+}
+
+@code {
+    /// <summary>Monday of the shown week.</summary>
+    [Parameter, EditorRequired] public DateOnly WeekStart { get; set; }
+
+    /// <summary>Whether the week has planned dishes.</summary>
+    [Parameter] public bool HasMeals { get; set; }
+
+    /// <summary>Whether the household uses the budget area; its sheet is on the page then.</summary>
+    [Parameter] public bool Budget { get; set; }
+
+    private bool Prints => HasMeals || Menus.GetAll().Count > 0;
+}

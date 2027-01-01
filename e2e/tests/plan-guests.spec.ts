@@ -25,7 +25,7 @@ test('Week plan: a guest answers the invitation link, joins the dish and withdra
 
   await page.goto(`/week?from=${day}`);
   const dayBox = page.locator('.plan-day', { has: page.locator(`a[href*="day=${day}"]`) });
-  await dayBox.locator('.plan-day__plus').click();
+  await dayBox.locator(':is(.plan-day__plus, .plan-day__dinner)').click();
   await dayBox.getByRole('button', { name: 'Gäste einladen' }).click();
   const sheet = page.locator(`#guests-${day}`);
   await expect(sheet).toBeVisible();
@@ -124,7 +124,7 @@ async function dinnerWithLink(page: Page, index: number) {
 }
 
 async function makeLink(page: Page, dayBox: Locator, day: string) {
-  await dayBox.locator('.plan-day__plus').click();
+  await dayBox.locator(':is(.plan-day__plus, .plan-day__dinner)').click();
   await dayBox.getByRole('button', { name: 'Gäste einladen' }).click();
   const sheet = page.locator(`#guests-${day}`);
   await expect(sheet).toBeVisible();
@@ -229,7 +229,7 @@ test('Week plan: "Neuer Link" replaces the link, the guest who answered keeps th
   await expect(strip).toContainText('Noa B.');
 
   // The sheet warns before replacing the link again.
-  await dayBox.locator('.plan-day__plus').click();
+  await dayBox.locator(':is(.plan-day__plus, .plan-day__dinner)').click();
   await dayBox.getByRole('button', { name: 'Gäste einladen' }).click();
   await expect(page.locator(`#guests-${day} [data-testid=guest-link-replaces]`)).toBeVisible();
   await page.locator(`#guests-${day}`).getByRole('button', { name: 'Fertig' }).click();

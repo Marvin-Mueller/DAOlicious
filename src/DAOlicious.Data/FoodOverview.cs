@@ -50,6 +50,7 @@ public enum FoodCondition
 /// <param name="Concerns">Why it is better avoided, otherwise null.</param>
 /// <param name="OwnExperience">Fine by the person's own experience although the list advises against it.</param>
 /// <param name="Flag">The flag the answer is based on, for the reason text.</param>
+/// <param name="Icon">Its drawing, or null when the recipe lines carry none.</param>
 public sealed record FoodEntry(
     string CanonicalName,
     string Name,
@@ -59,7 +60,8 @@ public sealed record FoodEntry(
     int? UpToGrams,
     Concerns? Concerns,
     bool OwnExperience,
-    FlaggedIngredientDto Flag);
+    FlaggedIngredientDto Flag,
+    string? Icon = null);
 
 /// <summary>
 /// "What can I eat?" (docs/features/food-overview.md): the foods of the household's own recipes,
@@ -136,7 +138,8 @@ public static class FoodOverview
             upTo,
             fit == FoodFit.Avoid ? VerdictRule.ConcernsFor(food, [settings]) : null,
             fit == FoodFit.Fine && VerdictRule.IsLiftedByOwnExperience(food, [settings]),
-            flag);
+            flag,
+            info.Icon);
     }
 
     /// <summary>

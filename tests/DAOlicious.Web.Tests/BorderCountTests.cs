@@ -85,6 +85,9 @@ public sealed class BorderCountTests : IDisposable
     [InlineData("Rinderhackfleisch", "meat")]
     [InlineData("1 kg Hackfleisch", "meat")]
     [InlineData("Pouletbrust", "meat")]
+    [InlineData("Poulet-Knusperli", "meat")]
+    [InlineData("Fischknusperli", null)]
+    [InlineData("Backhendl", "meat")]
     [InlineData("Speckwürfel", "meat")]
     [InlineData("Zimtrinde", null)]
     [InlineData("Rinderbrühe", null)]
@@ -95,6 +98,7 @@ public sealed class BorderCountTests : IDisposable
     [InlineData("Butter", "butter")]
     [InlineData("Schlagsahne, laktosefrei", "butter")]
     [InlineData("Erdnussbutter", null)]
+    [InlineData("Peanut Butter", null)]
     [InlineData("Buttermilch", null)]
     [InlineData("Rahmspinat", null)]
     [InlineData("Hafersahne", null)]
@@ -194,7 +198,7 @@ public sealed class BorderCountTests : IDisposable
             "fleisch", "hackfleisch", "rindfleisch", "schweinefleisch", "kalbfleisch", "lammfleisch", "rind", "kalb", "lamm", "schwein", "huhn",
             "haehnchen", "pouletbrust", "poulet", "pute", "truthahn", "ente", "brust", "keule", "schenkel", "filet", "steak", "schnitzel",
             "geschnetzeltes", "gulasch", "hack", "wurst", "bratwurst", "speck", "schinken", "salami", "chorizo", "chicken", "beef", "pork",
-            "bacon", "ham", "wuerstchen", "wuerste", "wienerli", "cervelat", "aufschnitt",
+            "bacon", "ham", "wuerstchen", "wuerste", "wienerli", "cervelat", "aufschnitt", "backhendl",
         ];
         using var file = JsonDocument.Parse(File.ReadAllText(Path.Combine(Root(), "ingest", "daolicious_ingest", "departments.json")));
         var stems = file.RootElement.GetProperty("stems").GetProperty("meat-fish").EnumerateArray().Select(e => e.GetString()!);

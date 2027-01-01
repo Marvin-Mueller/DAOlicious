@@ -1,4 +1,5 @@
-// Rows that act when swiped (prototype): right ticks a shopping line, left removes a row
+// Rows that act when swiped (prototype): right ticks a shopping line or
+// brings another dish into the week plan (PlanSwapRow.razor), left removes a row
 // (SwipeRemove.razor, js/remove-undo.js). Each row is a small sideways scroller (CSS scroll snap)
 // that rests on the row without script; when it comes to rest on its underlay, this submits the
 // row's own form, exactly as a tap does, so offline taps and the live pages keep working unchanged.
@@ -7,11 +8,14 @@
 (() => {
     const kinds = [
         {
-            row: '[data-swipe-tick]', under: '.shop-swipe__under', to: 1, act: row => {
+            row: '[data-swipe-tick]', under: '.swipe-act__under', to: 1, act: row => {
                 const button = row.querySelector('form[action="/shopping/tick"] button[type=submit]');
                 // The tick endpoint toggles: a line already ticked (offline, or still sending) stays ticked.
                 if (button?.getAttribute('aria-pressed') !== 'true') button?.form?.requestSubmit(button);
             },
+        },
+        {
+            row: '[data-swipe-swap]', under: '.swipe-act__under', to: 1, act: (row, under) => under.form?.requestSubmit(under),
         },
         {
             row: '[data-swipe-remove]', under: '.swipe-remove__under', to: -1, act: (row, under) => under.form?.requestSubmit(under),

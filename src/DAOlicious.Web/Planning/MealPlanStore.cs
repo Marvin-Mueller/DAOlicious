@@ -141,6 +141,50 @@ public sealed class MealPlanStore(HouseholdFolder household)
         return done;
     }
 
+    /// <summary>
+    /// Plans what was left of a cooking for the next day (<see cref="CookedLeftovers.Plan"/>).
+    /// Null when that day has no free meal: then the plan stays as it is.
+    /// </summary>
+    public PlannedLeftovers? PlanLeftovers(PlannedMeal cooked, DateOnly today, Func<MealSlot, bool>? isOver = null)
+    {
+        PlannedLeftovers? planned = null;
+        Change(today, all =>
+        {
+            planned = CookedLeftovers.Plan(all, cooked, StoreText.NewId, isOver);
+            all.AddRange(planned?.Added ?? []);
+            if (planned?.CookedId is { } id)
+            {
+                var index = all.FindIndex(e => e.Id == id);
+                all[index] = all[index] with { Cooked = true };
+            }
+        });
+        return planned;
+    }
+
+    /// <summary>Marks a planned dish as cooked, so nothing is bought for it any more; false when it is gone or was marked before.</summary>
+    public bool MarkCooked(string id, DateOnly today)
+    {
+        var marked = false;
+        Change(today, all =>
+        {
+            var index = all.FindIndex(e => e.Id == id && !e.Cooked);
+            if (index >= 0)
+            {
+                all[index] = all[index] with { Cooked = true };
+                marked = true;
+            }
+        });
+        return marked;
+    }
+
+    /// <summary>Takes <see cref="PlanLeftovers"/> and a freezer mark back (<see cref="CookedLeftovers.TakeBack"/>): the rest leaves the plan also when it was moved since.</summary>
+    public void TakeBackLeftovers(IReadOnlyCollection<string> added, string? frozenId, string? cookedId, DateOnly today) => Change(today, all =>
+    {
+        var kept = CookedLeftovers.TakeBack(all, added, frozenId, cookedId);
+        all.Clear();
+        all.AddRange(kept);
+    });
+
     /// <summary>Moves one entry to another day and meal (<see cref="MealPlan.Move"/>).</summary>
     public PlanMove Move(string? id, DateOnly day, MealSlot meal, DateOnly today)
     {
@@ -156,6 +200,28 @@ public sealed class MealPlanStore(HouseholdFolder household)
             }
         });
         return move;
+    }
+
+    /// <summary>
+    /// Puts another dish in the place of a planned one: same day, meal and party, cooked fresh.
+    /// False when the entry is gone or the meal has that dish already.
+    /// </summary>
+    public bool Replace(string? id, string recipeId, string recipeTitle, DateOnly today)
+    {
+        ArgumentNullException.ThrowIfNull(recipeTitle);
+        var replaced = false;
+        Change(today, all =>
+        {
+            var index = all.FindIndex(e => e.Id == id);
+            if (index < 0 || all.Exists(e => e.Day == all[index].Day && e.Meal == all[index].Meal && e.RecipeId == recipeId))
+            {
+                return;
+            }
+
+            all[index] = MealPrep.CookFresh(all[index]) with { RecipeId = recipeId, RecipeTitle = recipeTitle.Trim() };
+            replaced = true;
+        });
+        return replaced;
     }
 
     /// <summary>Removes one entry.</summary>

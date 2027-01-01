@@ -57,7 +57,7 @@ public sealed class WeekFillBudgetTests
     }
 
     [Fact]
-    public void Cost_NeverRanksYellowAboveGreen_InSurpriseMe()
+    public void Cost_NeverRanksYellowFavouriteAboveGreenOne()
     {
         RecipeListItem[] recipes = [Recipe("yellow", Verdict.Yellow), Recipe("green")];
         var robin = new PersonProfile("r", "Robin", IntoleranceSettings.Default);
@@ -67,7 +67,7 @@ public sealed class WeekFillBudgetTests
             ["yellow"] = new("yellow", Ratings: [new RatingEntry(robin.Id, 5, rated)]),
             ["green"] = new("green", Ratings: [new RatingEntry(robin.Id, 5, rated)]),
         };
-        var mode = WeekFillMode.Liked(extras, [robin]);
+        var mode = WeekFillMode.For(extras, [robin]);
 
         var fill = WeekFill.Fill(recipes, extras, [], Monday, Today, mode: mode,
             budget: Budget(1000, new() { ["yellow"] = 1, ["green"] = 50 }));

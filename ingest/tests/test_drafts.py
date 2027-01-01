@@ -12,10 +12,10 @@ from typing import Any
 import pytest
 from PIL import Image
 
+from daolicious_ingest.draft_media import file_blocks
 from daolicious_ingest.extract_draft import (
     DraftError,
     extract,
-    file_blocks,
     main,
     to_draft,
 )
@@ -542,3 +542,25 @@ def test_edit_keeps_the_portals_categories_for_the_scorer(tmp_path: Path) -> Non
     import_draft(edited, db_path=db, ingested_at=NOW, draft_name="x", score_fn=score,
                  role_classifier=_NoRoles(), translate=False, keep_roles=True)  # fmt: skip
     assert [s["source_categories"] for s in seen] == [["Geflügel"], ["Geflügel"]]
+
+
+def test_told_text_asks_for_care_with_misheard_words(tmp_path: Path) -> None:
+    (tmp_path / "text.txt").write_text("Zwei Ruiblea", encoding="utf-8")
+    written, told = FakeClient(ANSWER), FakeClient(ANSWER)
+
+    extract(tmp_path, client=written, model="m")
+    (tmp_path / "told.txt").write_text("0", encoding="utf-8")
+    extract(tmp_path, client=told, model="m")
+
+    assert "recipe was told aloud" not in str(written.requests)
+    assert "recipe was told aloud" in str(told.requests)
+
+
+def test_told_text_is_never_stored_unseen(tmp_path: Path) -> None:
+    said = "Omas Linsensuppe\nFür 4 Personen\n\nZutaten:\n200 g Linsen\n1 Zwiebel\n\nZubereitung:\n1. Zwiebel andünsten.\n2. Linsen kochen."  # noqa: E501
+    (tmp_path / "text.txt").write_text(said, encoding="utf-8")
+    answer = {**ANSWER, "servings": 4, "uncertain": []}
+
+    assert extract(tmp_path, client=FakeClient(answer), model="m")["sure"] is True
+    (tmp_path / "told.txt").write_text("0", encoding="utf-8")
+    assert extract(tmp_path, client=FakeClient(answer), model="m")["sure"] is False

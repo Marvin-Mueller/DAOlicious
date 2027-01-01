@@ -250,7 +250,7 @@ else
             <RecipeGallery RecipeId="@_recipe.Id" Items="Photos" Videos="@(_extras.Videos ?? [])" Steps="_recipe.Instructions" HasSourceImage="@(!string.IsNullOrWhiteSpace(_recipe.ImagePath))"
                            PhotoCount="_extras.PhotoCount" Problem="@MediaProblem" />
             <RecipeVideoSheet RecipeId="@_recipe.Id" Count="@(_extras.Videos?.Count ?? 0)" />
-            <RecipeVoices RecipeId="@_recipe.Id" Voices="@(_extras.Voices ?? [])" Names="Extras.VoiceNames()" Result="@VoiceResult" />
+            <RecipeVoices RecipeId="@_recipe.Id" Voices="@(_extras.Voices ?? [])" Names="Extras.VoiceNames()" Result="@VoiceResult" Taken="ToldTaken" Left="ToldLeft" />
             <RecipeNote RecipeId="@_recipe.Id" Note="@_extras.Note" />
             <SectionFold HeadingId="recipe-categories-heading" Title="@T["Recipe.CategoryAndSource"]" KeepOpen="categories" Class="recipe__categories" Sub>
                 <RecipeCategories RecipeId="@_recipe.Id" Tags="EffectiveTags" Changed="_extras.Tags is not null" />
