@@ -65,6 +65,12 @@ public sealed partial class TraitMatcher
         });
     }
 
+    /// <summary>The nut butter inside a bought sweet ("Peanut Butter Cups") cannot be swapped.</summary>
+    private static List<(TraitEntry Entry, int End)> WithoutSwapsInSweets(List<(TraitEntry Entry, int End)> found, string text) =>
+        found.ConvertAll(f => text.AsSpan(f.End).TrimStart(' ').StartsWith(EnglishNutButters.SweetWord, StringComparison.Ordinal)
+            ? (f.Entry with { Alternatives = [] }, f.End)
+            : f);
+
     /// <summary>
     /// The same for a product word right behind the dish ("BBQ-Rippchen-<b>Dip</b>"); null when none follows within
     /// the name. Only the whole word counts: "Salzkartoffeln" are no salt.
