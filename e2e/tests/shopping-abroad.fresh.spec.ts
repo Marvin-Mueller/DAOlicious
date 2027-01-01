@@ -413,7 +413,7 @@ test('A scanned export slip: a new one is saved as its stamp says, a known one i
   const market = page.getByLabel('Markt', { exact: true });
   const savePrices = page.getByRole('button', { name: 'Preise speichern' });
   await scanned('64,30', 'open', `${soap} 20,10 A\n`);
-  await expect(page.getByLabel(soap, { exact: true })).toHaveValue('20.10');
+  await expect(page.locator('.receipt-check__row', { hasText: soap }).getByRole('textbox')).toHaveValue('20.10');
   await expectNoHorizontalScroll(page);
   // Without a shop nothing is sent.
   await market.selectOption('');
@@ -435,7 +435,11 @@ test('A scanned export slip: a new one is saved as its stamp says, a known one i
   await expect(slip.getByRole('button', { name: 'Digital' })).toHaveCount(0);
   await expectNoHorizontalScroll(page);
 
+  await page.goto('/shopping');
+  await page.locator('.page-header__tools > button[popovertarget="shop-more"]').click();
+  await page.locator('#shop-more').getByRole('button', { name: 'Ausfuhrscheine' }).click();
   await afterPost(page, () => slip.getByRole('button', { name: /^Kein Schein/ }).click());
+  await expect(slip).toHaveCount(0);
   await page.goto('/shopping');
   await tickLine(page, soap);
   await openDone(page);
