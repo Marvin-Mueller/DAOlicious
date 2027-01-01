@@ -313,12 +313,12 @@ test('Shopping abroad: every shop has its own way to the slip, and the list says
   await addShop(page, first, 'Beispielplatz 1, 78462 Konstanz', 47.66, 9.17);
   await addShop(page, second, 'Beispielplatz 2, 79761 Waldshut', 47.62, 8.21);
   await page.goto('/shopping');
-  for (const item of ['Testkaffee', 'Testreis']) await addOwnLine(page, item);
+  for (const item of ['Testkaffee', 'Testlinsen']) await addOwnLine(page, item);
   await pickMarket(page, new RegExp(`einkaufen \\(${second}\\)`));
   await notePrice(page, 'Testkaffee', '45.00');
-  await notePrice(page, 'Testreis', '9.00');
+  await notePrice(page, 'Testlinsen', '9.00');
 
-  // The coffee stays there, the rice would be bought at the first shop.
+  // The coffee stays there, the lentils would be bought at the first shop.
   await pickMarket(page, new RegExp(`Auch hier.*${first}`));
   await openItem(page, 'Testkaffee');
   await afterPost(page, () => page.locator('#shop-move').getByRole('button', { name: second }).click());
@@ -328,7 +328,7 @@ test('Shopping abroad: every shop has its own way to the slip, and the list says
   const hint = page.locator('.shop-suggest');
   await hint.locator('summary').click();
   await expect(hint.locator('.shop-suggest__item')).toHaveCount(1);
-  await expect(hint).toContainText(`Testreis bei ${second}`);
+  await expect(hint).toContainText(`Testlinsen bei ${second}`);
   await expect(hint).toContainText('über 50 €');
   const rings = page.locator('.abroad .fill-ring');
   await expect(rings).toHaveCount(1);
@@ -357,7 +357,7 @@ test('Shopping abroad: every shop has its own way to the slip, and the list says
   await expect(shops.locator('[data-reached]')).toContainText(/54\.00\s€/);
   await page.keyboard.press('Escape');
 
-  for (const item of ['Testkaffee', 'Testreis']) await tickLine(page, item);
+  for (const item of ['Testkaffee', 'Testlinsen']) await tickLine(page, item);
   await unfoldTrip(page);
   for (const name of [second, first]) await removeShop(page, name);
 });

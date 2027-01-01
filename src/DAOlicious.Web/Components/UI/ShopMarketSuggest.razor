@@ -22,7 +22,14 @@
                 <li class="shop-suggest__item">
                     <span class="shop-suggest__body">
                         <span class="shop-suggest__name">@T["Shopping.Suggest.Line", suggestion.Name, suggestion.Market.Name]</span>
-                        <span class="shop-suggest__why"><ShopPriceGap Gap="suggestion.Gap" />@if (suggestion.Over is not null) { <Icon Name="receipt" Class="shop-suggest__slip" /> } @Why(suggestion)</span>
+                        <span class="shop-suggest__why">
+                            <ShopPriceGap Gap="suggestion.Gap" />
+                            @if (suggestion.Reason == MarketSuggestionReason.Slip)
+                            {
+                                <Icon Name="receipt" Class="shop-suggest__slip" />
+                            }
+                            @Why(suggestion)
+                        </span>
                     </span>
                     <form method="post" data-enhance action="@ShoppingMarketEndpoints.SuggestPath">
                         <AntiforgeryToken />
