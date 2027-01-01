@@ -45,7 +45,8 @@ internal sealed class HistoryPlanner(IReadOnlyList<IHistoryRows> stores, IReadOn
 
         // A food that stays in one place must not come back in the other as well: put away, then half
         // eaten, it is at home and no longer on the list.
-        var stays = kept.Select(k => k.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        // Rows without a name (an export slip) say nothing about others.
+        var stays = kept.Select(k => k.Name).Where(n => n.Length > 0).ToHashSet(StringComparer.OrdinalIgnoreCase);
         _ = rows.RemoveAll(r => r is { Before: null, After: { } row } && ((stays.Contains(NameOf(r)) && !IsQuiet(r)) || IsTwice(entry, r.Store, row)));
         // A left-out line says nothing on its own, a quiet row even less: moving only those would strike the entry through and change nothing anyone sees.
         if (rows.Count > 0 && rows.All(IsUnseen) && !entry.Changes.All(IsUnseen))

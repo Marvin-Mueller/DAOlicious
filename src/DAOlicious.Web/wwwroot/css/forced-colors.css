@@ -25,6 +25,8 @@
         .cook-timer,
         .plan-strip__day,
         .avatar,
+        .food-tile,
+        .rating-pictures > li,
         .person-head__avatar {
             outline: 1px solid CanvasText;
             outline-offset: -1px;

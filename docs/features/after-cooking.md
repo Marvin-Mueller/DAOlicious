@@ -4,6 +4,11 @@ The cooking mode's last screen is the one place that ends a cooking. It asks as 
 whatever the app can work out it does by itself, names it afterwards and takes it back with one tap.
 
 ## How it works
+Above the question the dish stands on its plate (`CookDishServed`): the photo the recipe page shows, one's own first.
+The plate lands when the last screen opens, then the dish; with reduced motion both fade in. A recipe without a photo
+shows none, never another dish. A last step with a photo of its own already shows the dish, so the plate stays away.
+With either, a step that serves drops its drawing of an empty plate.
+
 1. **"Alles gut" answers for everybody named.** Below "Wie war's?" stands for whom it counts (today's
    people who have not answered yet). One tap stores for each of them 4 stars ("gladly again") and
    "tolerated", and that the substitutes worked. It only fills gaps: an earlier answer stays.

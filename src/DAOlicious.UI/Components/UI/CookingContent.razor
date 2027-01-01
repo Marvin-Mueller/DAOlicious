@@ -65,7 +65,7 @@
         @foreach (var screen in _screens)
         {
             var used = Listed(screen.Number - 1);
-            var scene = _scenes[screen.Number - 1];
+            var scene = SceneOf(screen.Number - 1);
             <li class="cook-step @(scene == StepScene.None ? null : "cook-step--pictured")" id="schritt-@screen.Number" data-recipe-step="@screen.Step" data-step>
                 <StepPicture Scene="scene" Empty="StepWork.KindOf(_shown[screen.Number - 1], cold: true) == StepWorkKind.Preheat" Temperature="@StepScenes.Temperature(_shown[screen.Number - 1])" Foods="FoodsOf(screen.Number - 1)" />
                 @* The bar above shows where one is; the words are for screen readers and reading aloud. *@
@@ -214,6 +214,9 @@
     /// <summary>The end of the last screen, e.g. "How was it?".</summary>
     [Parameter] public RenderFragment? End { get; set; }
 
+    /// <summary><see cref="End"/> shows the finished dish on its plate.</summary>
+    [Parameter] public bool EndServes { get; set; }
+
     /// <summary>The last screen's way out when it does more than lead back to the recipe; null = the plain link.</summary>
     [Parameter] public RenderFragment? Finish { get; set; }
 
@@ -229,6 +232,11 @@
     private ILookup<int, PortionNote> _portions = Enumerable.Empty<PortionNote>().ToLookup(_ => 0);
 
     private IReadOnlyList<StepScene> _scenes = [];
+
+    // The end brings its own plate, with the dish on it: no empty one above it.
+    private StepScene SceneOf(int index) =>
+        EndServes && index == _screens.Count - 1 && _scenes[index] == StepScene.Serve ? StepScene.None : _scenes[index];
+
     private List<IReadOnlyList<AdaptedSegment>> _words = [];
     private IReadOnlyList<string> _shown = [];
     private List<List<StepAmount>> _amounts = [];

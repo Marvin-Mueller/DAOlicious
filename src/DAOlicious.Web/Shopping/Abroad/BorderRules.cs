@@ -77,9 +77,16 @@ public sealed partial record AllowanceGroup(
 /// <param name="Symbol">Currency sign of the amount.</param>
 /// <param name="Until">Last day the limit is known to hold; null = open.</param>
 /// <param name="Vat">The country's reduced VAT in percent: most food, and the least a net value can differ from the price paid.</param>
+/// <param name="Months">The goods must leave the country by the end of this many months after the month of purchase.</param>
 /// <param name="Source">Official page.</param>
-public sealed record ExportSlipRule(decimal Over, string Symbol, DateOnly? Until, decimal Vat, Uri Source)
+public sealed record ExportSlipRule(decimal Over, string Symbol, DateOnly? Until, decimal Vat, int Months, Uri Source)
 {
+    /// <summary>Last day to have a slip stamped for what was bought on that day.</summary>
+    public DateOnly LastDay(DateOnly bought) => new DateOnly(bought.Year, bought.Month, 1).AddMonths(Months + 1).AddDays(-1);
+
+    /// <summary>The VAT in a total; an estimate, since some goods carry the higher rate and shops may keep a fee.</summary>
+    public decimal Refund(decimal total) => Math.Round(total * Vat / (100 + Vat), 2);
+
     /// <summary>Whether the rule still holds on that day.</summary>
     public bool Holds(DateOnly day) => Until is not { } until || day <= until;
 }

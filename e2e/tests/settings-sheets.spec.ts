@@ -59,7 +59,12 @@ test('So bewerten wir opens as a sheet with the disclaimer', async ({ page }) =>
   await page.getByTestId('about-row').click();
   const sheet = page.locator('#bewertung-blatt');
   await expect(sheet).toBeVisible();
-  await expect(sheet).toContainText('Kein medizinisches Versprechen');
+  await expect(sheet.getByText('Kein medizinisches Versprechen')).toBeVisible();
+  // The answers are drawn; the long text waits behind its heading.
+  await expect(sheet.locator('.rating-pictures > li')).toHaveCount(4);
+  await expect(sheet.getByText('Wir prüfen jede Zutat')).toBeHidden();
+  await sheet.getByText('Was wir prüfen').click();
+  await expect(sheet.getByText('Wir prüfen jede Zutat')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(sheet).toBeHidden();
 });

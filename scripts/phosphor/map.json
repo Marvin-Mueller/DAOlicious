@@ -83,5 +83,9 @@
   "phone": { "icon": "device-mobile" },
   "tablet": { "icon": "device-tablet" },
   "computer": { "icon": "laptop" },
-  "arrow-right": { "icon": "arrow-right" }
+  "arrow-right": { "icon": "arrow-right" },
+  "stamp": { "icon": "stamp" },
+  "coins": { "icon": "hand-coins" },
+  "id-card": { "icon": "identification-card" },
+  "snowflake": { "icon": "snowflake" }
 }
