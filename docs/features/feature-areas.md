@@ -36,7 +36,7 @@ eating out with the allergy card. The rest joins later, one part a day at most:
 | Week | the day after 3 different dishes cooked, or after 2 weeks | the first planned dish |
 | Nutrition | the day after 5 different dishes cooked, or after 4 weeks | a score chosen for a person |
 | Costs | never | the first paid price or a budget |
-| "At home" beside the shopping list | never | the first thing at home, or an open walk along the shelves |
+| "At home" beside the shopping list | never | the first thing at home (also the first shopping, which goes home by itself), or an open walk along the shelves |
 
 - "Cooked" means answered after cooking (tolerated, stars) or logged as a meal.
 - Parts join by themselves overnight, never in the middle of a day.
