@@ -26,6 +26,10 @@ public sealed record TriedEntry(string PersonId, bool Tolerated, DateOnly On, st
     [System.Text.Json.Serialization.JsonIgnore]
     public bool Early => Tolerated && At is not null;
 
+    /// <summary>"Not tolerated", or an "all good" that complaints took back: no dish to suggest to this person.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool Doubtful => !Tolerated || Withdrawn;
+
     /// <summary>Whether complaints at <paramref name="complaintsAt"/> put an "all good" of <paramref name="at"/> in doubt.</summary>
     public static bool Doubts(DateTimeOffset at, DateTimeOffset complaintsAt) =>
         complaintsAt >= at && complaintsAt <= at + DAOlicious.Domain.DiaryPatterns.Window;

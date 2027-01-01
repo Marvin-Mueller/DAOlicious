@@ -96,6 +96,16 @@ public sealed class LearnedTasteTests
     }
 
     [Fact]
+    public void ADishWhoseAllGoodComplaintsTookBack_IsNotPutForward()
+    {
+        var good = new TriedEntry(Luca, Tolerated: true, Day, At: DateTimeOffset.UnixEpoch);
+        var liked = Stars("pilz-1", (Luca, 4)) with { Tried = [good] };
+
+        Assert.Equal(TasteStep.Liked, Learn([Person(Luca)], [liked]).For(Of("pilz-1")));
+        Assert.Equal(TasteStep.Open, Learn([Person(Luca)], [liked with { Tried = [good with { Withdrawn = true }] }]).For(Of("pilz-1")));
+    }
+
+    [Fact]
     public void Tolerated_IsNoPraise()
     {
         var taste = Learn([Person(Kim)], [.. Dishes.Take(4).Select(d => new RecipeExtras(d.Id, Tried: [new TriedEntry(Kim, Tolerated: true, Day)]))]);

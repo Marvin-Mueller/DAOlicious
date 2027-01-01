@@ -11,6 +11,39 @@ namespace DAOlicious.Web.Recipes;
 /// <param name="Replaced">The "all good" of an earlier cooking this took the place of.</param>
 public sealed record CookedAnswer(string PersonId, bool? Tolerated, int? Stars, TriedEntry? Replaced = null);
 
+/// <summary>Portions left for a later meal that was planned to eat from this cooking all along.</summary>
+/// <param name="Portions">Portions it eats.</param>
+/// <param name="Day">Its day.</param>
+/// <param name="Meal">Its meal.</param>
+/// <param name="Histamine">Somebody who eats it is histamine-sensitive.</param>
+public sealed record WaitingPortions(int Portions, DateOnly Day, MealSlot Meal, bool Histamine);
+
+/// <summary>Where the portions left of a cooking went.</summary>
+/// <param name="Portions">Portions the app found a place for; those in <paramref name="Waiting"/> come on top.</param>
+/// <param name="Eaten">The day they are planned for; null = into the freezer.</param>
+/// <param name="Meal">The meal of that day.</param>
+/// <param name="Added">Ids of the entries this put into the week plan.</param>
+/// <param name="FrozenId">Planned meal whose freezer portions these are.</param>
+/// <param name="Histamine">Somebody who eats it is histamine-sensitive.</param>
+/// <param name="CookedId">The planned dish this marked as cooked.</param>
+/// <param name="FullDay">The day that had no free meal for them, when that is why they are frozen.</param>
+/// <param name="AdviceOnly">Only advised to freeze: the household keeps no list of its freezer.</param>
+/// <param name="Waiting">Portions that had their place in the week plan before; null = none.</param>
+/// <param name="Put">What the freezer held before they went in; null when they did not.</param>
+public sealed record CookedLeft(
+    int Portions, DateOnly? Eaten, MealSlot? Meal, IReadOnlyList<string> Added, string? FrozenId = null, bool Histamine = false,
+    string? CookedId = null, DateOnly? FullDay = null, bool AdviceOnly = false, IReadOnlyList<WaitingPortions>? Waiting = null,
+    FreezerPut? Put = null)
+{
+    /// <summary>Whether they go into the freezer.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool Frozen => Eaten is null && Portions > 0;
+
+    /// <summary>All portions left, as somebody said it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int Total => Portions + (Waiting?.Sum(w => w.Portions) ?? 0);
+}
+
 /// <summary>
 /// A dish that was just cooked (<c>cooked.json</c>, docs/features/after-cooking.md): what left the
 /// pantry and which answers were stored, so a second tap takes nothing twice and "Undo" puts
@@ -25,7 +58,9 @@ public sealed record CookedAnswer(string PersonId, bool? Tolerated, int? Stars, 
 /// <param name="Restocked">Staples that got a line on the shopping list by it.</param>
 /// <param name="Answers">What was stored per person.</param>
 /// <param name="Swaps">The answers stored for substitutes.</param>
+/// <param name="Left">What was left of it, once somebody said so.</param>
 /// <param name="Emptied">When a later tap said that something it had left is empty; null when none did.</param>
+/// <param name="Party">"Today for" key of the people it was cooked for; null in entries from before it was kept.</param>
 /// <param name="Undone">When it was undone; it then only waits for being put back. Null while it counts.</param>
 /// <param name="Redone">When it was put back: from then on it counts as the later one of two dishes.</param>
 public sealed record CookedDish(
@@ -38,7 +73,9 @@ public sealed record CookedDish(
     IReadOnlyList<Staple> Restocked,
     IReadOnlyList<CookedAnswer> Answers,
     IReadOnlyList<SubstituteAnswer> Swaps,
+    CookedLeft? Left = null,
     DateTimeOffset? Emptied = null,
+    string? Party = null,
     DateTimeOffset? Undone = null,
     DateTimeOffset? Redone = null)
 {
@@ -60,7 +97,7 @@ public sealed record CookedDish(
 
     /// <summary>Nothing to say and nothing to undo.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
-    public bool IsQuiet => !ChangedPantry && Answers.Count == 0 && Swaps.Count == 0;
+    public bool IsQuiet => !ChangedPantry && Answers.Count == 0 && Swaps.Count == 0 && Left is null;
 }
 
 /// <summary>
@@ -86,6 +123,15 @@ public sealed class CookedStore(HouseholdFolder household)
         lock (_gate)
         {
             return [.. Load(now).Where(d => now - d.Stored < Lifetime).OrderByDescending(d => d.At)];
+        }
+    }
+
+    /// <summary>Every cooking that still counts.</summary>
+    public IReadOnlyList<CookedDish> All(DateTimeOffset now)
+    {
+        lock (_gate)
+        {
+            return Load(now);
         }
     }
 
@@ -169,8 +215,25 @@ public sealed class CookedStore(HouseholdFolder household)
         }
     }
 
+    /// <summary>Changes a cooking that still counts, under the household's lock; null when there is none.</summary>
+    public CookedDish? Update(string? id, DateTimeOffset now, Func<CookedDish, CookedDish> change)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        lock (_gate)
+        {
+            if (Find(id, now) is not { } dish)
+            {
+                return null;
+            }
+
+            var changed = change(dish);
+            _file.Save([.. Stored(now).Select(d => d.Id == id ? changed : d)]);
+            return changed;
+        }
+    }
+
     /// <summary>
-    /// Gives a cooking to <paramref name="revert"/>, once. It stays in the file without its answers, so that
+    /// Gives a cooking to <paramref name="revert"/>, once. It stays in the file without its answers and without what was left, so that
     /// <see cref="Redo"/> can let it count again.
     /// </summary>
     public CookedDish? Undo(string id, DateTimeOffset now, Func<CookedDish, DateOnly> dayOf, Action<CookedDish> revert)
@@ -188,7 +251,7 @@ public sealed class CookedStore(HouseholdFolder household)
             revert(dish);
             var later = OpenedInstead([.. all.Where(d => d.Id != dish.Id).OrderBy(d => d.Took)], dish, dayOf);
             _file.Save([.. Stored(now).Select(d => d.Id == id
-                ? d with { Answers = [], Swaps = [], Undone = now }
+                ? d with { Answers = [], Swaps = [], Left = null, Undone = now }
                 : later.Find(l => l.Id == d.Id) ?? d)]);
             return dish;
         }
@@ -271,6 +334,6 @@ public sealed class CookedStore(HouseholdFolder household)
     private List<CookedDish> Load(DateTimeOffset now) => [.. Stored(now).Where(d => d.Undone is null)];
 
     private List<CookedDish> Stored(DateTimeOffset now) =>
-        [.. (_file.Load(d => d is { Id: not null, RecipeId: not null, Title: not null, Takes: not null, Restocked: not null, Answers: not null, Swaps: not null }) ?? [])
+        [.. (_file.Load(d => d is { Id: not null, RecipeId: not null, Title: not null, Takes: not null, Restocked: not null, Answers: not null, Swaps: not null, Left: null or { Added: not null } }) ?? [])
             .Where(d => now - d.Stored < Kept)];
 }

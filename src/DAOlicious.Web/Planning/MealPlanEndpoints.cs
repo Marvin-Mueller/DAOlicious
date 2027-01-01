@@ -281,7 +281,7 @@ public static class MealPlanEndpoints
     public static IReadOnlyList<PlannedCooking> Upcoming(
         IReadOnlyList<PlannedMeal> all, DateOnly weekStart, DateOnly today, IRecipeQuery recipes, ContentLanguage? language,
         AudienceResolver audiences) =>
-        Cookings(MealPlan.InWeek(all, weekStart).Where(m => m.Day >= today), all, recipes, language, audiences);
+        Cookings(MealPlan.InWeek(all, weekStart).Where(m => m.Day >= today && !m.Cooked), all, recipes, language, audiences);
 
     /// <summary>
     /// What is cooked for the <paramref name="shown"/> meals of the plan, each with its party and
