@@ -117,7 +117,7 @@ public static partial class ReceiptText
                 continue;
             }
 
-            if (ItemOf(row) is not { } item)
+            if (ItemOf(Words(row).Any(Totals.Contains) ? CurrencyAtTheEnd().Replace(row, "") : row) is not { } item)
             {
                 if (header)
                 {
@@ -290,6 +290,9 @@ public static partial class ReceiptText
 
     [GeneratedRegex(@"\s+")]
     private static partial Regex Spaces();
+
+    [GeneratedRegex(@"\s*(?:\u20AC|EUR|CHF)$", RegexOptions.IgnoreCase)]
+    private static partial Regex CurrencyAtTheEnd();
 
     [GeneratedRegex(@"[\s*#:.\-]+$")]
     private static partial Regex TrailingMarks();

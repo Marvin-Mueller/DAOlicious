@@ -42,13 +42,13 @@ public sealed class BorderView(
     public IReadOnlyList<ExportSlip> Slips => field ??= [.. slips.All().Where(s => RuleOf(s) is { } rule
         && (s.RedeemedAt is { } done ? audiences.LocalDate(done) == audiences.Today() : s.StampedAt is not null || audiences.Today() <= rule.LastDay(s.Day)))];
 
-    /// <summary>Stamped slips of the shops of this trip.</summary>
+    /// <summary>Stamped slips of the shops of this trip; one from today belongs to the purchase just made and waits for the next trip.</summary>
     public IReadOnlyList<ExportSlip> SlipsOfTrip
     {
         get
         {
             var shops = ShoppingMarketEndpoints.TripMarkets(list, markets.Favourites());
-            return [.. Slips.Where(s => s.Waits && shops.Any(m => m.Id == s.MarketId))];
+            return [.. Slips.Where(s => s.Waits && s.Day < audiences.Today() && shops.Any(m => m.Id == s.MarketId))];
         }
     }
 
@@ -72,10 +72,17 @@ public sealed class BorderView(
     public IReadOnlyList<string> ToTake => SlipsOfTrip.Count > 0 && !Shopping ? TakeAlong.For(list.GetAll()) : [];
 
     /// <summary>What of it is packed.</summary>
-    public IReadOnlyList<string> Packed => TakeAlong.Packed(trips.Get(), list.TripStartedAt());
+    public IReadOnlyList<string> Packed => TakeAlong.Packed(trips.Get(), TakeAlong.Since(list.TripStartedAt(), time.GetUtcNow()));
 
-    private bool Shopping => list.GetAll().Any(e => e.Done && e.DoneAt >= list.TripStartedAt())
-        || TripPutAway.OfRunningTrip(list, history, time.GetUtcNow()).Any(e => e.DoneAt >= list.TripStartedAt());
+    private bool Shopping
+    {
+        get
+        {
+            var start = list.TripStartedAt();
+            return list.GetAll().Concat(TripPutAway.OfRunningTrip(list, history, time.GetUtcNow()))
+                .Any(e => e.Done && e.DoneAt is { } at && !(at < start) && audiences.LocalDate(at) == audiences.Today());
+        }
+    }
 
     private string? Home => MarketCountry.Home(texts.Language, markets.Favourites());
 

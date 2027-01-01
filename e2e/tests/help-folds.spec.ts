@@ -71,15 +71,16 @@ test('A tour step inside a closed fold points at the fold\'s heading', async ({ 
   await expect.poll(async () => Math.round((await heading.boundingBox())!.y - (await spot.boundingBox())!.y)).toBe(6);
 });
 
-test('The nutrition label stays as left when the version changes', async ({ page }) => {
+test('A folded row of the recipe stays as left when the version changes', async ({ page }) => {
   await page.goto('/recipe/yellow-kartoffelgratin');
-  await page.locator('.nutri .fold__summary').click();
+  const fold = page.locator('.recipe__categories .fold');
+  await fold.locator('> summary').click();
   await page.locator('.segmented__item', { hasText: 'Original' }).first().click();
-  await expect(page.locator('.nutri .fold')).toHaveAttribute('open', '');
+  await expect(fold).toHaveAttribute('open', '');
 
-  await page.locator('.nutri .fold__summary').click();
+  await fold.locator('> summary').click();
   await page.locator('.segmented__item', { hasText: 'Angepasst' }).first().click();
-  await expect(page.locator('.nutri .fold')).not.toHaveAttribute('open', '');
+  await expect(fold).not.toHaveAttribute('open', '');
 });
 
 test('The help page does not jump down while it loads', async ({ page }) => {

@@ -23,6 +23,13 @@ public static class TakeAlong
     public static IReadOnlyList<string> For(IEnumerable<ShoppingEntry> entries) =>
         [.. All.Where(item => item != CoolBag || entries.Any(e => !e.Done && e.Department is { } d && Cold.Contains(d)))];
 
+    /// <summary>
+    /// From when on a tick still counts: since the trip began, and for a market that simply stays chosen
+    /// at most since the evening before.
+    /// </summary>
+    public static DateTimeOffset Since(DateTimeOffset? tripStarted, DateTimeOffset now) =>
+        tripStarted is { } start && start > now.AddHours(-36) ? start : now.AddHours(-36);
+
     /// <summary>What is packed for the running trip.</summary>
     public static IReadOnlyList<string> Packed(BorderTrip trip, DateTimeOffset? since)
     {

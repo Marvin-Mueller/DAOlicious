@@ -1,4 +1,4 @@
-import { test, expect, expectNoHorizontalScroll, afterPost, afterInstant, savePerson, openPersonSheet } from './fixtures';
+import { test, expect, expectNoHorizontalScroll, afterPost, afterInstant, savePerson, openPersonSheet, openExtra } from './fixtures';
 
 // Core flows. Selectors use URLs and structure rather than wording, so text and
 // translation changes do not break them. When a flow changes on purpose, adjust
@@ -145,6 +145,7 @@ test('Assign own category and filter by it', async ({ page }, testInfo) => {
     ? ['yellow-kartoffelgratin', 'Sonntag']
     : ['red-shakshuka', 'Brunch am See'];
   await page.goto(`/recipe/${id}`);
+  await openExtra(page, '.recipe__categories');
   await page.locator('.recipe-tags__list button[popovertarget="tags-sheet"]').click();
   await page.locator('#tags-own').fill(word);
   await page.locator('#tags-sheet button[type="submit"]:not([name])').click();
@@ -158,6 +159,7 @@ test('Assign own category and filter by it', async ({ page }, testInfo) => {
   await expect(page.locator(`a[href="/recipe/${id}"]`)).toBeVisible();
 
   await page.goto(`/recipe/${id}`);
+  await openExtra(page, '.recipe__categories');
   await page.locator('.recipe-tags__list button[popovertarget="tags-sheet"]').click();
   await page.locator('#tags-sheet button[name="reset"]').click();
   await expect(page.locator('.recipe-tags__list a', { hasText: word })).toHaveCount(0);
@@ -174,6 +176,7 @@ test('Write a note and search for it', async ({ page }, testInfo) => {
   await expect(page.locator('#recipe-more')).toBeHidden();
   await page.locator('#note-text').fill(`Mit ${word}`);
   await page.locator('#note-sheet button[type="submit"]:not([name])').click();
+  await openExtra(page, '.recipe-note');
   await expect(page.locator('.recipe-note__text')).toContainText(word);
 
   await page.goto(`/recipes?q=${word}`);
@@ -181,6 +184,7 @@ test('Write a note and search for it', async ({ page }, testInfo) => {
   await expect(page.locator(`a[href="/recipe/${id}"]`)).toBeVisible();
 
   await page.goto(`/recipe/${id}`);
+  await openExtra(page, '.recipe-note');
   await page.locator('#notiz [popovertarget="note-sheet"]').first().click();
   await page.locator('#note-sheet button[name="delete"]').click();
   await expect(page.locator('#notiz')).toHaveCount(0);

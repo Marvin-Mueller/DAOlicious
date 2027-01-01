@@ -234,6 +234,13 @@ export async function expectTourSpotOn(page: Page, target: Locator) {
   }).toBeLessThanOrEqual(2);
 }
 
+/** Opens a folded row of "Mehr zum Rezept" on the recipe page, unless it is open already. */
+export async function openExtra(page: Page, row: string): Promise<void> {
+  const fold = page.locator(`.recipe-extras ${row} > details`);
+  if (await fold.getAttribute('open') === null) await fold.locator('> summary').click();
+  await expect(fold).toHaveAttribute('open', '');
+}
+
 /** Notes in every frame which closed sheets are drawn, for a page that is still to be opened. */
 export const watchClosedSheets = (page: Page) => page.addInitScript(() => {
   const seen = new Set<string>();

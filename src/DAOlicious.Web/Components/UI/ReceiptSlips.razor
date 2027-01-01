@@ -2,29 +2,29 @@
 @using DAOlicious.Web.Shopping.Currencies
 @inject BorderView Border
 @* In the receipt check: what the receipt came to (it may earn an export slip) and, only when older slips of
-   this shop are open, one switch that they were redeemed. All are meant, single ones can be left out. *@
+   its shop are open, one switch that they were redeemed; single ones can be left out. Every shop with slips
+   has its group, js/pages/receipt-slips.js shows the one of the shop and day chosen in the form. *@
 <input type="hidden" name="@SlipEndpoints.TotalField" value="@Total.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" />
-@if (_open.Count > 0)
+@foreach (var shop in Border.Slips.Where(s => s.RedeemedAt is null).GroupBy(s => s.MarketId, StringComparer.Ordinal))
 {
-    <div class="toggle-group receipt-slips" data-testid="receipt-slips">
+    var asked = shop.Key == Market?.Id && shop.Any(s => s.Day < Bought);
+    <fieldset class="toggle-group receipt-slips" data-testid="receipt-slips" data-slips-of="@shop.Key" hidden="@(!asked)" disabled="@(!asked)"
+              data-page-script="@Assets["js/pages/receipt-slips.js"]">
         <label class="toggle toggle--master">
-            <span class="toggle__text"><span><Icon Name="coins" />@T["Shopping.Slips.Ask"] <span class="receipt-slips__sum">@T["Shopping.Slips.Refund", Text(Border.Refund(_open))]</span></span></span>
+            <span class="toggle__text"><span><Icon Name="coins" />@T["Shopping.Slips.Ask"]</span></span>
             <input type="checkbox" role="switch" class="switch" name="@SlipEndpoints.RedeemedField" value="1" />
         </label>
-        @if (_open.Count == 1)
-        {
-            <input type="hidden" name="@SlipEndpoints.SlipField" value="@_open[0].Id" />
-        }
-        else
-        {
-            <div class="toggle-group--nested chip-choices">
-                @foreach (var slip in _open)
-                {
-                    <label class="chip"><input type="checkbox" class="visually-hidden" name="@SlipEndpoints.SlipField" value="@slip.Id" checked />@slip.Day.ToString("d", T.Language.Culture) · @Text(slip.Amount)</label>
-                }
-            </div>
-        }
-    </div>
+        <div class="toggle-group--nested chip-choices">
+            @foreach (var slip in shop)
+            {
+                var late = slip.Day >= Bought;
+                <label class="chip" data-slip-day="@slip.Day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" hidden="@late">
+                    <input type="checkbox" class="visually-hidden" name="@SlipEndpoints.SlipField" value="@slip.Id" disabled="@late" checked="@(slip.Waits || !shop.Any(s => s.Waits))" />
+                    @slip.Day.ToString("d", T.Language.Culture) · @T["Shopping.Slips.Refund", new Money(Border.Refund([slip]), Currency.Euro).Text(T.Language.Culture)]
+                </label>
+            }
+        </div>
+    </fieldset>
 }
 
 @code {
@@ -36,11 +36,4 @@
 
     /// <summary>What the receipt came to.</summary>
     [Parameter, EditorRequired] public decimal Total { get; set; }
-
-    private IReadOnlyList<ExportSlip> _open = [];
-
-    protected override void OnParametersSet() =>
-        _open = [.. Border.Slips.Where(s => s.RedeemedAt is null && s.MarketId == Market?.Id && s.Day < Bought)];
-
-    private string Text(decimal amount) => new Money(amount, Currency.Euro).Text(T.Language.Culture);
 }

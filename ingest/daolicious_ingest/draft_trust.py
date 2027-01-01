@@ -165,16 +165,24 @@ def second_look(
 
 
 def judge(
-    draft: dict[str, Any], source: str, second: Callable[[], dict[str, Any]] | None = None
+    draft: dict[str, Any],
+    source: str,
+    second: Callable[[], dict[str, Any]] | None = None,
+    *,
+    heard: bool = False,
 ) -> dict[str, Any]:
     """*draft* with ``sure``, ``doubts`` and ``left_out``.
 
     *source* is the text it was read from, *second* gives the second reading of a photo.
+    *heard*: the text is what a device made of speech. It proves nothing word for word and has no
+    lines to compare, so only the reader's own doubts count and the draft is never sure.
     """
     lines: list[str] = draft["ingredients"]
     doubts, certain = _own_doubts(draft), False
     left_out: list[str] = []
-    if second is not None:
+    if heard:
+        pass
+    elif second is not None:
         reading = second()
         found, left_out = _compare_readings(lines, reading)
         doubts |= found

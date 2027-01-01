@@ -216,39 +216,92 @@ test('The final price stays inside its line on a narrow phone', async ({ page })
   await removeShop(page, shop);
 });
 
-test('Export slips: a receipt from abroad makes one, two taps finish it', async ({ page }) => {
+test('Export slips: from the receipt over packing to redeeming', async ({ page }) => {
+  test.slow(); // three receipts
   const item = 'Testmilch';
+  const ago = (days: number) => {
+    const day = new Date(Date.now() - days * 86_400_000);
+    return `${String(day.getDate()).padStart(2, '0')}.${String(day.getMonth() + 1).padStart(2, '0')}.${day.getFullYear()}`;
+  };
+  const read = async (days: number, total: string) => {
+    await page.goto('/shopping/receipt');
+    await page.locator('.group--add summary').click();
+    await page.locator('#receipt-text').fill(`${ago(days)} 10:15\n${item} ${total} A\nSUMME ${total} €`);
+    await afterPost(page, () => page.getByRole('button', { name: 'Kassenzettel lesen' }).click());
+  };
+  const save = () => afterPost(page, () => page.getByRole('button', { name: 'Preise speichern' }).click());
+  const slip = page.getByTestId('export-slip');
+  const stamp = async () => {
+    await afterPost(page, () => slip.getByRole('button', { name: 'Abgestempelt' }).click());
+    await expect(slip.getByRole('button', { name: 'Abgestempelt' })).toHaveAttribute('aria-pressed', 'true');
+  };
+
   await addShop(page, shop, 'Beispielplatz 1, 78462 Konstanz', 47.66, 9.17);
   await page.goto('/shopping');
   await addOwnLine(page, item);
   await pickMarket(page, new RegExp(`einkaufen \\(${shop}\\)`));
 
-  await page.goto('/shopping/receipt');
-  await page.locator('.group--add summary').click();
-  await page.locator('#receipt-text').fill(`${item} 61,20 A\nSUMME EUR 61,20`);
-  await afterPost(page, () => page.getByRole('button', { name: 'Kassenzettel lesen' }).click());
-  await afterPost(page, () => page.getByRole('button', { name: 'Preise speichern' }).click());
-
-  // The slip is there by itself; the first tap stays on the page.
-  const slip = page.getByTestId('export-slip');
+  // The slip is there by itself and asks for its stamp; the tap stays on the page.
+  await read(20, '61,20');
+  await save();
   await expect(slip).toContainText(/61\.20\s€/);
-  await afterPost(page, () => slip.getByRole('button', { name: 'Abgestempelt' }).click());
-  await expect(slip.getByRole('button', { name: 'Abgestempelt' })).toHaveAttribute('aria-pressed', 'true');
-
-  // On the next trip to the shop it stands on the list; redeemed in the sheet, it leaves the list.
+  const saved = page.url();
   await page.goto('/shopping');
   const row = page.locator('.slips__row');
-  await row.click();
+  await expect(row).toContainText('am Zoll stempeln lassen');
+  await expectNoHorizontalScroll(page);
+  await page.goto(saved);
+  await stamp();
+  await read(18, '72,40');
+  await save();
+  await stamp();
+
+  // Planning the next trip: everything packed, only the next step is left.
+  await page.goto('/shopping');
+  const take = page.locator('.slips__take');
+  await expect(row).not.toContainText('an der Kasse einlösen');
+  await afterPost(page, () => take.getByRole('button', { name: 'Ausweis' }).click());
+  await expect(take.getByRole('button', { name: 'Ausweis' })).toHaveAttribute('aria-pressed', 'true');
+  for (let open = await take.locator('[aria-pressed="false"]').count(); open > 0; open--) {
+    await afterPost(page, () => take.locator('[aria-pressed="false"]').first().click());
+  }
+  await expect(take).toHaveCount(0);
+  await expect(row).toContainText('an der Kasse einlösen');
+
+  // The next receipt asks, for its shop and day only; one slip is left out.
+  await read(15, '20,00');
+  const asked = page.getByTestId('receipt-slips');
+  await expect(asked).toBeVisible();
+  await page.getByLabel('Markt').selectOption('');
+  await expect(asked).toBeHidden();
+  await page.getByLabel('Markt').selectOption({ label: shop });
+  await expect(asked).toBeVisible();
+  await asked.getByRole('switch').click();
+  await expect(asked.locator('.chip')).toHaveCount(2);
+  await asked.locator('.chip', { hasText: ago(18) }).click();
+  await save();
+
+  // The menu opens the slips: exactly the other one is redeemed.
+  await page.goto('/shopping');
+  await page.locator('.page-header__tools > button[popovertarget="shop-more"]').click();
+  await page.locator('#shop-more').getByRole('button', { name: 'Ausfuhrscheine' }).click();
   const sheet = page.locator('#shop-slips');
-  await afterPost(page, () => sheet.getByRole('button', { name: 'Eingelöst' }).click());
+  await expect(sheet).toBeVisible();
+  const redeemed = (days: number) => sheet.getByTestId('export-slip').filter({ hasText: ago(days) }).getByRole('button', { name: 'Eingelöst' });
+  await expect(redeemed(20)).toHaveAttribute('aria-pressed', 'true');
+  await expect(redeemed(18)).toHaveAttribute('aria-pressed', 'false');
+  await afterPost(page, () => redeemed(18).click());
   await expect(sheet).toBeVisible();
   await expect(row).toHaveCount(0);
-  await expectNoHorizontalScroll(page);
 
-  // Back to the empty state: untouched slips can be removed.
-  await afterPost(page, () => sheet.getByRole('button', { name: 'Abgestempelt' }).click());
-  await afterPost(page, () => sheet.getByRole('button', { name: 'Kein Schein' }).click());
-  await expect(sheet).toHaveCount(0);
+  // Back to the empty state: a second tap takes the stamp back, then the slip can go.
+  for (let left = 2; left > 0; left--) {
+    await afterPost(page, () => slip.first().getByRole('button', { name: 'Abgestempelt' }).click());
+    await afterPost(page, () => slip.getByRole('button', { name: /^Kein Schein/ }).click());
+    await expect(slip).toHaveCount(left - 1);
+  }
+  await page.goto('/shopping');
+  await tickLine(page, item);
   await unfoldTrip(page);
   await afterPost(page, () => page.getByRole('button', { name: 'Ohne Markt' }).click());
   await removeShop(page, shop);

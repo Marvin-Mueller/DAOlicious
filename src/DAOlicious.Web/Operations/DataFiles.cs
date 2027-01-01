@@ -54,6 +54,7 @@ public static class DataFiles
         Shopping.Receipts.ReceiptAliasStore.FileName,
         ShoppingAisleMemory.FileName,
         ShoppingProductStore.FileName,
+        BoughtProductStore.FileName,
         CheckedProductStore.FileName,
         PantryStore.FileName,
         StapleStore.FileName,

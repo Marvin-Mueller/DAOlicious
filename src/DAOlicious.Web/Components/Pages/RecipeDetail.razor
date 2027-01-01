@@ -86,12 +86,9 @@ else
                 <p class="recipe__kicker">@string.Join(" · ", EffectiveTags.Select(t => T.Text(DAOlicious.Web.Recipes.RecipeTags.Label(t))))</p>
             }
             <h1 class="recipe__title">@_recipe.Title</h1>
-            @* Time, language and categories share one row: the header stays short. *@
+            @* Season, Nutri-Score and language share one quiet row under the facts. *@
+            @Strip(Version)
             <div class="recipe__facts">
-            @if (_recipe.TotalTimeMinutes is { } total)
-            {
-                <p class="recipe__meta"><Icon Name="clock" />@T.Minutes(total)</p>
-            }
             @Facts(Version)
             @if (_recipe.IsTranslated)
             {
@@ -156,8 +153,6 @@ else
                 </ChildContent>
             </SettingsSheet>
         </section>
-
-        <RecipeVoices RecipeId="@_recipe.Id" Voices="@(_extras.Voices ?? [])" Names="Extras.VoiceNames()" Result="@VoiceResult" />
 
         @* Taste is a second axis (ADR 0006): its own quiet box, never part of the traffic light. *@
         @if (_tastes.Count > 0)
@@ -231,43 +226,42 @@ else
             <Notice Kind="warn" Title="@T["Recipe.Legacy"]">@T["Recipe.Legacy.Text"]</Notice>
         }
 
-        <RecipeBookLine Book="@(_extras.Book)" />
-        @* Where the recipe stands; opening the source, printing, editing and deleting live behind "⋯" (49i). *@
-        @if (OriginLine is { } origin)
-        {
-            <p class="recipe__edited">@origin</p>
-        }
-
         </div>
         @Ingredients(flags, Version)
         @Steps(Version)
 
-        <RecipeSharedFrom From="@_extras.SharedFrom" />
-        <RecipeNote RecipeId="@_recipe.Id" Note="@_extras.Note" />
-
-        <RecipeTried RecipeId="@_recipe.Id" People="Audiences.People" Cooking="_audience.People" Tried="_extras.Tried" Ratings="_extras.Ratings" Suspects="_suspects"
-                     Audience="_audience.Settings" Language="@(ShowOriginal ? ContentLanguage.Original : T.Language.Content)" />
-
-        @if (_extras.Comeback is { } comeback)
-        {
-            <SectionFold Id="@ComebackEndpoints.SectionId" HeadingId="versions-heading" Title="@T["Comeback.Version", comeback.Current]" Class="comeback"
-                         Value="@(comeback.LikeBefore is null ? null : T["Comeback.LikeBefore"])" KeepOpen="versions">
-                @if (RecipeQuery.IsShared(_recipe.Id))
-                {
-                    <p class="hint">@T["Comeback.Shared"]</p>
-                }
-                <ComebackAsk RecipeId="@_recipe.Id" Dish="comeback" />
-                <ComebackVersions RecipeId="@_recipe.Id" Dish="comeback" />
-            </SectionFold>
-        }
-
-        <section class="recipe__photos" aria-labelledby="@(OwnPhotos ? "recipe-photos-heading" : null)"><h2 id="recipe-photos-heading" class="section__title" hidden="@(!OwnPhotos)">@T["Recipe.Photos"]</h2>
-            <RecipeGallery RecipeId="@_recipe.Id" Items="Photos" Steps="_recipe.Instructions" HasSourceImage="@(!string.IsNullOrWhiteSpace(_recipe.ImagePath))"
+        @* Looked up now and then, never needed to cook: one list of folded rows. *@
+        <section class="section recipe-extras" aria-labelledby="recipe-extras-heading">
+            <h2 id="recipe-extras-heading" class="section__title">@T["Recipe.Extras"]</h2>
+            <RecipeTried RecipeId="@_recipe.Id" People="Audiences.People" Cooking="_audience.People" Tried="_extras.Tried" Ratings="_extras.Ratings" Suspects="_suspects"
+                         Audience="_audience.Settings" Language="@(ShowOriginal ? ContentLanguage.Original : T.Language.Content)" />
+            @if (_extras.Comeback is { } comeback)
+            {
+                <SectionFold Id="@ComebackEndpoints.SectionId" HeadingId="versions-heading" Title="@T["Comeback.Version", comeback.Current]" Class="comeback"
+                             Value="@(comeback.LikeBefore is null ? null : T["Comeback.LikeBefore"])" KeepOpen="versions" Sub>
+                    @if (RecipeQuery.IsShared(_recipe.Id))
+                    {
+                        <p class="hint">@T["Comeback.Shared"]</p>
+                    }
+                    <ComebackAsk RecipeId="@_recipe.Id" Dish="comeback" />
+                    <ComebackVersions RecipeId="@_recipe.Id" Dish="comeback" />
+                </SectionFold>
+            }
+            <RecipeGallery RecipeId="@_recipe.Id" Items="Photos" Videos="@(_extras.Videos ?? [])" Steps="_recipe.Instructions" HasSourceImage="@(!string.IsNullOrWhiteSpace(_recipe.ImagePath))"
                            PhotoCount="_extras.PhotoCount" Problem="@MediaProblem" />
-        </section>
-        <RecipeMedia RecipeId="@_recipe.Id" Videos="@(_extras.Videos ?? [])" Problem="@MediaProblem" />
-        <section class="recipe__categories" aria-labelledby="recipe-categories-heading"><h2 id="recipe-categories-heading" class="section__title">@T["Recipe.Categories"]</h2>
-            <RecipeCategories RecipeId="@_recipe.Id" Tags="EffectiveTags" Changed="_extras.Tags is not null" />
+            <RecipeVideoSheet RecipeId="@_recipe.Id" Count="@(_extras.Videos?.Count ?? 0)" />
+            <RecipeVoices RecipeId="@_recipe.Id" Voices="@(_extras.Voices ?? [])" Names="Extras.VoiceNames()" Result="@VoiceResult" Taken="ToldTaken" Left="ToldLeft" />
+            <RecipeNote RecipeId="@_recipe.Id" Note="@_extras.Note" />
+            <SectionFold HeadingId="recipe-categories-heading" Title="@T["Recipe.CategoryAndSource"]" KeepOpen="categories" Class="recipe__categories" Sub>
+                <RecipeCategories RecipeId="@_recipe.Id" Tags="EffectiveTags" Changed="_extras.Tags is not null" />
+                <RecipeBookLine Book="@(_extras.Book)" />
+                <RecipeSharedFrom From="@_extras.SharedFrom" />
+            </SectionFold>
+            @* Never folded away: a recipe nobody has cooked yet says so. *@
+            @if (OriginLine is { } origin)
+            {
+                <p class="recipe__edited">@origin</p>
+            }
         </section>
         </div>
         @Dock(Version)
@@ -281,6 +275,7 @@ else
                whose content it would otherwise keep. *@
             <template data-version-alt data-href="@AddressOf(other)" data-permanent="@Guid.NewGuid().ToString("N")">
                 @Share(other)
+                @Strip(other)
                 @Facts(other)
                 @ShopVersion(other)
                 @Ingredients(flags, other)
@@ -293,7 +288,7 @@ else
                 @WhyChanges(flags, other, answered: false, print: true)
             </template>
         }
-        <RecipePrintFoot SourceUrl="@(HasSource ? _recipe.SourceUrl : null)" Book="@(_extras.Book)" />
+        <RecipePrintFoot Origin="@OriginLine" SourceUrl="@(HasSource ? _recipe.SourceUrl : null)" Book="@(_extras.Book)" />
     </article>
 }
 
@@ -304,6 +299,11 @@ else
     {
         <RecipeShare data-version-part="share" Title="@_recipe!.Title" RecipeId="@_recipe.Id"
                      Text="@T.RecipeShare(ShownRecipeFor(version), T.Text(_audience.Label), ShowsLegacyWarning, Line, ShownAdaptedFor(version), _extras.Book, SplitShareFor(version), _factor, ShownLeftOutLinesFor(version))" />
+    };
+
+    private RenderFragment Strip(string? version) => __builder =>
+    {
+        <RecipeFactStrip data-version-part="strip" Recipe="ShownRecipeFor(version)" Servings="_servings" Headcount="_audience.Headcount" />
     };
 
     private RenderFragment ShopVersion(string? version) => __builder =>

@@ -3,6 +3,7 @@ using DAOlicious.Domain;
 using DAOlicious.Web.Articles;
 using DAOlicious.Web.Components.UI;
 using DAOlicious.Web.Household;
+using DAOlicious.Web.Import;
 using DAOlicious.Web.Journey;
 using DAOlicious.Web.Navigation;
 using DAOlicious.Web.Profiles;
@@ -66,6 +67,13 @@ public partial class RecipeDetail
     [SupplyParameterFromQuery(Name = RecipeVoiceEndpoints.Param)]
     private string? VoiceResult { get; set; }
 
+    /// <summary>"?told=&lt;number&gt;", "?told-left=&lt;number&gt;": what became of a told recipe's recording (TellEndpoints.AfterSave).</summary>
+    [SupplyParameterFromQuery(Name = TellEndpoints.TakenParam)]
+    private long? ToldTaken { get; set; }
+
+    [SupplyParameterFromQuery(Name = TellEndpoints.LeftParam)]
+    private long? ToldLeft { get; set; }
+
     private ActiveAudience _audience = null!;
     /// <summary>The recipe evaluated for each person alone.</summary>
     private List<(PersonProfile Person, DAOlicious.Data.RecipeDetail Recipe)> _perPerson = [];
@@ -108,9 +116,6 @@ public partial class RecipeDetail
 
     /// <summary>The chosen text (<see cref="Recipes.RecipeVersion"/>); null = the best one.</summary>
     private string? Version => Recipes.RecipeVersion.Normalize(VersionRaw);
-
-    /// <summary>The gallery draws a strip only with the household's own photos; the heading follows it.</summary>
-    private bool OwnPhotos => _extras.PhotoCount > 0 || MediaProblem is not null;
 
     /// <summary>The recipe as the party can cook it.</summary>
     private AdaptedView _view = AdaptedView.None;
@@ -236,8 +241,8 @@ public partial class RecipeDetail
         ShowAdaptedFor(version) ? LeftOutLines.NamesOf(SplitLines.WithoutPicked(ShownRecipeFor(version), _audience.People, _audience.Guests)) : [];
 
     /// <summary>The lines the shown list goes without, for the share text; none for the original.</summary>
-    private HashSet<int> ShownLeftOutLinesFor(string? version) =>
-        ShowAdaptedFor(version) ? LeftOutLines.IndexesOf(SplitLines.WithoutPicked(ShownRecipeFor(version), _audience.People, _audience.Guests)) : [];
+    private HashSet<int>? ShownLeftOutLinesFor(string? version) =>
+        ShowAdaptedFor(version) ? LeftOutLines.IndexesOf(SplitLines.WithoutPicked(ShownRecipeFor(version), _audience.People, _audience.Guests)) : null;
 
     private void LoadWritten()
     {
@@ -392,7 +397,6 @@ public partial class RecipeDetail
         builder.AddAttribute(3, nameof(UI.RecipeFactChips.Score), _stored?.Scores?.For(_stored.Flags, _audience.Settings));
         builder.AddAttribute(4, nameof(UI.RecipeFactChips.Adapted), ShownAdaptedFor(version));
         builder.AddAttribute(5, nameof(UI.RecipeFactChips.Servings), _servings);
-        builder.AddAttribute(6, nameof(UI.RecipeFactChips.Address), AddressOf(version));
         builder.CloseComponent();
     };
 }

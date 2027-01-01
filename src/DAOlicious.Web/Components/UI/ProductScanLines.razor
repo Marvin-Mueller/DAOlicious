@@ -4,7 +4,7 @@
 @* Scan to tick off (ADR 0032): the open list lines the scanned product probably is
    (the kept product's barcode first, then the line's words in the product name). A tap ticks
    the line off; "Keep as our product" also stores the product for that item at the trip's
-   market, in the household memory. Nothing is ticked without a tap. The answer
+   market, in the household memory; a learned one is not ticked ahead, that would make it a choice. Nothing is ticked without a tap. The answer
    looks the lines up (Find), because it also hides "Zu Hause einräumen" while one matches. *@
 @if (Ticked is not null || Lines.Count > 0)
 {
@@ -22,7 +22,7 @@
                 <input type="hidden" name="key" value="@line.Key" />
                 <button type="submit" class="btn btn--secondary"><Icon Name="check" />@T["Scan.Lines.Tick", line.Name]</button>
                 <label class="scan-lines__keep">
-                    <input type="checkbox" name="keep" value="1" checked="@(line.Barcode == Barcode)" />
+                    <input type="checkbox" name="keep" value="1" checked="@(line.Barcode == Barcode && !line.Learned)" />
                     @T["Scan.Lines.Keep"]
                 </label>
             </form>
@@ -52,7 +52,11 @@
         // The product kept at the trip's market, as the list and the tick show it.
         var products = kept.All(MarketTrip.Chosen(markets.Favourites(), list.TripMarketId())?.Name);
         var lines = ScannedProductLines.Suggest(productName, barcode,
-            all.Where(l => !l.Done).Select(l => new ScanListLine(l.Key, l.Name, ShoppingProductStore.For(products, l.Name)?.Barcode)));
+            all.Where(l => !l.Done).Select(l =>
+            {
+                var own = ShoppingProductStore.For(products, l.Name);
+                return new ScanListLine(l.Key, l.Name, own?.Barcode, own is { Learned: true });
+            }));
         return (lines, all.FirstOrDefault(l => l.Done && l.Key == tickedKey)?.Name);
     }
 }

@@ -3,7 +3,8 @@
 @inject BorderView Border
 @* Export slips on the shopping list (docs/plans/shopping-abroad.md, stage 3): a symbol per slip and what they
    bring back. Before a trip to their shop also what to take along; in the shop only how to redeem them.
-   A tap opens the slips. With Menu it is the "⋯" row that always opens the sheet. *@
+   A tap opens the slips. With Menu it is the "⋯" row, with Sheet the sheet both open: that one stands outside
+   everything a page shows only sometimes. *@
 @if (Border.Slips.Count == 0)
 {
     return;
@@ -11,6 +12,26 @@
 @if (Menu)
 {
     <li><button type="button" class="more-row" popovertarget="@SheetId" data-more-then><Icon Name="receipt" /><span>@T["Shopping.Slips.Title"]</span></button></li>
+    return;
+}
+@if (Sheet)
+{
+    <div id="@SheetId" popover class="sheet" aria-labelledby="slips-title">
+        <div class="sheet__head">
+            <h2 id="slips-title" class="sheet__title">@T["Shopping.Slips.Title"]</h2>
+            <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Done"]</button>
+        </div>
+        @if (Border.BetterInCash)
+        {
+            <p class="abroad__meaning">@T["Shopping.Slips.Cash.Why", Border.Count!.Value!.SlipOver!.Value.ToString("0.##", T.Language.Culture)]</p>
+        }
+        <ul class="slips__list">
+            @foreach (var slip in Border.Slips)
+            {
+                <SlipItem Slip="slip" />
+            }
+        </ul>
+    </div>
     return;
 }
 @if (!Border.Hidden && _shown.Count > 0)
@@ -28,10 +49,13 @@
                     <span>+@(_shown.Count - MaxSymbols)</span>
                 }
             </span>
-            @if (_redeem)
-            {
-                <span class="slips__what">@(Border.BetterInCash ? T["Shopping.Slips.Cash"] : T["Shopping.Slips.Redeem"])</span>
-            }
+            <span class="slips__what">
+                @NextStep
+                @if (_until is { } until)
+                {
+                    <span class="slips__label">@T["Shopping.Slips.Until.Short", until.ToString("d", T.Language.Culture)]</span>
+                }
+            </span>
             <span class="slips__sum" data-count-roll="slips-sum" aria-hidden="true">@T["Shopping.Slips.Refund", Back]</span>
             <span class="visually-hidden">@T["Shopping.Slips.Refund.Spoken", Back]</span>
         </button>
@@ -51,23 +75,6 @@
         }
     </div>
 }
-<div id="@SheetId" popover class="sheet" aria-labelledby="slips-title">
-    <div class="sheet__head">
-        <h2 id="slips-title" class="sheet__title">@T["Shopping.Slips.Title"]</h2>
-        <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Done"]</button>
-    </div>
-    @if (Border.BetterInCash)
-    {
-        <p class="abroad__meaning">@T["Shopping.Slips.Cash.Why", Border.Count!.Value!.SlipOver!.Value.ToString("0.##", T.Language.Culture)]</p>
-    }
-    <ul class="slips__list">
-        @foreach (var slip in Border.Slips)
-        {
-            <SlipItem Slip="slip" />
-        }
-    </ul>
-</div>
-
 @code {
     /// <summary>Id of the sheet.</summary>
     public const string SheetId = "shop-slips";
@@ -78,9 +85,13 @@
     /// <summary>Only the menu row that opens the sheet.</summary>
     [Parameter] public bool Menu { get; set; }
 
+    /// <summary>Only the sheet itself.</summary>
+    [Parameter] public bool Sheet { get; set; }
+
     private IReadOnlyList<ExportSlip> _shown = [];
     private bool _take;
-    private bool _redeem;
+    private bool _trip;
+    private DateOnly? _until;
 
     protected override void OnParametersSet()
     {
@@ -88,8 +99,18 @@
         var trip = Border.SlipsOfTrip;
         _shown = trip.Count > 0 ? trip : [.. Border.Slips.Where(s => s.StampedAt is null)];
         _take = Border.ToTake.Any(item => !Border.Packed.Contains(item));
-        _redeem = trip.Count > 0 && !_take;
+        _trip = trip.Count > 0;
+        // The first deadline that runs out.
+        _until = _trip ? null : _shown.Min(s => Border.RuleOf(s)?.LastDay(s.Day));
     }
+
+    private string NextStep => this switch
+    {
+        { _trip: false } => T["Shopping.Slips.Stamp"],
+        { _take: true } => T["Shopping.Slips.Title"],
+        _ when Border.BetterInCash => T["Shopping.Slips.Cash"],
+        _ => T["Shopping.Slips.Redeem"],
+    };
 
     private string Back => new Money(Border.Refund(_shown), Currency.Euro).Text(T.Language.Culture);
 

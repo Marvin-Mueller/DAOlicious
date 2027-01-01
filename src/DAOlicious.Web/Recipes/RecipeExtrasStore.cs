@@ -138,12 +138,13 @@ public sealed class RecipeExtrasStore(string filePath, Lock? gate = null, Househ
     /// same person (<see cref="VoiceRecording.EntryFor"/>). Looks and writes in one step: an upload takes
     /// long, and the entry may have been filled or removed in the meantime.
     /// </summary>
-    /// <returns>False when there is no room; and the photo that was replaced (then its file may go).</returns>
-    public (bool Stored, string? OldPhoto) AddVoice(string recipeId, VoiceRecording voice)
+    /// <returns>False when there is no room; the photo that was replaced (then its file may go); and the key of the entry that has it now.</returns>
+    public (bool Stored, string? OldPhoto, string Key) AddVoice(string recipeId, VoiceRecording voice)
     {
         ArgumentNullException.ThrowIfNull(voice);
         var stored = false;
         string? oldPhoto = null;
+        var key = voice.Key;
         Change(recipeId, e =>
         {
             var voices = e.Voices ?? [];
@@ -151,13 +152,14 @@ public sealed class RecipeExtrasStore(string filePath, Lock? gate = null, Househ
             {
                 stored = true;
                 oldPhoto = voice.Photo is null ? null : known.Photo;
+                key = known.Key;
                 return e with { Voices = [.. voices.Select(v => v.Key == known.Key ? v.TakeIn(voice) : v)] };
             }
 
             stored = voices.Count < RecipeVoiceStore.MaxPerRecipe;
             return stored ? e with { Voices = [.. voices, voice] } : e;
         });
-        return (stored, oldPhoto);
+        return (stored, oldPhoto, key);
     }
 
     /// <summary>

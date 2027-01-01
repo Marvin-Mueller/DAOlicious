@@ -2,13 +2,11 @@
 
 @* Linked videos of a recipe (ADR 0012; own photos: RecipeGallery). YouTube/Vimeo play in
    privacy mode only after a tap (iframe inside a closed <details>), every other site is a link.
-   The section shows only with a video; "Video verlinken" is a row of the more sheet that opens
-   the sheet below. *@
+   A part of "Fotos und Videos" (RecipeGallery); "Video verlinken" is a row of the more sheet
+   (RecipeVideoSheet). *@
 @if (Videos.Count > 0 || ProblemText is not null)
 {
-<section id="medien" class="section media" aria-labelledby="media-heading">
-    <h2 id="media-heading" class="section__title">@T["Recipe.Media.Videos"]</h2>
-
+<div id="medien" class="media">
     @if (ProblemText is { } problem)
     {
         <Notice Kind="warn">@problem</Notice>
@@ -43,37 +41,12 @@
             }
         </ul>
     }
-
-</section>
-}
-
-@if (Videos.Count < RecipeVideo.MaxPerRecipe)
-{
-    <div id="@AddSheetId" popover class="sheet" role="dialog" aria-labelledby="@($"{AddSheetId}-title")">
-        <div class="sheet__head">
-            <h2 id="@($"{AddSheetId}-title")" class="sheet__title">@T["Recipe.Media.AddVideo"]</h2>
-            <button type="button" class="btn btn--quiet" popovertarget="@AddSheetId" popovertargetaction="hide">@T["Common.Cancel"]</button>
-        </div>
-        <form method="post" action="/recipes/video" data-enhance class="form">
-            <AntiforgeryToken />
-            <input type="hidden" name="recipeId" value="@RecipeId" />
-            <div class="field">
-                <label for="video-url" class="field__label">@T["Recipe.Media.VideoLink"]</label>
-                <input id="video-url" name="url" type="url" inputmode="url" class="input" required
-                       maxlength="@RecipeVideo.MaxUrlLength" placeholder="https://youtu.be/…" autocomplete="off" />
-                <p class="field__hint">@T["Recipe.Media.VideoLink.Hint"]</p>
-            </div>
-            <button type="submit" class="btn btn--primary btn--block">@T["Recipe.Media.AddVideo.Submit"]</button>
-        </form>
-    </div>
+</div>
 }
 
 @code {
     /// <summary>Id of the recipe.</summary>
     [Parameter, EditorRequired] public string RecipeId { get; set; } = "";
-
-    /// <summary>Id of the add sheet, for the more sheet's row.</summary>
-    public const string AddSheetId = DAOlicious.Web.Recipes.RecipeChrome.VideoSheet;
 
     /// <summary>Stored video addresses.</summary>
     [Parameter] public IReadOnlyList<string> Videos { get; set; } = [];
@@ -83,10 +56,13 @@
 
     private IReadOnlyList<RecipeVideo> VideoItems => [.. Videos.Select(RecipeVideo.From).OfType<RecipeVideo>()];
 
-    private string? ProblemText => Problem switch
+    private string? ProblemText => ProblemOf(T, Problem);
+
+    /// <summary>What went wrong with a video, or null for a code that is about a photo.</summary>
+    public static string? ProblemOf(DAOlicious.Web.Localization.Texts texts, string? problem) => problem switch
     {
-        "link" => T["Recipe.Media.Problem.Link"],
-        "videos" => T["Recipe.Media.Problem.Videos", RecipeVideo.MaxPerRecipe],
+        "link" => texts["Recipe.Media.Problem.Link"],
+        "videos" => texts["Recipe.Media.Problem.Videos", RecipeVideo.MaxPerRecipe],
         _ => null,
     };
 }

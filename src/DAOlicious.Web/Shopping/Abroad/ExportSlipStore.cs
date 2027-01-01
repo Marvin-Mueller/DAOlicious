@@ -83,9 +83,9 @@ public sealed class ExportSlipStore(HouseholdFolder household)
     public void Stamp(string? id, bool stamped, DateTimeOffset at) =>
         Change(s => s.Id == id, s => stamped ? s with { StampedAt = s.StampedAt ?? at } : s with { StampedAt = null, RedeemedAt = null });
 
-    /// <summary>Marks slips of one shop as redeemed; what is redeemed was stamped.</summary>
-    public void Redeem(string marketId, IReadOnlyCollection<string> ids, DateTimeOffset at) =>
-        Change(s => s.MarketId == marketId && s.RedeemedAt is null && ids.Contains(s.Id), s => s with { StampedAt = s.StampedAt ?? at, RedeemedAt = at });
+    /// <summary>Marks slips of one shop from before a day as redeemed; what is redeemed was stamped.</summary>
+    public void Redeem(string marketId, IReadOnlyCollection<string> ids, DateOnly before, DateTimeOffset at) =>
+        Change(s => s.MarketId == marketId && s.Day < before && s.RedeemedAt is null && ids.Contains(s.Id), s => s with { StampedAt = s.StampedAt ?? at, RedeemedAt = at });
 
     /// <summary>Marks one slip as redeemed, or takes that back.</summary>
     public void Redeem(string? id, bool redeemed, DateTimeOffset at) =>
@@ -100,8 +100,10 @@ public sealed class ExportSlipStore(HouseholdFolder household)
         }
     }
 
-    /// <summary>The rows for the history: undoing a receipt takes its slip along.</summary>
-    internal History.IHistoryRows HistoryRows => new History.HistoryRows<ExportSlip>("slips", _gate, Load, s => s.Id, Save);
+    /// <summary>The rows for the history: undoing a receipt takes its slip along, whatever was tapped on it since.</summary>
+    internal History.IHistoryRows HistoryRows => new History.HistoryRows<ExportSlip>(
+        "slips", _gate, Load, s => s.Id, Save,
+        same: (a, b) => a with { StampedAt = b.StampedAt, RedeemedAt = b.RedeemedAt } == b);
 
     private void Change(Func<ExportSlip, bool> which, Func<ExportSlip, ExportSlip> how)
     {

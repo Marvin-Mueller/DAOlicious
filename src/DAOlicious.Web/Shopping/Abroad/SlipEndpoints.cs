@@ -53,7 +53,7 @@ public static class SlipEndpoints
         _ = app.MapPost(PackPath, (IFormCollection form, BorderTripStore trips, ShoppingListStore list, TimeProvider time) =>
         {
             var packed = form.ContainsKey("pack");
-            trips.Pack(form[packed ? "pack" : "unpack"], packed, list.TripStartedAt(), time.GetUtcNow());
+            trips.Pack(form[packed ? "pack" : "unpack"], packed, TakeAlong.Since(list.TripStartedAt(), time.GetUtcNow()), time.GetUtcNow());
             return Results.LocalRedirect(ShoppingEndpoints.PagePath);
         });
 
@@ -74,7 +74,7 @@ public static class SlipEndpoints
 
         if (form[RedeemedField] == "1")
         {
-            slips.Redeem(shop.Id, [.. form[SlipField].OfType<string>()], now);
+            slips.Redeem(shop.Id, [.. form[SlipField].OfType<string>()], day, now);
         }
 
         return PaidPrice.TryParse(form[TotalField], out var total) && ExportSlip.Of(shop, day, total, home) is { } slip ? slips.Add(slip) : null;

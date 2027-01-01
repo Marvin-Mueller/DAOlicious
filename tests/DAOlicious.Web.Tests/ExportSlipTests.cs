@@ -1,4 +1,5 @@
 using DAOlicious.Data;
+using DAOlicious.Web.History;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Shopping;
 using DAOlicious.Web.Shopping.Abroad;
@@ -77,9 +78,10 @@ public sealed class ExportSlipTests : IDisposable
     public void SlipsOfAnotherShop_AreNotRedeemedWithThisReceipt()
     {
         var id = _store.Add(ExportSlip.Of(German, Day, 62.35m, "CH")!).Id;
-        _store.Redeem("node/9", [id], Now);
+        _store.Redeem("node/9", [id], Day.AddDays(1), Now);
+        _store.Redeem(German.Id, [id], Day, Now); // not with its own receipt
         Assert.Null(_store.All()[0].RedeemedAt);
-        _store.Redeem(German.Id, [id], Now);
+        _store.Redeem(German.Id, [id], Day.AddDays(1), Now);
         _ = Assert.NotNull(_store.All()[0].RedeemedAt);
     }
 
@@ -87,6 +89,8 @@ public sealed class ExportSlipTests : IDisposable
     [InlineData("Milch 1,19 A\nKäse 3,00 A\nSUMME EUR 54,19\nMwSt 7% 3,54", "54.19")]
     [InlineData("Milch 1,19 A\nZwischensumme 1,19\nzu zahlen 61,20", "61.20")]
     [InlineData("Milch 1,19 A\nSumme Rabatt 2,00\nTotal 51,00\nTotal MwSt 3,00", "51.00")]
+    [InlineData("Milch 1,19 A\nSUMME 61,20 €", "61.20")]
+    [InlineData("Milch 1,19 A\nzu zahlen 61,20 EUR", "61.20")]
     [InlineData("Milch 1,19 A\nKäse 3,00 A", "4.19")]
     public void TheTotal_IsThePrintedOne_ElseTheSumOfTheLines(string text, string total)
     {
@@ -111,5 +115,30 @@ public sealed class ExportSlipTests : IDisposable
         Assert.Empty(TakeAlong.Packed(trips.Get(), Now.AddHours(1)));
         trips.Pack(TakeAlong.Slips, true, Now.AddHours(1), Now.AddHours(2));
         Assert.Equal([TakeAlong.Slips], TakeAlong.Packed(trips.Get(), Now.AddHours(1)));
+    }
+
+    [Fact]
+    public void ATick_CountsSinceTheTripBegan_ButNeverLongerThanTheEveningBefore()
+    {
+        Assert.Equal(Now.AddHours(-2), TakeAlong.Since(Now.AddHours(-2), Now));
+        Assert.Equal(Now.AddHours(-36), TakeAlong.Since(Now.AddDays(-30), Now));
+        Assert.Equal(Now.AddHours(-36), TakeAlong.Since(null, Now));
+    }
+
+    [Fact]
+    public void ASlipRemovedByHand_DoesNotKeepOthersFromComingBack()
+    {
+        var home = new HouseholdStores(HouseholdRegistry.HomeId, new HouseholdFolder(_dir), TimeProvider.System);
+        ExportSlip first = ExportSlip.Of(German, Day, 62.35m, "CH")!, second = ExportSlip.Of(German, Day, 80m, "CH")!;
+        var entry = home.Record(HistorySource.Receipt, Now, () =>
+        {
+            _ = home.ExportSlips.Add(first);
+            _ = home.ExportSlips.Add(second);
+        })!;
+        _ = home.Move(entry.Id, Now.AddMinutes(1));
+        Assert.Empty(home.ExportSlips.All());
+        _ = home.ExportSlips.Add(first); // back by another way, so this row stays as it is
+        _ = home.Move(entry.Id, Now.AddMinutes(2), undo: false);
+        Assert.Equal(2, home.ExportSlips.All().Count);
     }
 }

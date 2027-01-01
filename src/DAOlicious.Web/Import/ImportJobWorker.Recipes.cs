@@ -9,13 +9,14 @@ public sealed partial class ImportJobWorker
     /// Reads a recipe and, when the reading is certain (<c>draft_trust.py</c>), stores it right away.
     /// Not one from the camera: a further page can still join it, and a recipe stored from its first
     /// page alone would stay in the list, rated without the foods of the pages after it.
+    /// Nor a told one: what a device heard may be wrong, and only the check page asks for the teller and the recording.
     /// </summary>
     private async Task<ImportOutcome> ReadRecipeAsync(IServiceScope scope, IRecipeImporter importer, ImportJob job, JobProgress progress, CancellationToken ct)
     {
         var drafts = DraftsOf(scope, job);
         var id = job.DraftId!;
         var outcome = await ExtractAsync(drafts, importer, id, ct).ConfigureAwait(false);
-        if (!outcome.IsSuccess || drafts.ScanBehind(id) is not null || drafts.Read(id) is not { Sure: true } draft || !IsNew(scope, job, draft))
+        if (!outcome.IsSuccess || drafts.ScanBehind(id) is not null || drafts.ToldRecording(id) is not null || drafts.Read(id) is not { Sure: true } draft || !IsNew(scope, job, draft))
         {
             return outcome;
         }

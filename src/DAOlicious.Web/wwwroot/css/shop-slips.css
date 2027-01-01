@@ -21,7 +21,7 @@
 .slips__icons { display: inline-flex; gap: var(--space-1); align-items: center; color: var(--color-text-2); }
 .slips__icons .icon { display: block; width: 1.25rem; height: 1.25rem; }
 .slips__icons [data-stamped] { color: var(--color-gain); }
-.slips__what { min-width: 0; }
+.slips__what { display: grid; min-width: 0; }
 .slips__sum, .slip__refund { margin-inline-start: auto; font-weight: var(--weight-strong); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .slips__take { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; }
 .slips__label { color: var(--color-text-2); font: var(--type-footnote); }
@@ -38,6 +38,7 @@
 .slip__step .icon { transition: rotate var(--dur) var(--ease-spring), scale var(--dur) var(--ease-spring); }
 .slip__step[aria-pressed="true"] .icon { rotate: -12deg; scale: 1.15; }
 
-.receipt-slips { margin-block: var(--space-3); }
+.receipt-slips { margin: var(--space-3) 0; padding: 0; border: 0; }
+.receipt-slips:is([hidden]),
+.receipt-slips .chip[hidden] { display: none; }
 .receipt-slips .toggle__text .icon { width: 1.25rem; height: 1.25rem; margin-inline-end: var(--space-2); vertical-align: text-bottom; }
-.receipt-slips__sum { color: var(--color-text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }

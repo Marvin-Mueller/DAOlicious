@@ -1,4 +1,5 @@
 @using DAOlicious.Web.Household
+@using DAOlicious.Web.Import
 @using DAOlicious.Web.Recipes
 @inject HouseholdRegistry Households
 
@@ -7,7 +8,8 @@
    (js/pages/voice-recorder.js); without a microphone or script the same form takes an audio file. *@
 @if (Voices.Count > 0 || ProblemText is not null)
 {
-    <section id="@RecipeVoiceEndpoints.Anchor" class="voices" aria-label="@T["Recipe.Voice.Section"]" data-tour="recipe-voice">
+    <SectionFold Id="@RecipeVoiceEndpoints.Anchor" HeadingId="voices-heading" Title="@T["Recipe.Voice.Section"]" Value="@Tellers" KeepOpen="voices" Arrive="@(Result is not null)" Tour="recipe-voice" Sub>
+        <div class="voices">
         @if (ProblemText is { } problem)
         {
             <Notice Kind="warn">@problem</Notice>
@@ -18,7 +20,7 @@
                 <div class="voice__head">
                     <Avatar Name="@(voice.By ?? "")" PhotoPath="@PhotoOf(voice)" />
                     <div class="voice__who">
-                        <h2 class="voice__name">@NameOf(voice)</h2>
+                        <h4 class="voice__name">@NameOf(voice)</h4>
                         <p class="voice__meta">@voice.On.ToString("d", T.Language.Culture)</p>
                     </div>
                     <button type="button" class="icon-btn" popovertarget="@EditId(index)" aria-haspopup="dialog"
@@ -32,7 +34,8 @@
                 }
             </article>
         }
-    </section>
+        </div>
+    </SectionFold>
 
     @foreach (var (index, voice) in Voices.Index())
     {
@@ -83,6 +86,8 @@
 
 @* Always here, also without room for another recording: the script drops the device's copy of a stored one. *@
 <div hidden data-page-script="@Assets["js/pages/voice-recorder.js"]" data-voice-of="@($"{Households.For(HttpContext).Id}/{RecipeId}")"
+     data-told-of="@ToldVoice.OfCheck(Households.For(HttpContext).Id)" data-tell-of="@ToldVoice.OfTell(Households.For(HttpContext).Id)"
+     data-told-ask="@TellEndpoints.PostPath" data-told-quiet="@(ProblemText is not null)" data-told-taken="@Taken" data-told-left="@Left"
      data-voice-stored="@(Result is RecipeVoiceEndpoints.Saved or RecipeVoiceEndpoints.SavedWithoutPhoto)"></div>
 @if (RecipeVoiceStore.CanAdd(Voices))
 {
@@ -126,6 +131,14 @@
     /// <summary>How adding went (<see cref="RecipeVoiceEndpoints.Param"/>).</summary>
     [Parameter] public string? Result { get; set; }
 
+    /// <summary>A told recording this recipe has now, or nobody wants: its number on the device (<see cref="TellEndpoints.AfterSave"/>).</summary>
+    [Parameter] public long? Taken { get; set; }
+
+    /// <summary>A told recording this recipe did not get: its number on the device.</summary>
+    [Parameter] public long? Left { get; set; }
+
+    private string? Tellers => Voices.Select(v => v.By).OfType<string>().Distinct().ToList() is { Count: > 0 } names ? T.Text(TextRef.List(names)) : null;
+
     private static string EditId(int index) => $"voice-edit-{index}";
 
     private string NameOf(VoiceRecording voice) => voice switch
@@ -152,13 +165,22 @@
         </label>
     };
 
+    /// <summary>Why a recording is not taken; null when it is.</summary>
+    internal static TextRef? Refusal(RecipePhotoStore.SaveResult result) => result switch
+    {
+        RecipePhotoStore.SaveResult.Saved => null,
+        RecipePhotoStore.SaveResult.TooLarge => new("Recipe.Voice.Problem.Large", RecipeVoiceStore.MaxFileBytes / (1024 * 1024)),
+        RecipePhotoStore.SaveResult.StoreFull => new("Recipe.Voice.Problem.Storage"),
+        _ => new("Recipe.Voice.Problem.Type"),
+    };
+
     private string? ProblemText => Result switch
     {
         "leer" => T["Recipe.Voice.Problem.Empty"],
         "voll" => T["Recipe.Voice.Problem.Full", RecipeVoiceStore.MaxPerRecipe],
         "gross" => T["Recipe.Voice.Problem.Large", RecipeVoiceStore.MaxFileBytes / (1024 * 1024)],
         "typ" => T["Recipe.Voice.Problem.Type"],
-        "speicher" => T["Recipe.Voice.Problem.Storage"],
+        RecipeVoiceEndpoints.NoRoom => T["Recipe.Voice.Problem.Storage"],
         RecipeVoiceEndpoints.SavedWithoutPhoto => T["Recipe.Voice.Problem.Photo"],
         RecipeVoiceEndpoints.PhotoNotChanged => T["Recipe.Voice.Problem.PhotoChange"],
         _ => null,

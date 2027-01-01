@@ -67,7 +67,6 @@ public sealed class ExportSlipPageTests : IDisposable
             [new("id", Home.ExportSlips.All()[0].Id), new(ShoppingPriceEndpoints.NotedParam, "1"), new("stamped", "1")]);
         Assert.Contains("name=\"redeemed\"", await tap.Content.ReadAsStringAsync(), StringComparison.Ordinal);
         Assert.True(Home.ExportSlips.All()[0].Waits);
-        using var back = await client.PostFormAsync(ShoppingEndpoints.PagePath, SlipEndpoints.StepPath, [new("id", Home.ExportSlips.All()[0].Id), new("stamped", "0")]);
 
         var entry = Assert.Single(Home.History.Recent(DateTimeOffset.UtcNow), e => e.Source == HistorySource.Receipt);
         using var undo = await client.PostFormAsync(ShoppingEndpoints.PagePath, HistoryEndpoints.UndoPath, [new("id", entry.Id)]);
@@ -79,16 +78,17 @@ public sealed class ExportSlipPageTests : IDisposable
     {
         var client = _factory.CreateClient();
         var old = AddSlip(German, 80m, stamped: true);
-        Assert.DoesNotContain("receipt-slips", await ReadReceipt(client, "Migros"), StringComparison.Ordinal);
+        const string asked = "data-slips-of=\"node/1\"\\s+data-page-script"; // neither hidden nor disabled
+        Assert.DoesNotMatch(asked, await ReadReceipt(client, "Migros"));
         var check = await ReadReceipt(client, "Edeka");
-        Assert.Contains("receipt-slips", check, StringComparison.Ordinal);
+        Assert.Matches(asked, check);
         Assert.Contains("name=\"total\" value=\"62.35\"", check, StringComparison.Ordinal);
 
         using var silent = await SaveReceipt(client, German.Id, "20.00", new KeyValuePair<string, string>("slip", old.Id));
         Assert.Null(Home.ExportSlips.All().Single(s => s.Id == old.Id).RedeemedAt);
         using var said = await SaveReceipt(client, German.Id, "20.00", new KeyValuePair<string, string>("slip", old.Id), new KeyValuePair<string, string>("slips-redeemed", "1"));
         _ = Assert.NotNull(Home.ExportSlips.All().Single(s => s.Id == old.Id).RedeemedAt);
-        Assert.DoesNotContain("receipt-slips", await ReadReceipt(client, "Edeka"), StringComparison.Ordinal);
+        Assert.DoesNotContain("data-testid=\"receipt-slips\"", await ReadReceipt(client, "Edeka"), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -145,6 +145,19 @@ public sealed class ExportSlipPageTests : IDisposable
         Assert.DoesNotContain("shop-slips", await Text(client), StringComparison.Ordinal);
         Home.ExportSlips.Stamp(late.Id, true, DateTimeOffset.UtcNow);
         Assert.Contains("popovertarget=\"shop-slips\" data-more-then", await Text(client), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task TodaysSlip_WaitsForTheNextTrip()
+    {
+        var client = _factory.CreateClient();
+        var slip = Home.ExportSlips.Add(ExportSlip.Of(German, Today, 80m, "CH")!);
+        _list.ChooseTrip(German.Id);
+        Assert.Contains("am Zoll stempeln lassen", await Text(client), StringComparison.Ordinal);
+        Home.ExportSlips.Stamp(slip.Id, true, DateTimeOffset.UtcNow);
+        var page = await Text(client);
+        Assert.DoesNotContain("an der Kasse einlösen", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("Mitnehmen", page, StringComparison.Ordinal);
     }
 
     private ExportSlip AddSlip(Market shop, decimal total, bool stamped)
