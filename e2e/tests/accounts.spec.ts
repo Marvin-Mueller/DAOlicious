@@ -133,6 +133,7 @@ async function joinTheCook(cook: Page, other: Page) {
 }
 
 test('Set up, invite, sign out and sign in again with passkeys', async ({ page, browser }, testInfo) => {
+  test.slow(); // three people on three devices, and the reminders of one of them: over the usual limit on a slow runner
   test.skip(testInfo.project.name !== 'handy', 'one account file per server run');
   const first = await virtualAuthenticator(page);
 
