@@ -261,7 +261,9 @@ public sealed class ScanKeepTests : IDisposable
     [Fact]
     public async Task Walk_WithNothingToAsk_LeadsHomeWithItsUndo_WhichAsksWhatThePhotoIs()
     {
-        Ingest(OneShelf, Rice);
+        // Salt is at home already, so taking back leaves the walk with a part of what it saw.
+        _ = Pantry.Add("Salz", ShoppingDepartments.Other, new DateOnly(2026, 1, 1));
+        Ingest(OneShelf, Rice.Replace("}]}", """},{"de":"Salz","text":"Salz","amount":"","sure":true}]}""", StringComparison.Ordinal));
         var id = await ScannedAsync();
         var home = (await _client.GetAsync(new Uri($"/scan/{id}", UriKind.Relative))).Headers.Location!;
         var entry = Assert.Single(Entries()).Id;
@@ -272,12 +274,13 @@ public sealed class ScanKeepTests : IDisposable
 
         var undone = await _client.PostFormAsync("/shopping/pantry", HistoryEndpoints.UndoPath, [new(HistoryEndpoints.IdField, entry), new(HistoryEndpoints.BackField, $"/scan/{id}?choose=1")]);
         Assert.Equal($"/scan/{id}?choose=1", undone.Headers.Location?.OriginalString);
-        Assert.Empty(AtHome());
+        Assert.Equal(["Salz"], AtHome());
 
         // Opened again, it does not hide behind the pantry.
         var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri($"/scan/{id}", UriKind.Relative)));
         Assert.Contains($"/scan/{id}?choose=1", page, StringComparison.Ordinal);
         Assert.DoesNotContain("keine Lebensmittel erkannt", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("schon zu Hause eingetragen", page, StringComparison.Ordinal);
     }
 
     [Theory]
