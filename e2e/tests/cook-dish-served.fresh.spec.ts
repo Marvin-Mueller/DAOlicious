@@ -15,9 +15,12 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     await expect(page.locator('.dish-served')).toHaveCount(1);
     await expect(page.locator('.dish-served')).toBeHidden();
 
-    const next = page.locator('.cook-step.is-current a.btn--primary[data-cook-go]');
-    while (await next.count()) await next.click();
+    // Opened by its address, not by turning the steps: a turned step begins a cooking for the whole
+    // household, and the cooking pages of the specs next to this one would offer to take it over.
+    const last = await page.locator('[data-step]').last().getAttribute('id');
+    await page.goto(`/recipe/yellow-kartoffelgratin/cook#${last}`);
     await expect(page.locator('.dish-served')).toBeVisible();
+    expect(await page.evaluate(async () => (await (await fetch('/cook-now')).json()).filter((c: { here: boolean }) => c.here))).toEqual([]);
     const motion = reducedMotion === 'reduce' ? 'dish-fades' : 'dish-lands';
     expect(await motions(page, '.dish-served__plate')).toEqual([motion]);
     expect(await motions(page, '.dish-served__dish')).toEqual([motion]);
