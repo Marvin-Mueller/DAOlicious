@@ -20,6 +20,8 @@ internal sealed class BorderFactory(string dir, ShoppingListStore list, MarketSt
         _ = builder.ConfigureAppConfiguration((_, config) =>
             config.AddInMemoryCollection(new Dictionary<string, string?> { ["Daolicious:DbPath"] = Path.Combine(dir, "recipes.db") }));
         _ = builder.UseSetting("Daolicious:ProfilesPath", Path.Combine(dir, "profiles.json"));
+        // The tests count days in UTC; the household must not be a day ahead of them late in the evening.
+        _ = builder.UseSetting("Daolicious:TimeZone", "UTC");
         _ = builder.ConfigureServices(services =>
         {
             _ = services.RemoveAll<IRecipeQuery>().AddSingleton<IRecipeQuery>(new FakeRecipeQuery());
