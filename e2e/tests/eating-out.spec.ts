@@ -12,21 +12,11 @@ test('The kitchen card changes language and goes full screen', async ({ page }) 
   await expect(card).toHaveAttribute('lang', 'de');
   await expect(card.locator('.allergy-card__title')).toHaveText('Bitte beachten');
 
-  await page.locator('.eat__languages').getByRole('button', { name: 'Italiano' }).click();
+  await page.locator('.eat__languages select').selectOption('it');
   await expect(page).toHaveURL(/language=it/);
   await expect(card).toHaveAttribute('lang', 'it');
   await expect(card.locator('.allergy-card__title')).toHaveText('Per favore, attenzione');
-  await expect(page.locator('.eat__languages').getByRole('button', { name: 'Italiano' })).toHaveAttribute('aria-pressed', 'true');
-  // The chosen language wears the accent, not the ink of other chosen chips.
-  const [fill, accent] = await page.locator('.eat__languages [aria-pressed="true"]').evaluate(async el => {
-    await Promise.all(el.getAnimations().map(a => a.finished));
-    const probe = document.body.appendChild(document.createElement('i'));
-    probe.style.color = 'var(--color-accent)';
-    const colors = [getComputedStyle(el).backgroundColor, getComputedStyle(probe).color];
-    probe.remove();
-    return colors;
-  });
-  expect(fill).toBe(accent);
+  await expect(page.locator('.eat__languages select')).toHaveValue('it');
   await expect(page.getByText('Diese Übersetzung ist noch nicht geprüft.')).toBeVisible();
   await expectNoHorizontalScroll(page);
 
@@ -59,8 +49,8 @@ test('The kitchen card changes language and goes full screen', async ({ page }) 
 
 test('The chosen language is in view, also the last one', async ({ page }) => {
   await page.goto('/eating-out?language=pt');
-  const chosen = page.locator('.eat__languages').getByRole('button', { name: 'Português' });
-  await expect(chosen).toHaveAttribute('aria-pressed', 'true');
+  const chosen = page.locator('.eat__languages select');
+  await expect(chosen).toHaveValue('pt');
   await expect(chosen).toBeInViewport();
 });
 
@@ -92,7 +82,7 @@ test('A person\'s kitchen card opens from their settings page', async ({ page })
 
 test('"Share card" opens one sheet: image, text and print; the language is remembered', async ({ page }) => {
   await page.goto('/eating-out');
-  await page.locator('.eat__languages').getByRole('button', { name: 'Français' }).click();
+  await page.locator('.eat__languages select').selectOption('fr');
   await expect(page).toHaveURL(/language=fr/);
 
   // The actions stay on one row on the phone: full screen and share, nothing wraps alone.
@@ -126,7 +116,7 @@ test('"Share card" opens one sheet: image, text and print; the language is remem
   // Next time the card opens in French without choosing again.
   await page.goto('/eating-out');
   await expect(page.locator('#kitchen-card')).toHaveAttribute('lang', 'fr');
-  await expect(page.locator('.eat__languages').getByRole('button', { name: 'Français' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.eat__languages select')).toHaveValue('fr');
 });
 
 test('"Avoid traces too" is named on the card, under that allergen only', async ({ page }) => {
@@ -138,7 +128,7 @@ test('"Avoid traces too" is named on the card, under that allergen only', async 
     await expect(line.locator('.allergy-card__traces')).toHaveText('auch keine Spuren');
     await expect(card.locator('.allergy-card__traces')).toHaveCount(1);
 
-    await page.locator('.eat__languages').getByRole('button', { name: 'English' }).click();
+    await page.locator('.eat__languages select').selectOption('en');
     await expect(card.locator('.allergy-card__traces')).toHaveText('not even traces');
     await expect(page.locator('#kitchen-card-text')).toContainText('hazelnuts – not even traces');
     await expectNoHorizontalScroll(page);

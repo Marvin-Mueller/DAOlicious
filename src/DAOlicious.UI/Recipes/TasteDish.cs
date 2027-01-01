@@ -51,6 +51,11 @@ public sealed record TasteDish(
 /// <param name="People">Ids of the people it was planned for.</param>
 public sealed record EatenDish(string RecipeId, DateOnly Day, IReadOnlyCollection<string> People);
 
+/// <summary>A dish that was exchanged for another one before it came to the table.</summary>
+/// <param name="RecipeId">The recipe.</param>
+/// <param name="People">Ids of the people it was planned for.</param>
+public sealed record SwappedDish(string RecipeId, IReadOnlyCollection<string> People);
+
 /// <summary>What one person picked in a vote that is over, out of which dishes.</summary>
 /// <param name="PersonId">The person.</param>
 /// <param name="Picked">The recipe they picked.</param>

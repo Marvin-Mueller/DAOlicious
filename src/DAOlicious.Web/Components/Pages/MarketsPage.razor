@@ -58,7 +58,7 @@ else if (ErrorCode == "ort")
                 <ul class="list">
                     @foreach (var market in _favourites)
                     {
-                        <li><MarketRow Market="market" IsFavourite="true" Notes="@NotesOf(market)" CanEditNotes="true"
+                        <li><MarketRow Market="market" Folded IsFavourite="true" Notes="@NotesOf(market)" CanEditNotes="true"
                                    OpenNotes="@(market.Id == OpenNotesFor)" ScrollHere="@(market.Id == ScrollTo)" /></li>
                     }
                 </ul>
@@ -82,7 +82,7 @@ else if (ErrorCode == "ort")
                 <ul class="list">
                     @foreach (var market in _others)
                     {
-                        <li><MarketRow Market="market" IsFavourite="false" /></li>
+                        <li><MarketRow Market="market" Folded IsFavourite="false" /></li>
                     }
                 </ul>
             </section>

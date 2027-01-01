@@ -353,10 +353,11 @@ test('Tours: doing what a step says on the same page keeps the tour', async ({ p
 
 test('Sending feedback stays on the help page and confirms', async ({ page }) => {
   await page.goto('/help');
+  await page.getByRole('heading', { name: 'Feedback' }).click();
   const form = page.locator('form[action="/feedback"]');
   await form.locator('textarea[name="text"]').fill('E2E: share button missing');
   await form.locator('button[type=submit]').click();
   await expect(page).toHaveURL(/\/help\?feedback=1/);
-  await expect(page.locator('#feedback [role="status"], #feedback .notice').first()).toBeVisible();
+  await expect(page.locator('.notice[role="status"]', { hasText: 'Danke' })).toBeVisible();
   await expectNoHorizontalScroll(page);
 });

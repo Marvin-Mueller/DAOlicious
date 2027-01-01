@@ -27,13 +27,16 @@ public sealed partial class MealPlanEndpointsTests
 
         var meal = Assert.Single(_plan.GetAll());
         Assert.Equal((id, "Kartoffelgratin", _robin.Id, _today, MealSlot.Dinner), (meal.Id, meal.RecipeId, meal.AudienceKey, meal.Day, meal.Meal));
+        Assert.Equal(["Linsencurry"], meal.SwappedAway);
         var page = WebUtility.HtmlDecode(await _client.GetStringAsync(resp.Headers.Location));
         Assert.Contains("Statt Linsencurry", page, StringComparison.Ordinal);
 
         resp = await PostAsync(week, WeekSwapEndpoints.Path, new() { ["id"] = id, [WeekSwapEndpoints.BackField] = "Linsencurry", [WeekSwapEndpoints.CameParam] = "Kartoffelgratin" });
 
         Assert.Equal(week, resp.Headers.Location?.OriginalString);
-        Assert.Equal("Linsencurry", Assert.Single(_plan.GetAll()).RecipeId);
+        meal = Assert.Single(_plan.GetAll());
+        Assert.Equal("Linsencurry", meal.RecipeId);
+        Assert.Null(meal.SwappedAway);
     }
 
     [Fact]

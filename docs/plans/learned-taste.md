@@ -1,6 +1,6 @@
 # Learned taste: the app follows what each person likes
 
-Status: stage 1 live, stages 2 and 3 built except for the parts that wait for the simpler structure (2b, 3b). The maintainer picked the idea on 2026-12-25.
+Status: stages 1, 2, 2b and 3 live, 2c built, 3b open. The maintainer picked the idea on 2026-12-25.
 
 ## Problem
 
@@ -28,6 +28,7 @@ hash or the alphabet. What the household likes is stored in several places and r
 | Cooked again (planned on two or more past days, leftovers not counted) | people of that meal | light, grows up to the fourth time |
 | Picked in a vote that is over | person | light |
 | Offered in that vote and not picked | person | very light, against |
+| Exchanged on the week ("another dish"), once that day is over | people of that meal | very light, against |
 
 Once on the plan counts for nothing: it may have been the app's own suggestion, and the app must not
 learn from itself.
@@ -47,7 +48,7 @@ With fewer than three dishes nothing is concluded about others.
 - **Everybody gets a turn.** With several suggestions the turns go round the party; a dish one of them
   dislikes comes last in everybody's turn.
 - **Something new on purpose.** One suggestion in three is a dish nobody had yet, whatever it is made of;
-  offered in a vote and passed over does not count as had.
+  offered in a vote and passed over, or exchanged on the week, does not count as had.
 - **Same data, same order.** No clock, no random numbers.
 
 ## Stages
@@ -57,9 +58,9 @@ With fewer than three dishes nothing is concluded about others.
 | 1 | `LearnedTaste`, `HouseholdTaste`, past votes stay as long as the plan (62 days), candidates of the vote, order of "New finds" | built |
 | 2 | "Fill the week" (`WeekFillTaste`), order of the recipe list and of search hits within the same verdict (`RecipeListView.Apply`) | built |
 | 2b | The idea on "Today": among recipes with the same verdict the people's turns go round, every third one is new (`IdeaTaste`) | built |
-| 2c | The dishes offered per day, and a swapped-away proposal as a light sign against | after the week part of the simpler structure (it brings those places) |
+| 2c | The dishes offered per day, and a swapped-away proposal as a light sign against | built |
 | 3 | What the app learned, visible per person: ingredient pictures that grow with the liking; a tap takes one back | built |
-| 3b | A small symbol where a dish was put forward for somebody | with 2c |
+| 3b | A small symbol where a dish was put forward for somebody | open |
 
 Stage 2 replaced two older decisions: "taste is never the default order" (rating.md) and "no stars in
 the plain fill".

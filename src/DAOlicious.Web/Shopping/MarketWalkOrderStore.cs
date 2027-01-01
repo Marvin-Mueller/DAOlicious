@@ -94,6 +94,15 @@ public sealed class MarketWalkOrderStore(string filePath, Lock? gate = null, Hou
         }
     }
 
+    /// <summary>When lines were ticked off, at any market: the days the household shops on (<see cref="ShoppingDay"/>).</summary>
+    public IReadOnlyList<DateTimeOffset> TickTimes()
+    {
+        lock (_gate)
+        {
+            return [.. LoadWalks().Select(t => t.At)];
+        }
+    }
+
     /// <summary>When a line was last ticked off at a market; null when never.</summary>
     public DateTimeOffset? LastTickAt(string marketId)
     {

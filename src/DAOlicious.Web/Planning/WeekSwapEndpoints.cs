@@ -34,7 +34,8 @@ public static class WeekSwapEndpoints
     public static IEndpointRouteBuilder MapWeekSwapEndpoints(this IEndpointRouteBuilder app)
     {
         _ = app.MapPost(Path, (
-            IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences, MealPlanStore plan, RecipeExtrasStore extras, OccasionStore occasions) =>
+            IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences, MealPlanStore plan, RecipeExtrasStore extras, OccasionStore occasions,
+            HouseholdTaste taste) =>
         {
             var today = audiences.Today();
             var meals = plan.GetAll();
@@ -60,7 +61,7 @@ public static class WeekSwapEndpoints
 
             var next = canSwap ? Next(meal) : null;
             var swapped = $"{week}&{SwappedParam}={Uri.EscapeDataString(meal.Id)}";
-            return Results.LocalRedirect(next is not null && plan.Replace(meal.Id, next.Id, next.Title, today)
+            return Results.LocalRedirect(next is not null && plan.Replace(meal.Id, next.Id, next.Title, today, swappedAway: true)
                 ? $"{swapped}&{InsteadParam}={Uri.EscapeDataString(meal.RecipeId)}&{CameParam}={Uri.EscapeDataString(next.Id)}"
                 : swapped);
 
@@ -69,7 +70,8 @@ public static class WeekSwapEndpoints
             {
                 var party = audiences.Resolve(meal.AudienceKey);
                 var (evaluated, hidden) = PlanCandidates.For(recipes, all, party.Settings, language, meals, meal.Day.AddDays(-1), meal.Day.AddDays(1));
-                return WeekSwap.Next(evaluated, hidden, all, meals, meal, WeekFillMode.For(all, party.People));
+                return WeekSwap.Next(evaluated, hidden, all, meals, meal, WeekFillMode.For(all, party.People),
+                    new WeekFillTaste(taste.For(party), all, MealPlan.WeekStart(meal.Day)));
             }
         });
 
