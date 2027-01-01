@@ -3280,6 +3280,7 @@
   "Reminders.Kind.Thaw": "Thaw",
   "Reminders.Kind.Thaw.Example": "Put tomorrow's salmon in the fridge tonight.",
   "Reminders.Kind.Take.Example": "Slips and ID, the day before or on the morning of the trip.",
+  "Reminders.Take": "{0}: {1}",
   "Reminders.ForYou": "Applies to you ({0}) on this device. Others switch it on on their own device.",
   "Reminders.Off": "Off",
   "Reminders.Offer": "Also as a reminder",

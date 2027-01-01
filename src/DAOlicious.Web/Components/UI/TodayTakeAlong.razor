@@ -8,7 +8,7 @@
 @if (_take is { } take)
 {
     <div class="today-take">
-        <TakeAlongChips Items="take.Items" Packed="Departure.Packed" Label="@TakeAlong.Label(take.Day, Audiences.Today(), T)" Today />
+        <TakeAlongChips Items="take.Items" Packed="take.Packed" Label="@TakeAlong.Label(take.Day, Audiences.Today(), T)" Today />
     </div>
 }
 

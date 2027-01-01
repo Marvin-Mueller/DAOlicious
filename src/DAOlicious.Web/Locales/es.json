@@ -3280,6 +3280,7 @@
   "Reminders.Kind.Thaw": "Descongelar",
   "Reminders.Kind.Thaw.Example": "Pon el salmón de mañana en la nevera esta noche.",
   "Reminders.Kind.Take.Example": "Formularios y documento, el día antes o la mañana del viaje.",
+  "Reminders.Take": "{0}: {1}",
   "Reminders.ForYou": "Se aplica a ti ({0}) en este dispositivo. Los demás lo activan en su propio dispositivo.",
   "Reminders.Off": "Desactivados",
   "Reminders.Offer": "También como recordatorio",

@@ -32,20 +32,17 @@ public sealed class Departure(
         }
 
         var items = TakeAlong.For(list.GetAll());
-        var packed = Packed;
-        return items.All(packed.Contains) ? null : new TakeLine(day, items);
+        var packed = TakeAlong.Packed(trips.Get(), TakeAlong.Since(list.TripStartedAt(), time.GetUtcNow()));
+        return items.All(packed.Contains) ? null : new TakeLine(day, items, packed);
     }
-
-    /// <summary>What of it is packed.</summary>
-    public IReadOnlyList<string> Packed => TakeAlong.Packed(trips.Get(), TakeAlong.Since(list.TripStartedAt(), time.GetUtcNow()));
 
     private bool GoesTo(HashSet<string> shops, DateOnly day)
     {
         var today = audiences.Today();
         if (day == today)
         {
-            // The first line is in the basket: too late to pack.
-            if (walks.TickTimes().Any(at => audiences.LocalDate(at) == today))
+            // The first line is in the basket there: too late to pack. Bread from the baker at home says nothing yet.
+            if (walks.TickTimesAt(shops).Any(at => audiences.LocalDate(at) == today))
             {
                 return false;
             }

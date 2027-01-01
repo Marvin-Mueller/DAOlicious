@@ -145,8 +145,9 @@ The app cannot learn from customs what became of a slip.
 - **Before leaving (3c, `Departure`):** the day is the household's usual one at the shops with paper slips to redeem
   (`ShoppingDay` over the ticks at those shops only), or today once a trip there is started; a trip started elsewhere
   today wins over the habit. From the day before, the start page shows the same chips until everything is packed or
-  the first line is ticked off. The daily reminder has a kind for it, offered once the household has had a slip: in
-  the morning for the same day, later for the next. What was packed up to 18 hours before the shop is chosen counts.
+  the first line is ticked off at one of these shops (bread from the baker at home ends nothing). The daily reminder has a kind for it, offered once the household has had a slip: in
+  the morning for the same day, later for the next. It names only what is not packed yet. What was packed up to 18 hours before
+  the shop is chosen counts, so also for a second trip the same afternoon.
 - **On the list:** one line with a symbol per slip and what they bring back (the reduced VAT in the total, an estimate,
   since some goods carry the higher rate and shops may keep a fee): the slips of the trip's shops, else those that
   still need their stamp. Stamped slips for a trip that is not planned wait in the "⋯" menu.

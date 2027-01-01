@@ -32,12 +32,12 @@ public static class ReminderText
         return t["Today.Fresh", DayName(line.Day, today, t), string.Join(", ", line.Items)];
     }
 
-    /// <summary>What to take along: when, and the things.</summary>
+    /// <summary>What to take along: when, and the things still missing.</summary>
     public static string Take(TakeLine line, DateOnly today, Texts t)
     {
         ArgumentNullException.ThrowIfNull(line);
         ArgumentNullException.ThrowIfNull(t);
-        return $"{TakeAlong.Label(line.Day, today, t)}: {string.Join(", ", line.Items.Select(i => TakeAlong.Name(i, t)))}";
+        return t["Reminders.Take", TakeAlong.Label(line.Day, today, t), string.Join(", ", line.Items.Except(line.Packed).Select(i => TakeAlong.Name(i, t)))];
     }
 
     /// <summary>The name of a kind on the settings page and in the settings row.</summary>

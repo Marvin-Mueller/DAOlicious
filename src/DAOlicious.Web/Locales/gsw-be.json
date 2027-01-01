@@ -3280,6 +3280,7 @@
   "Reminders.Kind.Thaw": "Uftoue",
   "Reminders.Kind.Thaw.Example": "Dr Lachs für morn hüt am Abe i Chüeuschrank lege.",
   "Reminders.Kind.Take.Example": "Schyne u Uswiis am Tag vorhär oder am Morge vor dr Fahrt.",
+  "Reminders.Take": "{0}: {1}",
   "Reminders.ForYou": "Giut für di ({0}) uf däm Grät. Angeri schaute's uf ihrem Grät säuber i.",
   "Reminders.Off": "Us",
   "Reminders.Offer": "O als Erinnerig",

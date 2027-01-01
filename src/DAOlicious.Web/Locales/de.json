@@ -3280,6 +3280,7 @@
   "Reminders.Kind.Thaw": "Auftauen",
   "Reminders.Kind.Thaw.Example": "Den Lachs für morgen heute Abend in den Kühlschrank legen.",
   "Reminders.Kind.Take.Example": "Scheine und Ausweis am Vortag oder am Morgen vor der Fahrt.",
+  "Reminders.Take": "{0}: {1}",
   "Reminders.ForYou": "Gilt für dich ({0}) auf diesem Gerät. Andere schalten es auf ihrem Gerät selbst ein.",
   "Reminders.Off": "Aus",
   "Reminders.Offer": "Auch als Erinnerung",

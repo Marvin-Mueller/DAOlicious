@@ -102,6 +102,10 @@ public static class SlipEndpoints
         return earned;
     }
 
+    /// <summary>Whether the posted receipt earns a slip at all.</summary>
+    internal static bool Gives(IFormCollection form, Market? shop, DateOnly? day, string? home) =>
+        shop is not null && day is { } bought && PaidPrice.TryParse(form[TotalField], out var total) && ExportSlip.Of(shop, bought, total, home) is not null;
+
     private static ExportSlip? Earned(IFormCollection form, ExportSlipStore slips, Market shop, DateOnly day, string? home, DateTimeOffset now) =>
         PaidPrice.TryParse(form[TotalField], out var total) && ExportSlip.Of(shop, day, total, home) is { } slip
             && slips.Add(slip with { Time = form[TimeField].ToString() is { Length: > 0 and <= 20 } at ? at : null, SavedAt = now }, paper: form[PaperField] == "1") is { Earns: true } earned ? earned : null;

@@ -88,7 +88,8 @@ public sealed record FreshLine(DateOnly Day, IReadOnlyList<string> Items);
 /// <summary>What to take along on a trip across the border.</summary>
 /// <param name="Day">Day of the trip.</param>
 /// <param name="Items">Keys of the things.</param>
-public sealed record TakeLine(DateOnly Day, IReadOnlyList<string> Items);
+/// <param name="Packed">Keys of those already packed.</param>
+public sealed record TakeLine(DateOnly Day, IReadOnlyList<string> Items, IReadOnlyList<string> Packed);
 
 /// <summary>What a person can be reminded of (docs/plans/reminders.md, design point 2).</summary>
 public enum ReminderKind

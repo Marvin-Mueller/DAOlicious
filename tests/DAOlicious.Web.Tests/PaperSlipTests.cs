@@ -257,9 +257,29 @@ public sealed class PaperSlipTests : IDisposable
     public async Task AFormWithItems_KeepsThePrices_WhenSomethingIsTicked()
     {
         _list.Toggle(ShoppingList.KeyOf("Milch"));
-        var (_, page, _) = await ScanAsync(Paper("Edeka", 1, "55,10").Replace("Total", "Seife 20,10\nWaschmittel 35,00\nTotal", StringComparison.Ordinal), "open");
+        var (address, page, _) = await ScanAsync(Paper("Edeka", 1, "55,10").Replace("Total", "Seife 20,10\nWaschmittel 35,00\nTotal", StringComparison.Ordinal), "open");
         Assert.Contains("name=\"price\"", page, StringComparison.Ordinal); // the line can be picked by hand
         Assert.Contains($"name=\"{SlipEndpoints.StampedField}\"", page, StringComparison.Ordinal);
+        Assert.Matches("name=\"date\"[^>]* required", page);
+        Assert.Matches("name=\"market\"[^>]* required", page);
+        var id = System.Web.HttpUtility.ParseQueryString(address.Query)[ReceiptUploadEndpoints.ReceiptParam]!;
+        KeyValuePair<string, string>[] Fields(string market)
+        {
+            return [new(ReceiptCheck.Marker, id), new(SlipEndpoints.PaperField, "1"), new("market", market), new("name", "Milch"), new("price", "1.20"),
+                new("date", Today.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)), new("total", "55.10")];
+        }
+
+        // Without its shop it comes back, and nothing is lost or saved twice.
+        using var back = await _client.PostFormAsync(address.PathAndQuery, ShoppingPriceEndpoints.Path, Fields(""));
+        Assert.Equal(address.PathAndQuery, back.RequestMessage!.RequestUri!.PathAndQuery);
+        Assert.NotNull(Drafts.ReceiptTextOf(id));
+        Assert.Empty(Home.Prices.ByItem());
+
+        using var saved = await _client.PostFormAsync(address.PathAndQuery, ShoppingPriceEndpoints.Path, Fields(Edeka.Id));
+        var after = await saved.Content.ReadAsStringAsync();
+        Assert.Contains("data-testid=\"export-slip\"", after, StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"digital\"", after, StringComparison.Ordinal); // it is on paper
+        Assert.Equal(55.10m, Assert.Single(Home.ExportSlips.All()).Amount);
     }
 
     [Fact]

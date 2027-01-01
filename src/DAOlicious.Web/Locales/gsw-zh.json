@@ -3280,6 +3280,7 @@
   "Reminders.Kind.Thaw": "Uftaue",
   "Reminders.Kind.Thaw.Example": "De Lachs für morn hüt am Abig in Chüelschrank lege.",
   "Reminders.Kind.Take.Example": "Schii und Uuswiis am Tag vorane oder am Morge vor de Fahrt.",
+  "Reminders.Take": "{0}: {1}",
   "Reminders.ForYou": "Gilt für dich ({0}) uf dem Gerät. Anderi schalted's uf ihrem Gerät sälber ii.",
   "Reminders.Off": "Us",
   "Reminders.Offer": "Au als Erinnerig",

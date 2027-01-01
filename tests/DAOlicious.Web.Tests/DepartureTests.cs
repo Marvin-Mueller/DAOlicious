@@ -103,6 +103,8 @@ public sealed class DepartureTests : IDisposable
         Home.ExportSlips.GoDigital(slip.Id, true);
         Assert.DoesNotContain(Chips, await Start(), StringComparison.Ordinal);
         Home.ExportSlips.Stamp(slip.Id, stamped: true, DateTimeOffset.UtcNow);
+        Home.WalkOrders.Record([new WalkTick(Swiss.Id, "brot", "bakery", DateTimeOffset.UtcNow)]);
+        Assert.Contains(Chips, await Start(), StringComparison.Ordinal); // bread at home, the trip is still ahead
         Home.WalkOrders.Record([new WalkTick(German.Id, "brot", "bakery", DateTimeOffset.UtcNow)]);
         Assert.DoesNotContain(Chips, await Start(), StringComparison.Ordinal);
     }
@@ -110,7 +112,7 @@ public sealed class DepartureTests : IDisposable
     [Fact]
     public void TheReminder_NamesTheThingsFirst_AndOnlyForThoseWhoWantIt()
     {
-        var lines = new ReminderLines(["Lachs"], []) { Take = new TakeLine(Today.AddDays(1), [TakeAlong.Slips, TakeAlong.Id]) };
+        var lines = new ReminderLines(["Lachs"], []) { Take = new TakeLine(Today.AddDays(1), TakeAlong.All, [TakeAlong.CoolBag]) };
         var body = ReminderText.Message(lines, Today, Texts.For(UiLanguage.German)).Body;
         Assert.StartsWith("Morgen mitnehmen: Scheine, Ausweis\n", body, StringComparison.Ordinal);
         Assert.Null(lines.Only([ReminderKind.Thaw]).Take);
