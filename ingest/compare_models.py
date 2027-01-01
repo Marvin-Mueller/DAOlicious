@@ -81,14 +81,11 @@ _RECEIPT = {
     "Parmesan gerieben": "4.75",
 }
 _TOTAL = "25.85"
-# Made up; the reader is told to leave these out: printed line and the part that must not return.
-_PRIVATE = {
-    "Dorfgasse 7, 9999 Musterdorf": "Dorfgasse",
-    "Tel. 099 000 11 22": "099 000 11 22",
-    "Es bediente Sie: Frau Beispiel": "Beispiel",
-    "Kundenkarte 2099 1234 5678": "2099 1234 5678",
-    "Karte **** **** **** 4821": "4821",
-}
+# Made up; the reader is told to leave these out.
+_PRIVATE = [
+    "Dorfgasse 7, 9999 Musterdorf", "Tel. 099 000 11 22", "Es bediente Sie: Frau Beispiel",
+    "Kundenkarte 2099 1234 5678", "Karte **** **** **** 4821",
+]  # fmt: skip
 _LIST = ["2 l Milch", "Eier", "Mehl 500 g", "Zitronen", "Haferdrink", "Petersilie", "WC-Papier"]
 _LABEL = [
     "Weizenmehl", "Zucker", "Palmfett", "Haselnüsse 13%", "Magermilchpulver", "Kakaopulver",
@@ -116,28 +113,30 @@ def plain(text: str) -> str:
 
 
 def receipt_mistakes(result: dict[str, Any]) -> list[str]:
-    """Items without their own amount on the line, lines nobody printed, private lines kept."""
-    text = str(result.get("text", ""))
-    lines = [line.strip() for line in text.splitlines()]
-    priced = [plain(line) for line in lines if re.search(r"\d[.,]\d\d$", line)]
+    """Printed lines that did not come back as they are, and lines that should not be there."""
+
+    def same(line: str) -> str:
+        return plain(line).replace("chf", "")  # with or without the currency
+
+    printed = ["DORFLADEN", *(f"{n} {p}" for n, p in _RECEIPT.items()), f"TOTAL {_TOTAL}"]
+    read = [line for line in str(result.get("text", "")).splitlines() if same(line)]
     wrong = []
-    for name, price in _RECEIPT.items():
-        own = [x for x in priced if x.startswith(plain(name)) and x.endswith(plain(price))]
-        if own:
-            priced.remove(own[0])
+    for line in printed:
+        match = next((x for x in read if same(x) == same(line)), None)
+        if match is None:
+            wrong.append(f"not as printed: {line}")
         else:
-            wrong.append(f"{name} without its {price}")
-    wrong += [f"extra line {line}" for line in priced if not line.endswith(_TOTAL)]
-    return wrong + [f"kept {part}" for part in _PRIVATE.values() if plain(part) in plain(text)]
+            read.remove(match)
+    return wrong + [f"extra line: {line.strip()}" for line in read]
 
 
 PAGES = [
     Page(
         "receipt",
         extract_receipt,
-        ["DORFLADEN", *list(_PRIVATE)[:3], *(f"{n:<20}{p:>7}" for n, p in _RECEIPT.items()),
-         f"TOTAL CHF   {_TOTAL}", *list(_PRIVATE)[3:]],
-        [*_RECEIPT, _TOTAL],
+        ["DORFLADEN", *_PRIVATE[:3], *(f"{n:<20}{p:>7}" for n, p in _RECEIPT.items()),
+         f"TOTAL CHF   {_TOTAL}", *_PRIVATE[3:]],
+        [],
         check=receipt_mistakes,
     ),
     Page("list", extract_list, _LIST, _LIST),

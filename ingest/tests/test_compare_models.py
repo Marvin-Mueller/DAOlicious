@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from compare_models import PAGES, lost
 
 PAGE = next(page for page in PAGES if page.kind == "receipt")
@@ -24,19 +26,26 @@ def _mistakes(text: str) -> list[str]:
 
 def test_a_receipt_read_well_has_no_mistakes() -> None:
     assert _mistakes("\n".join(GOOD)) == []
+    assert (
+        _mistakes("\n".join(GOOD).replace("2.80", "2.80 CHF").replace("TOTAL CHF", "Total")) == []
+    )
 
 
-def test_two_swapped_amounts_are_mistakes() -> None:
+def test_swapped_amounts_are_mistakes() -> None:
     swapped = "\n".join(GOOD).replace("2.80", "x").replace("3.95", "2.80").replace("x", "3.95")
 
-    assert "Ruchbrot 500g without its 2.80" in _mistakes(swapped)
-    assert "Cherrytomaten without its 3.95" in _mistakes(swapped)
+    assert "not as printed: Ruchbrot 500g 2.80" in _mistakes(swapped)
+    assert "not as printed: Cherrytomaten 3.95" in _mistakes(swapped)
 
 
-def test_an_invented_or_repeated_line_is_a_mistake() -> None:
-    assert len(_mistakes("\n".join([*GOOD, "Joghurt 1.20"]))) == 1
-    assert len(_mistakes("\n".join([*GOOD, GOOD[1]]))) == 1
+@pytest.mark.parametrize(("right", "wrong"), [("3.95", "13.95"), ("25.85", "125.85")])
+def test_one_more_digit_is_a_mistake(right: str, wrong: str) -> None:
+    assert _mistakes("\n".join(GOOD).replace(right, wrong))
 
 
-def test_a_private_line_that_comes_back_is_a_mistake() -> None:
-    assert _mistakes("\n".join([*GOOD, "Kundenkarte 2099 1234 5678"])) == ["kept 2099 1234 5678"]
+@pytest.mark.parametrize(
+    "line",
+    ["Joghurt 1.20", "Cherrytomaten 3.95", "Rabatt Treuepunkte", "9999 Musterdorf", "4821"],
+)
+def test_a_line_that_should_not_be_there_is_a_mistake(line: str) -> None:
+    assert _mistakes("\n".join([*GOOD, line])) == [f"extra line: {line}"]
