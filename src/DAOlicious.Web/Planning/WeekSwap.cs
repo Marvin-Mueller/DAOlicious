@@ -60,11 +60,36 @@ public static class WeekSwap
         var order = WeekFill.Candidates(evaluated, extras, others, MealPlan.WeekStart(meal.Day), mode)
             .OrderBy(c => c.Rank)
             .ThenBy(c => c.Recipe.PickOrder)
-            .ThenBy(c => taste?.Wish(c.Recipe, meal.Day) ?? TasteStep.Open)
+            .ThenBy(c => Step(c.Recipe))
             .ToList();
         var at = order.FindIndex(c => c.Recipe.Id == meal.RecipeId);
-        var following = order.Skip(at + 1).Concat(order.Take(Math.Max(at, 0))).ToList();
+        var start = at + 1;
+
+        // A first exchange begins with what the evening wishes in the dish's own category and verdict:
+        // behind the dish, those would come after every other category and verdict. With nothing known
+        // about the dishes there it goes on behind the dish.
+        if (at >= 0 && meal.SwappedAway is null)
+        {
+            bool Beside((RecipeListItem Recipe, int Rank, HashSet<string> Mains) c)
+            {
+                return c.Rank == order[at].Rank && c.Recipe.PickOrder == order[at].Recipe.PickOrder;
+            }
+
+            start = order.Exists(c => Beside(c) && Step(c.Recipe) != TasteStep.Open) ? order.FindIndex(Beside) : start;
+        }
+
+        var following = order.Skip(start).Concat(order.Take(start)).Where(c => c.Recipe.Id != meal.RecipeId).ToList();
         var around = WeekFill.MainsByDay(evaluated, planned, others, meal.Day.AddDays(-1), meal.Day.AddDays(1)).Values.SelectMany(m => m).ToList();
-        return following.Find(c => !c.Mains.Overlaps(around)).Recipe ?? following.FirstOrDefault().Recipe;
+
+        // The dish the exchanges began with lies on the way; it comes back with the next round, not in the middle of this one.
+        var shown = meal.SwappedAway ?? [];
+        return following.Find(c => !c.Mains.Overlaps(around) && !shown.Contains(c.Recipe.Id)).Recipe
+            ?? following.Find(c => !c.Mains.Overlaps(around)).Recipe
+            ?? following.FirstOrDefault().Recipe;
+
+        TasteStep Step(RecipeListItem recipe)
+        {
+            return taste?.Wish(recipe, meal.Day) ?? TasteStep.Open;
+        }
     }
 }

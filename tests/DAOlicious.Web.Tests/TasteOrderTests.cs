@@ -83,24 +83,60 @@ public sealed class TasteOrderTests
         Assert.Equal("lachs-1", dishes[2].Id);
     }
 
-    [Fact]
-    public void AnotherDish_ComesToTheEveningsTaste_AndStillComesRound()
+    /// <summary>Swaps on as the store does: every dish that goes stays on the meal, the last ten of them.</summary>
+    private static List<RecipeListItem> SwapOn(string from, WeekFillTaste wishes, Dictionary<string, RecipeExtras> extras, RecipeListItem[] recipes, int times, WeekFillMode? mode = null)
     {
-        var extras = Praise(Kim, "pilz");
-        var wishes = new WeekFillTaste(Learn([Person(Kim)], extras), extras, Monday);
-        var meal = new PlannedMeal("m", Monday, MealSlot.Dinner, "pilz-1", "pilz-1", Kim);
+        var meal = new PlannedMeal("m", Monday, MealSlot.Dinner, from, from, Kim);
         List<RecipeListItem> seen = [];
-        for (var i = 0; i < Recipes.Length; i++)
+        for (var i = 0; i < times; i++)
         {
-            seen.Add(WeekSwap.Next(Recipes, [], extras, [meal], meal, WeekFillMode.Plain, wishes)!);
-            meal = meal with { RecipeId = seen[^1].Id };
+            seen.Add(WeekSwap.Next(recipes, [], extras, [meal], meal, mode ?? WeekFillMode.Plain, wishes)!);
+            meal = meal with { RecipeId = seen[^1].Id, SwappedAway = [.. (meal.SwappedAway ?? []).Append(meal.RecipeId).TakeLast(10)] };
         }
 
-        Assert.Equal(Recipes.Length, seen.Distinct().Count());
-        // Six mushroom dishes lead the order; from one of them the others come before or after all the rest.
-        var mushrooms = seen.Select((r, i) => (Main: MainOf(r), i)).Where(x => x.Main == "pilz").Select(x => x.i).ToList();
-        Assert.Equal(6, mushrooms.Count);
-        Assert.All(mushrooms, i => Assert.True(i < 6 || i >= Recipes.Length - 6));
+        return seen;
+    }
+
+    [Theory]
+    [InlineData("pilz-1")]
+    [InlineData("pilz-4")]
+    [InlineData("linse-1")]
+    [InlineData("lachs-2")]
+    public void AnotherDish_BringsLikedThenOpenThenDisliked_WhateverDishTheMealHolds(string from)
+    {
+        var extras = Praise(Kim, "pilz");
+        var wishes = new WeekFillTaste(Learn([Person(Kim, "lachs")], extras), extras, Monday);
+
+        var seen = SwapOn(from, wishes, extras, Recipes, Recipes.Length - 1);
+
+        Assert.Equal(Recipes.Length - 1, seen.Distinct().Count());
+        Assert.NotEqual(from, seen[0].Id);
+        int[] steps = [.. seen.Select(r => MainOf(r) switch { "pilz" => 0, "lachs" => 2, _ => 1 })];
+        Assert.Equal(steps.Order(), steps);
+    }
+
+    [Fact]
+    public void AnotherDish_ComesRound_AndKeepsVerdictAboveTaste()
+    {
+        RecipeListItem[] recipes = [.. Recipes, Recipe("pilz-gelb", "pilz", Verdict.Yellow)];
+        var extras = Praise(Kim, "pilz");
+        var wishes = new WeekFillTaste(Learn([Person(Kim, "lachs")], extras, recipes), extras, Monday);
+
+        var seen = SwapOn("linse-1", wishes, extras, recipes, recipes.Length * 2, WeekFillMode.For(extras, [Person(Kim, "lachs")], toChoose: true)).ConvertAll(r => r.Id);
+
+        // The liked yellow dish stays behind every green one, the disliked ones included.
+        Assert.All(Recipes, green => Assert.True(green.Id == "linse-1" || seen.IndexOf(green.Id) < seen.IndexOf("pilz-gelb")));
+        Assert.Equal(recipes.Length, seen.Distinct().Count());
+        Assert.StartsWith("pilz-", seen[seen.IndexOf("pilz-gelb") + 1], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AnotherDish_WithNothingLearned_StartsBehindTheDish()
+    {
+        var plain = SwapOn("linse-1", new WeekFillTaste(LearnedTaste.Nothing, NoExtras, Monday), NoExtras, Recipes, Recipes.Length);
+
+        Assert.Equal(Recipes.Length, plain.Distinct().Count());
+        Assert.Equal("linse-1", plain[^1].Id);
     }
 
     [Fact]

@@ -52,7 +52,7 @@ public static class DayPicks
         var weekStart = MealPlan.WeekStart(days[0]);
         var order = WeekFill.Candidates(evaluated, extras, plan, weekStart, mode);
         var mains = WeekFill.MainsByDay(evaluated, planned, plan, weekStart.AddDays(-1), weekStart.AddDays(7));
-        var dishes = taste is null ? null : order.ToDictionary(c => c.Recipe.Id, c => TasteDish.Of(c.Recipe, extras.GetValueOrDefault(c.Recipe.Id)), StringComparer.Ordinal);
+        var dishes = taste is null or { People: 0 } ? null : order.ToDictionary(c => c.Recipe.Id, c => TasteDish.Of(c.Recipe, extras.GetValueOrDefault(c.Recipe.Id)), StringComparer.Ordinal);
         var offered = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var day in days)
         {

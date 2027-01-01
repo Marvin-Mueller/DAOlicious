@@ -21,7 +21,10 @@
    random numbers and no clock.
 6. **Another dish** (`WeekSwap`, `POST /week/swap`): swiping a planned dish to the right, or "Anderes
    Gericht" in its "⋯" sheet, puts the next fitting dish of the same order in its place, for the
-   meal's own party, those to that evening's taste first. Swapping on shows every dish once and then comes round. Under the dish the week
+   meal's own party. Among dishes of the same category and verdict those to that evening's taste come
+   first, then the ones nothing is known about, whatever dish the meal holds: the first exchange begins
+   at the top of the dish's own category and verdict, and only with nothing learned behind the dish.
+   Swapping on shows every dish once and then comes round; the dish the exchanges began with comes back with the next round. Under the dish the week
    says what was there before, with one tap to take it back, as long as the meal still has the dish the swap brought and could
    itself be exchanged. A dish exchanged this way stays on the meal (`PlannedMeal.SwappedAway`) and counts,
    once that day is over, as a very light sign against it in the learned taste; taken back, it counts for nothing.
