@@ -22,20 +22,20 @@
     transition: opacity var(--dur-fast) var(--ease), translate var(--dur-liquid) var(--ease-liquid);
 }
 html[data-edge-title][data-scrolled] .topbar__title { opacity: 1; translate: -50% 0; }
-/* "?" and the profile button belong to the large title's line: they leave with it, so the
+/* The profile button belongs to the large title's line: it leaves with it, so the
    compact bar holds the title alone (prototype). */
-body:has(> .tabbar) :is(.topbar__help, .topbar__me) { transition: opacity var(--dur-fast) var(--ease), visibility var(--dur-fast); }
-html[data-edge-title][data-scrolled] body:has(> .tabbar) :is(.topbar__help, .topbar__me) { opacity: 0; visibility: hidden; }
+body:has(> .tabbar) .topbar__me { transition: opacity var(--dur-fast) var(--ease), visibility var(--dur-fast); }
+html[data-edge-title][data-scrolled] body:has(> .tabbar) .topbar__me { opacity: 0; visibility: hidden; }
 /* Phone sub-pages (a back button in the page, not the recipe's own bar): the compact nav bar
-   holds back and the title only, as in the prototype; "?" and the profile button belong to
+   holds back and the title only, as in the prototype; the profile button belongs to
    the tab pages. */
 @media (max-width: 47.99rem) {
-    body:has(.main .back-link:not(.demo-stack > .back-link, .recipe__bar > .back-link)) :is(.topbar__help, .topbar__me) { display: none; }
+    body:has(.main .back-link:not(.demo-stack > .back-link, .recipe__bar > .back-link)) .topbar__me { display: none; }
 }
 
 /* No logo row (prototype): the logo shows only where it means something (first start, empty
    search, the bottom of the help page). On a page that opens with its large title, the title
-   moves up into the bar's line, beside "?" and the profile button; the scroll edge behind
+   moves up into the bar's line, beside the profile button; the scroll edge behind
    the bar only shows once the page has scrolled (html[data-scrolled], js/shell.js). */
 body:has(> .tabbar) .topbar .brand { display: none; }
 body:has(> .tabbar) .topbar { pointer-events: none; }
@@ -46,8 +46,8 @@ body:has(> .tabbar) .main:has(.page-header):not(:has(.back-link, > .offline-bar:
     margin-top: calc(-1 * (var(--topbar-h) + var(--space-4)));
 }
 body:has(> .tabbar) .main:has(.page-header):not(:has(.back-link)) .page-header:first-of-type { padding-top: calc((var(--topbar-h) - var(--tap-min)) / 2); }
-/* Room for "?" and the profile button at the end of the title line, on every width. */
-body:has(> .tabbar) .main:has(.page-header):not(:has(.back-link)) .page-header:first-of-type { flex: 1; padding-right: calc(2 * var(--tap-min) + var(--space-4)); }
+/* Room for the profile button at the end of the title line, on every width. */
+body:has(> .tabbar) .main:has(.page-header):not(:has(.back-link)) .page-header:first-of-type { flex: 1; padding-right: calc(var(--tap-min) + var(--space-2)); }
 
 /* The active tab's pill: its own element, so a tab change slides it over (js/seg-knob.js)
    while the page cross-fades. The active tab lies below the others, so the pill passes under
@@ -147,7 +147,7 @@ body:has(> .tabbar) .main:has(.page-header):not(:has(.back-link)) .page-header:f
     /* Full-screen surfaces (the kitchen card at the table) cover the rail too. */
     body:has(.allergy-card--full) .tabbar { display: none; }
     .tabbar {
-        z-index: calc(var(--z-bar) - 1); /* under the top bar's layer, which holds "?" and the profile button */
+        z-index: calc(var(--z-bar) - 1); /* under the top bar's layer, which holds the profile button */
         inset: var(--space-4) auto var(--space-4) var(--space-4);
         grid-auto-flow: row;
         grid-auto-rows: 4.375rem;
@@ -161,8 +161,7 @@ body:has(> .tabbar) .main:has(.page-header):not(:has(.back-link)) .page-header:f
         border-radius: var(--radius-panel);
     }
     .tabbar .nav-item { border-radius: var(--radius-card); }
-    /* "?" and the profile button stay top right, the rail holds only the tabs (prototype). */
-    body:has(.allergy-card--full) .topbar__help,
+    /* The profile button stays top right, the rail holds only the tabs (prototype). */
     body:has(.allergy-card--full) .topbar__me { display: none; }
     /* The rail always has room for its short labels; the phone's fit-the-bar rules for a
        larger text size (css/text-size.css) do not apply to it. */

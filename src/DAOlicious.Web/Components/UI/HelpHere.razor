@@ -1,8 +1,8 @@
 @using DAOlicious.Web.News
 @inject DAOlicious.Web.Household.FeatureAreaStore Areas
 
-@* Context help (docs/features/redesign.md, every feature easy to show). The "?"
-   in the top bar opens /help?from=<page>; here the tours of that page come first, each with
+@* Context help (docs/features/redesign.md, every feature easy to show). The
+   settings open /help?from=<page they were opened from>; here the tours of that page come first, each with
    "Zeig's mir" that starts it. Tours never start by themselves (news-tours rules). *@
 @if (_here.Count > 0)
 {
@@ -23,7 +23,7 @@
 }
 
 @code {
-    /// <summary>The page the "?" was tapped on (base-relative, with a leading slash).</summary>
+    /// <summary>The page the settings were opened from (base-relative, with a leading slash).</summary>
     [SupplyParameterFromQuery(Name = "from")] public string? From { get; set; }
 
     private IReadOnlyList<Tour> _here = [];

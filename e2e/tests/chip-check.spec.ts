@@ -42,6 +42,7 @@ test('A diary chip draws its check mark at the tap, not when the page opens with
   try {
     const draws = await watchDrawing(page);
     await page.goto(`/diary?person=${personId}`);
+    await page.locator('.diary__else summary').click();
     const chip = page.locator('.diary__else button.chip', { hasText: 'Stress' });
     await afterInstant(page, () => chip.click());
     await expectDrawnOnce(chip, draws);

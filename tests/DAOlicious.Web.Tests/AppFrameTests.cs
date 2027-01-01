@@ -151,12 +151,12 @@ public sealed partial class AppFrameTests
     }
 
     [Fact]
-    public void Chrome_OfATab_LeadsToHelpForItAndToTheSettings()
+    public void Chrome_OfATab_LeadsToTheSettings()
     {
         var chrome = AppChrome.ForTab(Texts.For(UiLanguage.German), AppRoutes.Tabs[1]);
 
         Assert.Equal("Woche", chrome.Title);
-        Assert.Equal([new ChromeOpen("/help?from=%2Fweek"), new ChromeOpen("/profile")], chrome.Actions.Select(item => item.Action));
+        Assert.Equal([new ChromeOpen("/profile")], chrome.Actions.Select(item => item.Action));
     }
 
     [Fact]
@@ -164,7 +164,7 @@ public sealed partial class AppFrameTests
     {
         var actions = AppChrome.ForShopping(Texts.For(UiLanguage.German)).ForApp().Actions;
 
-        Assert.Equal(["scan", "help", "settings"], actions.Select(item => item.Id));
+        Assert.Equal(["scan", "settings"], actions.Select(item => item.Id));
         Assert.Equal(new ChromeOpen(AppRoutes.Scan), actions[0].Action);
     }
 
@@ -173,7 +173,7 @@ public sealed partial class AppFrameTests
     {
         var chrome = Week(Texts.For(UiLanguage.German)).ForApp();
 
-        Assert.Equal(["help", "settings"], chrome.Actions.Select(item => item.Id));
+        Assert.Equal(["settings"], chrome.Actions.Select(item => item.Id));
         Assert.Equal([new ChromeOpen("/week/menu?from=2026-12-21"), new ChromeSource("https://example.org/week?from=2026-12-21")], chrome.Menu.Select(item => item.Action));
     }
 

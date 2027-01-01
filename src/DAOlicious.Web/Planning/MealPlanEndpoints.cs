@@ -210,30 +210,14 @@ public static class MealPlanEndpoints
 
         // "Fill the week" (docs/features/week-fill.md): a fitting dinner for every open evening, for the party under "Today for".
         _ = app.MapPost("/week/fill", (
-            IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences,
-            MealPlanStore plan, Guests.GuestHost host, RecipeExtrasStore extras, Shopping.Currencies.PriceBook prices, HouseholdTaste taste) =>
+            IFormCollection form, HttpContext ctx, AudienceResolver audiences, Guests.GuestHost host, WeekFiller filler) =>
         {
             var today = audiences.Today();
             var weekStart = MealPlan.WeekStart(ParseDay(form[WeekParam]) ?? today);
             var audience = audiences.Resolve(ctx);
-            var all = extras.GetAll();
-            var meals = plan.GetAll();
-            var (evaluated, planned) = PlanCandidates.For(
-                recipes, all, audience.Settings, LanguagePreference.Resolve(ctx).Content, meals, weekStart.AddDays(-1), weekStart.AddDays(7));
-
             var dice = WeekFillMode.IsDice(form[ModeParam]);
-            var mode = WeekFillMode.For(all, audience.People);
-            mode = dice ? mode.Rolled(form[WeekFillMode.RollField]) : mode;
-            // With a weekly budget, cheaper first within the same fit, up to the budget (docs/features/budget.md point 8).
-            var language = LanguagePreference.Resolve(ctx).Content;
-            var paid = prices.Counted();
-            var budget = prices.Budget is { } amount
-                ? PlanCost.FillBudget(amount, PlanCost.Week(meals, weekStart, today, recipes, language, audiences, extras, paid),
-                    recipes, language, audience, extras, paid)
-                : null;
-            // The budget is set by hand and the dice are chance: there taste only keeps disliked dishes for last.
-            var wishes = new WeekFillTaste(taste.For(audience), all, weekStart, favourites: budget is null && !dice);
-            var result = WeekFill.Fill(evaluated, all, meals, weekStart, today, planned, mode, budget, wishes);
+            var result = filler.Fill(audience, LanguagePreference.Resolve(ctx).Content, weekStart,
+                dice ? mode => mode.Rolled(form[WeekFillMode.RollField]) : null);
             var filled = (dice ? result.Picks.Take(1) : result.Picks).Count(s => host.Plan(s.Day, MealSlot.Dinner, s.Recipe.Id, s.Recipe.Title, audience.Key, today));
             var budgetQuery = result.StoppedAtBudget && !(dice && filled > 0) ? $"&{BudgetReachedParam}=1" : string.Empty;
             return Results.LocalRedirect($"{WeekUrl(weekStart)}&{FilledParam}={filled}{budgetQuery}");

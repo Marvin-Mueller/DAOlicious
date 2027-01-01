@@ -15,7 +15,8 @@
    changes left out). Versions of the same day form one section. Entries with a tour
    come first in their group, so "Show" is right at the top instead of buried in a long
    day; js/tour.js starts the tour from the ?tour= query. The newest day shows its first group
-   and folds the rest behind a count; older days fold as a whole, so the page stays short. *@
+   and folds the rest behind a count; older days fold as a whole. An entry shows its title, a tap
+   its text, so the page stays short. *@
 @foreach (var (day, i) in _days.Select((d, i) => (d, i)))
 {
     var id = $"day-{day.Key:yyyyMMdd}";
@@ -64,21 +65,30 @@
             @foreach (var e in entries)
             {
                 <li class="news-item">
-                    <p>
-                        @if (e.Title is not null)
-                        {
-                            <strong class="news-item__title">@e.Title</strong>
-                        }
-                        @e.Text
-                    </p>
-                    @if (Tours.Find(e.Tour) is { } tour)
+                    @if (e.Title is not null)
                     {
-                        <a href="@tour.Href" class="btn btn--quiet news-item__tour"
-                           aria-label="@T["News.ShowTour.Label", e.Title ?? T.Text(tour.Name)]">@T["News.ShowTour"]<Icon Name="chevron-right" /></a>
+                        <details class="fold">
+                            <summary class="fold__summary"><strong>@e.Title</strong><Icon Name="chevron-down" Class="fold__chevron" /></summary>
+                            @Body(e)
+                        </details>
+                    }
+                    else
+                    {
+                        @Body(e)
                     }
                 </li>
             }
         </ul>
+    };
+
+    private RenderFragment Body(ChangeEntry e) => __builder =>
+    {
+        <p>@e.Text</p>
+        @if (Tours.Find(e.Tour) is { } tour)
+        {
+            <a href="@tour.Href" class="btn btn--quiet news-item__tour"
+               aria-label="@T["News.ShowTour.Label", e.Title ?? T.Text(tour.Name)]">@T["News.ShowTour"]<Icon Name="chevron-right" /></a>
+        }
     };
 
     private List<NewsGroup> Groups(IEnumerable<ChangeVersion> day) =>

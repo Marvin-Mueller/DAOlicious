@@ -27,6 +27,12 @@ test('News: only the first group of the newest day is open', async ({ page }) =>
   await expect(older.locator('.news-item').first()).toBeHidden();
   await older.locator('.fold__summary').click();
   await expect(older.locator('.news-item').first()).toBeVisible();
+
+  // An entry is its title; a tap shows the text.
+  const entry = page.locator('.news-day').first().locator('.news-item').first();
+  await expect(entry.locator('details p')).toBeHidden();
+  await entry.locator('summary').click();
+  await expect(entry.locator('details p')).toBeVisible();
   await expectNoHorizontalScroll(page);
 });
 

@@ -65,8 +65,8 @@ The native app's frame (tab bar, bars, sheets, menus) is the system's own (ADR 0
    (Locales): "Zeigen: Passende · Alle", "Angepasst", "Gut · Mit Beschwerden",
    "Tagebuch-Bericht", "Unverträglichkeiten" with "Histamin · Laktose · Fruktose · Sorbit",
    and "Allergien und mehr".
-8. **Help.** The "?" opens the help for the current screen (`/help?from=`), with
-   "Zeig’s mir" for its tours. The help page is searchable. Tours never start by themselves.
+8. **Help.** The first row of the settings opens the help for the screen they were opened from
+   (`/help?from=`), with "Zeig’s mir" for its tours. The help page is searchable. Tours never start by themselves.
 
 ## Deliberate deviations and limits
 
