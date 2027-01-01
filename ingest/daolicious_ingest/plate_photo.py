@@ -79,7 +79,7 @@ list. Empty when none fits or no list was sent.
 
 dish: which dish the photo shows, for one serving. null when the photo shows no food.
 - name: a short, common name of the dish in the asked language.
-- type: the kind of dish from the given list when it clearly is one, else null.
+- type: the kind of dish from the given list when it clearly is one, else "none".
 - lines: its foods, one per entry, the main ones first, at most 15. Single foods \
 ("spaghetti", "bacon", "cream"), never a compound such as "carbonara sauce". Per line:
   - text: the plain name of the food in the asked language.

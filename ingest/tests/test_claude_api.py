@@ -79,11 +79,15 @@ def events(*parts: dict[str, Any]) -> bytes:
     return b"".join(f"event: {p['type']}\ndata: {json.dumps(p)}\n\n".encode() for p in parts)
 
 
-START = {"type": "message_start", "message": {"stop_reason": None, "content": []}}
+START = {"type": "message_start", "message": {"usage": {"input_tokens": 7, "output_tokens": 1}}}
 THINKING = {"type": "content_block_start", "index": 0, "content_block": {"type": "thinking"}}
 TEXT = {"type": "content_block_start", "index": 1, "content_block": {"type": "text", "text": ""}}
 OVERLOADED = {"type": "error", "error": {"type": "overloaded_error", "message": "Not now"}}
-STOP = {"type": "message_delta", "delta": {"stop_reason": "end_turn"}}
+STOP = {
+    "type": "message_delta",
+    "delta": {"stop_reason": "end_turn"},
+    "usage": {"output_tokens": 9},
+}
 
 
 def delta(text: str) -> dict[str, Any]:
@@ -110,6 +114,7 @@ def test_a_streamed_answer_comes_in_pieces_and_is_whole_in_the_end(api: Api) -> 
     pieces, answer = stream(api.client(retries=1))
     assert pieces == ['{"a": "K', 'äse"}']
     assert answer.stop_reason == "end_turn"
+    assert (answer.usage.input_tokens, answer.usage.output_tokens) == (7, 9)
     assert [b.text for b in answer.content if b.type == "text"] == ['{"a": "Käse"}']
     assert api.requests[1][1]["stream"] is True
     assert len(api.sleeps) == 1
