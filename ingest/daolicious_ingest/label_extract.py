@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Any
 
 from daolicious_ingest.draft_error import DraftError
-from daolicious_ingest.draft_media import MAX_FILE_BYTES, MAX_FILES, file_blocks
+from daolicious_ingest.draft_media import MAX_FILE_BYTES, MAX_FILES, beside_blocks, file_blocks
 from daolicious_ingest.found_so_far import FoundSoFar, finished_parts
 from daolicious_ingest.label_traces import TRACE_TRAIT_NAMES
 from daolicious_ingest.llm_answer import ask_claude
@@ -123,7 +123,7 @@ def extract_label(
     answer = ask_claude(
         client,
         model,
-        [*file_blocks(inputs), prompt],
+        [*file_blocks(inputs), *beside_blocks(draft_dir), prompt],
         system=_SYSTEM_PROMPT,
         schema=_OUTPUT_SCHEMA,
         so_far=FoundSoFar(draft_dir, _named, cut_texts=True),

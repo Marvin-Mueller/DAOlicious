@@ -40,5 +40,19 @@ def file_blocks(paths: list[Path]) -> list[dict[str, Any]]:
     return blocks
 
 
+def beside_blocks(draft_dir: Path) -> list[dict[str, Any]]:
+    """What else a reader's photo shows (``beside.txt``, ADR 0095)."""
+    path = draft_dir / "beside.txt"
+    others = path.read_text(encoding="utf-8").split() if path.is_file() else []
+    if not others:
+        return []
+    text = (
+        f"Something else is in the picture too and is read separately: {', '.join(others)}. Leave "
+        "out its words, and do not count them as missing. When it is not clear whether a line "
+        "belongs to yours, keep the line."
+    )
+    return [{"type": "text", "text": text}]
+
+
 def _b64(data: bytes) -> str:
     return base64.b64encode(data).decode("ascii")

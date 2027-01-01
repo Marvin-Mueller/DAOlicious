@@ -124,3 +124,9 @@
 .stock-check__row .hint { margin: 0; }
 .stock-check__row input { width: 1.25rem; height: 1.25rem; accent-color: var(--color-accent); }
 .scan-origin { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+/* Everything from one upload or picture, each on its own row; what was added has its undo beside it. */
+.scan-things__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); }
+.scan-things__row > .scan-keep__row { text-decoration: none; }
+.scan-things__name { display: flex; align-items: center; gap: var(--space-2); min-width: 0; overflow-wrap: anywhere; }
+.scan-things__name > .icon { flex: none; color: var(--color-text-2); }
+.scan-things .scan-keep__row[aria-busy="true"] > .icon:last-child { color: var(--color-text-2); animation: busy-fade var(--dur) var(--ease) var(--busy-wait) both; }

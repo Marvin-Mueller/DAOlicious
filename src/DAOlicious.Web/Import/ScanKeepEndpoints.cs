@@ -30,8 +30,10 @@ public static class ScanKeepEndpoints
     /// <param name="Added">What was added from it, for the message.</param>
     /// <param name="Asks">How much of the walk the person has to answer at the end.</param>
     /// <param name="Refused">The photo or barcode just sent was not taken.</param>
+    /// <param name="Things">Scans of what else the photo showed.</param>
     internal sealed record State(
-        string Phase, string Title, string? Href, IReadOnlyList<string>? Foods = null, bool Full = false, int Unread = 0, bool Refused = false, AddedPart? Added = null, int Asks = 0);
+        string Phase, string Title, string? Href, IReadOnlyList<string>? Foods = null, bool Full = false, int Unread = 0, bool Refused = false, AddedPart? Added = null, int Asks = 0,
+        IReadOnlyList<string>? Things = null);
 
     /// <summary>Address that has the walk's unread photos read again.</summary>
     public static string AgainHref(string id) => $"{ScanEndpoints.PageHref(id)}/again";
@@ -43,7 +45,7 @@ public static class ScanKeepEndpoints
     public static IEndpointRouteBuilder MapScanKeepEndpoints(this IEndpointRouteBuilder app)
     {
         _ = app.MapGet(ScanEndpoints.Path + "/{id}/state", (string id, Guid? job, [AsParameters] Tools tools) =>
-            Results.Json(StateOf(id, job, tools)));
+            Results.Json(StateOf(id, job, tools) with { Things = [.. tools.Drafts.ThingsOf(tools.Drafts.ThingsBehind(id)).Where(thing => thing != id && thing != tools.Drafts.ScanJoined(id))] }));
 
         _ = app.MapPost(ScanEndpoints.Path + "/{id}/photos", async (string id, IFormCollection form, [AsParameters] Tools tools, CancellationToken ct) =>
         {
@@ -133,17 +135,12 @@ public static class ScanKeepEndpoints
 
     private static State StateOf(string id, Guid? job, Tools tools)
     {
-        var (phase, kind, href) = ScanProgress.Of(id, job, tools.Drafts, tools.Jobs);
+        var progress = ScanProgress.Of(id, job, tools.Drafts, tools.Jobs);
+        var (phase, _, href) = progress;
 #pragma warning disable CA1308 // A name for the script, not a comparison.
         var name = phase.ToString().ToLowerInvariant();
 #pragma warning restore CA1308
-        var title = (kind, phase) switch
-        {
-            (ScanKind.Recipe, ScanPhase.Ready) => RecipeTitle(id, tools.Drafts) ?? tools.Texts.Text(TitleOf(ScanKind.Recipe)),
-            ({ } known, _) => tools.Texts.Text(TitleOf(known)),
-            (null, ScanPhase.Ask) => tools.Texts["Recognise.What"],
-            _ => tools.Texts["Recognise.Working"],
-        };
+        var title = NameOf(id, progress, tools.Drafts, tools.Texts);
         if (phase != ScanPhase.Stock)
         {
             return new State(name, title, href, Added: AddedOf(id, phase, tools));
@@ -154,6 +151,16 @@ public static class ScanKeepEndpoints
         return new State(name, title, href, [.. lines.Select(static l => l.Text)], tools.Drafts.IsStockFull(id), tools.Drafts.StockUnread(id),
             Added: AddedOf(id, phase, tools), Asks: lines.Count(static l => l.IsOpen) + unknown);
     }
+
+    /// <summary>What a row calls a scan: what it is, as soon as that is known.</summary>
+    internal static string NameOf(string id, ScanProgress progress, DraftStore drafts, Texts texts) => (progress.Kind, progress.Phase) switch
+    {
+        (ScanKind.Recipe, ScanPhase.Ready) => RecipeTitle(id, drafts) ?? texts.Text(TitleOf(ScanKind.Recipe)),
+        (ScanKind.Food, _) when drafts.ScanOf(id)?.Foods is [var food, ..] => $"{food.Text}?",
+        ({ } known, _) => texts.Text(TitleOf(known)),
+        (null, ScanPhase.Ask) => texts["Recognise.What"],
+        _ => texts["Recognise.Working"],
+    };
 
     private static AddedPart? AddedOf(string id, ScanPhase phase, Tools tools) =>
         phase is ScanPhase.Added or ScanPhase.Stock && tools.Drafts.AddedFrom(id) is { } entry

@@ -46,7 +46,7 @@ from typing import Any
 from daolicious_ingest import bring_back, dish_draft, draft_trust, draft_units, generate_draft
 from daolicious_ingest.claude_api import ClaudeClient
 from daolicious_ingest.draft_error import DraftError
-from daolicious_ingest.draft_media import file_blocks
+from daolicious_ingest.draft_media import beside_blocks, file_blocks
 from daolicious_ingest.found_so_far import FoundSoFar
 from daolicious_ingest.llm_answer import ask_claude
 from daolicious_ingest.llm_fixture import FixtureClient
@@ -260,7 +260,7 @@ def read_inputs(  # noqa: PLR0913 -- keyword-only options of one reading
         raise DraftError("llm_off")
 
     kind = "photo" if inputs else ("social" if post is not None else "text")
-    blocks = file_blocks(inputs)
+    blocks = [*file_blocks(inputs), *beside_blocks(draft_dir)]
     ask = partial(ask_claude, client, model, system=_SYSTEM_PROMPT + also, schema=_OUTPUT_SCHEMA)
     # Only the first look is shown while it is read; a second one runs unseen.
     show = FoundSoFar(draft_dir, _named)
