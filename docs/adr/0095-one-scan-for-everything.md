@@ -122,7 +122,10 @@ there. So one tap leads to a page with all three, the camera already running.
    the phone would not have helped with the start, the larger half of the wait that can be avoided.
    Which Claude model reads is decided per kind with `ingest/compare_models.py` (made-up pages, started by
    hand): receipts go to the smallest one, which lost nothing in half the time. Where a missed word could
-   hide an ingredient (recipes, labels, menus), a faster model needs the same result first.
+   hide an ingredient (recipes, labels, menus), the model stays and only answers faster: `speed: "fast"`
+   took 2.0 instead of 4.5 s for a recipe, 1.4 instead of 2.7 s for a label and 2.2 instead of 7.4 s for a
+   menu, at twice the price per photo. When that speed is refused or used up, the same request goes on at the
+   normal one, without a pause (`ClaudeClient`).
 18. **On a phone the picture is a fixed layer of the page** (`css/scan-any.css`), not the Fullscreen API,
    so closing is the ordinary way back. It exists only while the picture starts or runs.
 19. **The one question about the photos may name several things**, each with the numbers of its photos

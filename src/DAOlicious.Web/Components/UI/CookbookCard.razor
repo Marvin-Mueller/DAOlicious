@@ -1,6 +1,34 @@
 @using DAOlicious.Web.Cookbooks
+@using DAOlicious.Web.Planning
+@using DAOlicious.Web.Recipes
 @inject CookbookStore Books
+@inject CookbookBuilder Builder
+@inject MenuDesignStore Designs
+@inject DAOlicious.Data.IRecipeQuery Recipes
 
-@* The way to the printed cookbook from the recipe list (docs/features/printed-cookbook.md). *@
-<PlaceCard Href="@DAOlicious.Web.Components.Pages.CookbookPage.PagePath" Icon="book" Title="@(Books.Get().Title ?? T["Cookbook.Name.Default"])"
-           Meta="@T["Cookbook.Card"]" Tour="cookbook" TestId="cookbook-card" />
+@* The way to the printed cookbook from the recipe list, with the book's real cover (docs/features/printed-cookbook.md). *@
+<PlaceCard Href="@DAOlicious.Web.Components.Pages.CookbookPage.PagePath" Title="@_title" Meta="@T["Cookbook.Card"]" Tour="cookbook" TestId="cookbook-card">
+    <Picture>
+        <span class="cover-tile @_design.Css" aria-hidden="true">
+            <CookbookCover Preview="true" Title="@_title" Dedication="@_book.Dedication" Photo="@_photo" Art="@_design.Art" />
+        </span>
+    </Picture>
+</PlaceCard>
+
+@code {
+    /// <summary>The loaded recipe list, which the cover's photo is looked up in; null shows a cover without one.</summary>
+    [Parameter] public RecipeListSource? Source { get; set; }
+
+    private Cookbook _book = new();
+    private string _title = "";
+    private string? _photo;
+    private MenuDesign _design = MenuDesign.Plain;
+
+    protected override void OnParametersSet()
+    {
+        _book = Books.Get();
+        _title = _book.Title ?? T["Cookbook.Name.Default"];
+        _photo = Source is null ? null : Builder.CoverPhoto(_book, Source, Recipes, T.Language.Content);
+        _design = _book.DesignFrom(Designs.GetAll(), _photo is not null);
+    }
+}

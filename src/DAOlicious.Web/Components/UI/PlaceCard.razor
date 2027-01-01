@@ -1,9 +1,16 @@
 @* A slim paper card that leads to a place of its own (cookbook, culinary journey); two stand side by side in .place-cards. *@
 <a href="@Href" class="row place-card" data-tour="@Tour" data-testid="@TestId">
-    <Icon Name="@Icon" />
+    @if (Picture is not null)
+    {
+        @Picture
+    }
+    else
+    {
+        <Icon Name="@Icon" />
+    }
     <span class="row__body">
         <span class="row__title">@Title</span>
-        <span class="row__meta">@Meta</span>
+        <span class="@(Picture is null ? "row__meta" : "visually-hidden")">@Meta</span>
     </span>
 </a>
 
@@ -11,13 +18,16 @@
     /// <summary>The place's address.</summary>
     [Parameter, EditorRequired] public string Href { get; set; } = "";
 
-    /// <summary>Icon name.</summary>
-    [Parameter, EditorRequired] public string Icon { get; set; } = "";
+    /// <summary>Icon name; not needed with a <see cref="Picture"/>.</summary>
+    [Parameter] public string Icon { get; set; } = "";
+
+    /// <summary>What waits there, small, instead of an icon.</summary>
+    [Parameter] public RenderFragment? Picture { get; set; }
 
     /// <summary>The place's name.</summary>
     [Parameter, EditorRequired] public string Title { get; set; } = "";
 
-    /// <summary>One line on what waits there.</summary>
+    /// <summary>One line on what waits there; a <see cref="Picture"/> shows it, so only screen readers hear it then.</summary>
     [Parameter, EditorRequired] public string Meta { get; set; } = "";
 
     /// <summary>Tour target.</summary>

@@ -1,7 +1,7 @@
 # Printed cookbook
 
 `/cookbook` turns the household's favourites into a book to print or keep as a PDF: a cover, the
-contents by chapter and one sheet per recipe. A card with the book's name (`CookbookCard`) leads there
+contents by chapter and one sheet per recipe. A card with the book's name and its real cover, small (`CookbookCard`), leads there
 from the top of the recipe list as soon as there is a favourite, and from the list with only the
 favourites filter; a search or another filter hides it.
 
@@ -15,9 +15,10 @@ favourites filter; a search or another filter hides it.
    recipes by number, not by page, for the reason in [menu-booklet.md](menu-booklet.md) point 3.
 3. **Same paper as the menu.** Sheets, looks, own designs and melting photos are the menu's
    ([menu-booklet.md](menu-booklet.md) points 8 to 11); `PaperRecipes` makes the recipe for both. A look
-   with a drawing has it on the cover, otherwise the cover shows a photo: the chosen one, else the
+   with a drawing has it on the cover, otherwise the cover shows a photo of at least 800 px
+   (`RecipePhotoFiles.FillsASheet`; the page, the bound book and the card on the recipe list ask the same): the chosen one, else the
    first the household took itself, else the first there is. Only a chosen one is stored, so a later
-   own photo can still become the cover. Without any photo the
+   own photo can still become the cover. Without such a photo the
    book suggests the festive drawing, so the cover is no empty sheet unless somebody picks the plain look by hand. A gift that may not print the chosen photo shows the usual one
    and keeps the choice for "For us"; a recipe taken out of the book loses it with the next save.
 4. **"For us"** prints for the default group, not for "Today for": today's guests must not change a

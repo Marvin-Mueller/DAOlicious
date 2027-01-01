@@ -215,7 +215,7 @@
     --accent-beetroot-on:     light-dark(#FFFFFF, #25101A);
     --accent-beetroot-soft:   light-dark(#F7E4EB, #311B24);
 
-    /* Printed menu looks (css/pages/menu-designs.css). One value each, because paper is always
+    /* Printed menu looks (css/pages/menu-cover.css). One value each, because paper is always
        light: small text and numbers on white and on surface-2 (>= 4.5:1). */
     --paper-gold:   #7A5C1E;
     --paper-fir:    #24503D;

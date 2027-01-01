@@ -9,7 +9,7 @@ namespace DAOlicious.Web.Cookbooks;
 /// Puts the printed cookbook together (docs/features/printed-cookbook.md) from the stored favourites,
 /// recipes and flags, with the runtime rule only (ADR 0001).
 /// </summary>
-public sealed class CookbookBuilder(CookbookStore books, RecipeExtrasStore extras, AudienceResolver audiences, PaperRecipes paper)
+public sealed class CookbookBuilder(CookbookStore books, RecipeExtrasStore extras, AudienceResolver audiences, PaperRecipes paper, RecipePhotoFiles files)
 {
     /// <summary>Most own photos below the text of a recipe.</summary>
     private const int MorePhotos = 3;
@@ -26,16 +26,9 @@ public sealed class CookbookBuilder(CookbookStore books, RecipeExtrasStore extra
         var household = audiences.Resolve((string?)null);
         var source = RecipeListSource.Load(recipes, extras, household, showRed: true, language);
         var leftOut = (book.LeftOut ?? []).ToHashSet(StringComparer.Ordinal);
-        var favourites = source.Recipes
-            .Where(r => source.Extras.TryGetValue(r.Id, out var e) && e.Favorite)
-            .Select(r => (Item: r, Extras: source.Extras[r.Id], Chapter: ChapterOf(RecipeTags.Effective(r.Tags, source.Extras[r.Id]), ownWords: !book.Gift)))
-            .OrderBy(r => ChapterOrder(r.Chapter)).ThenBy(r => r.Chapter, StringComparer.CurrentCultureIgnoreCase)
-            .ThenBy(r => r.Item.Title, StringComparer.CurrentCultureIgnoreCase)
-            .ToList();
-
-        // Written by another household and nowhere to be found: not ours to give away, and no way to lead there.
+        var favourites = Favourites(book, source);
         var chosen = favourites.Where(f => !leftOut.Contains(f.Item.Id)).ToList();
-        var given = chosen.Where(f => !book.Gift || f.Extras is { SharedFrom: null } or { Book: not null } || AddressOf(f.Item.SourceUrl) is not null).ToList();
+        var given = chosen.Where(f => MayBeGiven(book, f)).ToList();
         var printed = new List<CookbookRecipe>();
         foreach (var (item, own, chapter) in given.Take(PrintedCookbook.MaxRecipes))
         {
@@ -45,19 +38,67 @@ public sealed class CookbookBuilder(CookbookStore books, RecipeExtrasStore extra
             }
         }
 
-        var usualCover = printed.Find(p => p.Sheet.Image is { } image && image.StartsWith(RecipePhotoPaths.Own, StringComparison.Ordinal))
-            ?? printed.Find(p => p.Sheet.Image is not null);
+        var usualCover = printed.Find(p => IsOwnPhoto(p.Sheet.Image) && files.FillsASheet(p.Sheet.Image))
+            ?? printed.Find(p => files.FillsASheet(p.Sheet.Image));
         return new PrintedCookbook(
             [.. favourites.Select(f => new CookbookChoice(f.Item.Id, f.Item.Title, f.Chapter, !leftOut.Contains(f.Item.Id), RecipeImage.For(f.Item.ImagePath, f.Extras) is not null))],
             printed,
             household,
-            printed.Find(p => p.Id == book.Cover && p.Sheet.Image is not null) ?? usualCover,
+            printed.Find(p => p.Id == book.Cover && files.FillsASheet(p.Sheet.Image)) ?? usualCover,
             usualCover)
         {
             NotGiven = chosen.Count - given.Count,
             Overfull = given.Count > PrintedCookbook.MaxRecipes,
         };
     }
+
+    /// <summary>
+    /// The photo on the cover, out of a recipe list that is loaded anyway: building the book reads and rates every favourite.
+    /// The favourites that list hides as unsuitable are read one by one, because the book prints them too.
+    /// </summary>
+    /// <param name="book">The book as it is set up.</param>
+    /// <param name="source">The loaded list.</param>
+    /// <param name="recipes">Where the hidden favourites are read.</param>
+    /// <param name="language">The reader's language, which decides the order.</param>
+    public string? CoverPhoto(Cookbook book, RecipeListSource source, IRecipeQuery recipes, ContentLanguage language)
+    {
+        ArgumentNullException.ThrowIfNull(book);
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(recipes);
+        var listed = source.Recipes.Select(r => r.Id).ToHashSet(StringComparer.Ordinal);
+        var hidden = source.Extras
+            .Where(e => e.Value is { Favorite: true, DeletedAt: null } && !listed.Contains(e.Key) && book.LeftOut?.Contains(e.Key, StringComparer.Ordinal) != true)
+            .Select(e => recipes.GetById(e.Key, language))
+            .OfType<RecipeDetail>()
+            .Select(r => new RecipeListItem(r.Id, r.Title, r.SourceUrl, r.Verdict, r.HasUnfixableCore, [], ImagePath: r.ImagePath, Tags: r.Tags));
+        var photos = Favourites(book, source with { Recipes = [.. source.Recipes, .. hidden] })
+            .Where(f => book.LeftOut?.Contains(f.Item.Id, StringComparer.Ordinal) != true && MayBeGiven(book, f))
+            .Take(PrintedCookbook.MaxRecipes)
+            .Select(f => (f.Item.Id, Photo: PhotoOf(f.Item.ImagePath, f.Extras, book.Gift && IsForeign(f.Item.SourceUrl, f.Extras))))
+            .ToList();
+        // In this order, so that only the photos up to the first large one are opened.
+        return photos.Where(p => p.Id == book.Cover).Concat(photos.Where(p => IsOwnPhoto(p.Photo))).Concat(photos)
+            .Select(p => p.Photo).FirstOrDefault(files.FillsASheet);
+    }
+
+    /// <summary>The favourites in the order they are printed.</summary>
+    private static List<(RecipeListItem Item, RecipeExtras Extras, string? Chapter)> Favourites(Cookbook book, RecipeListSource source) =>
+        [.. source.Recipes
+            .Where(r => source.Extras.TryGetValue(r.Id, out var e) && e.Favorite)
+            .Select(r => (Item: r, Extras: source.Extras[r.Id], Chapter: ChapterOf(RecipeTags.Effective(r.Tags, source.Extras[r.Id]), ownWords: !book.Gift)))
+            .OrderBy(r => ChapterOrder(r.Chapter)).ThenBy(r => r.Chapter, StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(r => r.Item.Title, StringComparer.CurrentCultureIgnoreCase)];
+
+    /// <summary>Not when another household wrote it and it is nowhere to be found: not ours to give away, and no way to lead there.</summary>
+    private static bool MayBeGiven(Cookbook book, (RecipeListItem Item, RecipeExtras Extras, string? Chapter) favourite) =>
+        !book.Gift || favourite.Extras is { SharedFrom: null } or { Book: not null } || AddressOf(favourite.Item.SourceUrl) is not null;
+
+    private static bool IsForeign(string source, RecipeExtras own) => AddressOf(source) is not null || own.Book is not null;
+
+    private static bool IsOwnPhoto(string? image) => image?.StartsWith(RecipePhotoPaths.Own, StringComparison.Ordinal) == true;
+
+    /// <summary>The photo a recipe is printed with; one read elsewhere (<paramref name="elsewhere"/>) brings only our own.</summary>
+    private static string? PhotoOf(string? image, RecipeExtras own, bool elsewhere) => elsewhere ? OwnPhoto(own) : RecipeImage.For(image, own);
 
     /// <summary>The chapter a recipe belongs to: its first category, the app's own before the household's words; null without one.</summary>
     /// <param name="tags">Its categories.</param>
@@ -84,9 +125,8 @@ public sealed class CookbookBuilder(CookbookStore books, RecipeExtrasStore extra
         }
 
         var address = AddressOf(shown.SourceUrl);
-        var foreign = address is not null || own.Book is not null;
-        var elsewhere = gift && foreign;
-        var image = elsewhere ? OwnPhoto(own) : RecipeImage.For(shown.ImagePath, own);
+        var elsewhere = gift && IsForeign(shown.SourceUrl, own);
+        var image = PhotoOf(shown.ImagePath, own, elsewhere);
         var note = gift || string.IsNullOrWhiteSpace(own.Note) ? null : own.Note.Trim();
         List<string> photos = [.. (PhotosAreOurs(own, gift) ? own.Photos ?? [] : []).Select(RecipeImage.PhotoPath).Where(p => p != image).Take(MorePhotos)];
         var sheet = gift

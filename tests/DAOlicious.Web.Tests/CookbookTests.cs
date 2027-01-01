@@ -3,6 +3,7 @@ using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Appearance;
 using DAOlicious.Web.Cookbooks;
+using DAOlicious.Web.Operations;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Recipes;
@@ -38,7 +39,7 @@ public sealed class CookbookPageTests : IDisposable
         Add("kuchen", "Käsekuchen", "manual", ["dessert"], "Kuchen backen.");
         Add("ohne", "Allerlei", "manual", null, "Alles mischen.");
         _extras.SetFavorite("kuchen", false);
-        _factory = new BookFactory(_query, people);
+        _factory = new BookFactory(_query, people, _dir);
         _client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
     }
 
@@ -96,6 +97,49 @@ public sealed class CookbookPageTests : IDisposable
         var order = InOrder.Select(t => contents.IndexOf(t, StringComparison.Ordinal)).ToList();
         Assert.DoesNotContain(-1, order);
         Assert.Equal(order.Order(), order);
+    }
+
+    [Theory]
+    [InlineData(false, null, false, SourcePhoto)]
+    [InlineData(true, null, false, OwnPhoto)]
+    [InlineData(true, "suppe", false, SourcePhoto)]
+    [InlineData(false, null, true, SourcePhoto)]
+    [InlineData(true, "suppe", true, SourcePhoto)]
+    public async Task CardInTheRecipeList_ShowsTheBooksOwnCover(bool ownPhoto, string? cover, bool hiddenInTheList, string shown)
+    {
+        if (hiddenInTheList)
+        {
+            _query.HidesRed = true;
+            var soup = _query.Items.FindIndex(r => r.Id == "suppe");
+            _query.Items[soup] = _query.Items[soup] with { Verdict = Verdict.Red };
+        }
+
+        if (ownPhoto)
+        {
+            _extras.AddPhotos("gratin", [Path.GetFileName(OwnPhoto)]);
+        }
+
+        await SaveAsync(("purpose", "own"), ("title", "Bei uns"), ("cover", cover ?? ""));
+
+        var card = await CardAsync();
+        Assert.Contains($"src=\"{shown}\"", card, StringComparison.Ordinal);
+        Assert.Contains("Bei uns", card, StringComparison.Ordinal);
+        Assert.Contains($"src=\"{shown}\"", Cover(await PageAsync(), "cookbook-cover"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void CoverPhoto_OfAGift_IsNeverSomeoneElsesPicture()
+    {
+        var source = new RecipeListSource(_query.Items, _extras.GetAll());
+        string? CoverPhoto(Cookbook book)
+        {
+            using var scope = _factory.Services.CreateScope();
+            return scope.ServiceProvider.GetRequiredService<CookbookBuilder>().CoverPhoto(book, source, _query, ContentLanguage.Original);
+        }
+
+        Assert.Equal(SourcePhoto, CoverPhoto(new Cookbook()));
+        Assert.Null(CoverPhoto(new Cookbook(Gift: true)));
+        Assert.Null(CoverPhoto(new Cookbook(LeftOut: ["suppe"], Cover: "suppe")));
     }
 
     [Fact]
@@ -231,6 +275,36 @@ public sealed class CookbookPageTests : IDisposable
     }
 
     [Fact]
+    public async Task ChosenCover_WithASmallPhoto_MakesRoomForALargeOne_AndStaysChosen()
+    {
+        _ = RecipePhotoFilesTests.Store(_dir, "suppe.jpg", 600);
+        await SaveAsync(("cover", "suppe"));
+
+        // Nothing large at all: the drawing, on the card and on the sheet.
+        Assert.Contains("menu-paper__art", Cover(await PageAsync(), "cookbook-cover"), StringComparison.Ordinal);
+        Assert.Contains("menu-paper__art", await CardAsync(), StringComparison.Ordinal);
+
+        Add("salat", "Salat", "manual", ["beilage"], "Mischen.", RecipePhotoFilesTests.Store(_dir, "salat.jpg", 1400));
+        Add("brot", "Brot", "manual", ["dessert"], "Backen.", RecipePhotoFilesTests.Store(_dir, "brot.jpg", 1400));
+        var page = await PageAsync();
+
+        Assert.Contains("src=\"/recipe-images/salat.jpg\"", Cover(page, "cookbook-cover"), StringComparison.Ordinal);
+        Assert.Contains("src=\"/recipe-images/salat.jpg\"", await CardAsync(), StringComparison.Ordinal);
+        // The small one is not offered; the next save sends the choice along.
+        Assert.Contains("<option value=\"suppe\" selected>Salat</option>", page, StringComparison.Ordinal);
+        Assert.DoesNotContain(">Rahmsuppe</option>", page, StringComparison.Ordinal);
+    }
+
+    private async Task<string> CardAsync() => Cover(WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/recipes", UriKind.Relative))), "cookbook-card");
+
+    /// <summary>The first sheet on a page, from the element with that test id on.</summary>
+    private static string Cover(string page, string testId)
+    {
+        var from = page[page.IndexOf($"data-testid=\"{testId}\"", StringComparison.Ordinal)..];
+        return from[..from.IndexOf("</section>", StringComparison.Ordinal)];
+    }
+
+    [Fact]
     public async Task ChosenCover_ThatIsAlsoTheUsualOneOfTheGift_StaysChosen()
     {
         Add("salat", "Salat", "manual", ["beilage"], "Mischen.", "/recipe-images/salat.jpg");
@@ -312,7 +386,7 @@ public sealed class CookbookPageTests : IDisposable
         Assert.DoesNotContain("href=\"/cookbook\"", await _client.GetStringAsync(new Uri("/recipes", UriKind.Relative)), StringComparison.Ordinal);
     }
 
-    private sealed class BookFactory(IRecipeQuery query, ProfileStore people) : WebApplicationFactory<Program>
+    private sealed class BookFactory(IRecipeQuery query, ProfileStore people, string dir) : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
@@ -323,6 +397,8 @@ public sealed class CookbookPageTests : IDisposable
             {
                 _ = services.RemoveAll<IRecipeQuery>();
                 _ = services.AddSingleton(query);
+                var paths = (OpsPaths)services.Single(s => s.ServiceType == typeof(OpsPaths)).ImplementationInstance!;
+                _ = services.Replace(ServiceDescriptor.Singleton(paths with { ImagesPath = Path.Combine(dir, "recipe-images") }));
             });
         }
     }

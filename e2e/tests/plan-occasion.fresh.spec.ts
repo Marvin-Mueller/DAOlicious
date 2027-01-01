@@ -1,4 +1,5 @@
 import { test, expect, expectNoHorizontalScroll, afterPost, removeMeal } from './fixtures';
+import { withSmallPhoto } from './small-photo';
 import { firstLines, repeatRows } from './pdf-text';
 
 // Occasions on the week plan (docs/features/occasions.md): "Anlass" names a day's meal with a serving
@@ -50,7 +51,10 @@ test('Week plan: an occasion gets a name, a time and a timeline', async ({ page 
   await expect(timeline).toBeHidden();
 
   // The menu card opens with the occasion's name and the dish under its course.
-  await block.getByRole('link', { name: 'Menükarte für Geburtstag' }).click();
+  const tile = block.getByRole('link', { name: 'Menükarte für Geburtstag' });
+  await expect(tile.locator('.cover-tile')).toContainText('Geburtstag');
+  await expect(tile.locator('.cover-tile')).toBeVisible();
+  await tile.click();
   await expect(page).toHaveURL(/\/week\/menu\?occasion=/);
   const card = page.getByTestId('menu-cover');
   await expect(card.getByRole('heading', { name: 'Geburtstag' })).toBeVisible();
@@ -119,6 +123,63 @@ test('Week plan: an occasion gets a name, a time and a timeline', async ({ page 
   // Tidy up.
   await afterPost(page, () => removeMeal(meal));
   await expect(meal).toHaveCount(0);
+});
+
+test('Week plan: a day with two dishes at one meal leads to its menu, lunch and dinner alone do not', async ({ page }) => {
+  test.slow(); // three dishes planned and a photo changed, each with its own pages
+  let day = '';
+  const plan = async (dish: string, meal: string) => {
+    await page.goto(`/recipe/${dish}`);
+    await page.locator('.section-dock [data-tour="plan"]').click();
+    const form = page.locator('form[action="/week/plan"]');
+    const days = form.locator('select[name=day] option');
+    // The last two days belong to the small photos below.
+    day = (await days.nth(await days.count() - 3).getAttribute('value'))!;
+    await form.locator('select[name=day]').selectOption(day);
+    await form.locator('select[name=meal]').selectOption(meal);
+    await afterPost(page, () => form.locator('button[type=submit]').click());
+    await page.goto(`/week?from=${day}`);
+  };
+  const block = () => page.locator('.plan-day', { has: page.locator(`a[href*="day=${day}"]`) });
+  const tile = () => block().getByTestId('menu-tile');
+
+  await plan('yellow-kartoffelstock', 'Lunch');
+  try {
+    await plan('yellow-kartoffelgratin', 'Dinner');
+    await expect(block().locator('.plan-meal')).toHaveCount(2);
+    await expect(tile()).toHaveCount(0);
+
+    await plan('yellow-pasta-cremefraiche', 'Dinner');
+    await expect(block().locator('.plan-meal')).toHaveCount(3);
+    await expect(tile()).toHaveAccessibleName(/^Menü für /);
+    await expectNoHorizontalScroll(page);
+    const sheet = tile().locator('.menu-cover');
+    const dishes = await sheet.locator('.menu-item__title').allInnerTexts();
+    const drawn = await sheet.locator('.menu-paper__art').count();
+    expect(dishes).toHaveLength(3);
+
+    await tile().click();
+    await expect(page).toHaveURL(new RegExp(`/week/menu\\?from=${day}&to=${day}`));
+    const cover = page.getByTestId('menu-cover');
+    await expect(cover.locator('.menu-item__title')).toHaveText(dishes);
+    await expect(cover.locator('.menu-paper__art')).toHaveCount(drawn);
+
+    // The first dish's photo is too small for a sheet: tile and menu take the same other one.
+    await withSmallPhoto(page, 'yellow-kartoffelstock', async () => {
+      await page.goto(`/week?from=${day}`);
+      const photo = await tile().locator('.menu-paper__photo img').getAttribute('src');
+      expect(photo).toMatch(/kartoffelgratin|pasta/);
+      await tile().click();
+      await expect(cover.locator('.menu-paper__photo')).toHaveAttribute('data-permanent', photo!);
+      await expect(cover.locator('.menu-paper__photo')).toBeVisible();
+    });
+  } finally {
+    await page.goto(`/week?from=${day}`);
+    for (let left = await block().locator('.plan-meal').count(); left > 0; left--) {
+      await afterPost(page, () => removeMeal(block().locator('.plan-meal').first()));
+      await expect(block().locator('.plan-meal')).toHaveCount(left - 1);
+    }
+  }
 });
 
 test.describe('Menu with a small photo', () => {

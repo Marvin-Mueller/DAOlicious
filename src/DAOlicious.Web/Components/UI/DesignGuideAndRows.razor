@@ -1,6 +1,9 @@
 @* Building blocks of rows on /design: the guide steps of a how-to page, the recipe form's rows (one
    ingredient or step per row, "×" and "+", js/recipe-rows.js), the rows of several things from one scan
-   and the card that leads to the cookbook. *@
+   and the small sheets that lead to the cookbook and to a menu. *@
+@using DAOlicious.Data
+@using DAOlicious.Web.Guests
+@using DAOlicious.Web.Planning
 <section class="section" aria-labelledby="ds-guide">
     <h2 id="ds-guide" class="section__title">Anleitungsschritte</h2>
     <ol class="guide-steps">
@@ -33,3 +36,26 @@
     <h2 id="ds-cookbook" class="section__title">Orts-Karten</h2>
     <div class="place-cards"><JourneyCard /><CookbookCard /></div>
 </section>
+
+<section class="section" aria-labelledby="ds-menu-tile">
+    <h2 id="ds-menu-tile" class="section__title">Menü als Kachel</h2>
+    <div class="plan-day__actions"><MenuTile Day="_menuDay" Meals="_menu" /><MenuTile Day="_menuDay" Meals="_menu" View="_party" /></div>
+</section>
+
+@code {
+    private static readonly DateOnly _menuDay = new(2026, 12, 24);
+
+    private static readonly IReadOnlyList<ShownMeal> _menu =
+    [
+        Dish("soup", "Kürbissuppe"),
+        Dish("main", "Kartoffelgratin"),
+    ];
+
+    private static readonly OccasionView _party = new(
+        new Occasion("ds", _menuDay, MealSlot.Dinner, "Geburtstag", new TimeOnly(19, 0)),
+        new Dictionary<string, MenuCourse> { ["soup"] = MenuCourse.Starter, ["main"] = MenuCourse.Main },
+        new PrepTimelinePlan([], []));
+
+    private static ShownMeal Dish(string id, string title) =>
+        new(new PlannedMeal(id, _menuDay, MealSlot.Dinner, id, title, ""), title, null, TextRef.Raw(""), null);
+}

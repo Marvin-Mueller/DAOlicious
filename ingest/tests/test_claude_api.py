@@ -250,3 +250,27 @@ def test_silence_and_a_closed_port_are_claude_errors(monkeypatch: pytest.MonkeyP
             ask(client.with_options(timeout=0.05, max_retries=0))
     with pytest.raises(ClaudeError, match="refused"):
         ask(client)
+
+
+@pytest.mark.parametrize("status", [400, 429, 529])
+def test_a_refused_fast_request_goes_on_at_normal_speed_without_a_pause(
+    api: Api, status: int
+) -> None:
+    api.error(status, retry_after="30")
+    api.reply()
+
+    api.client().beta.messages.create(model="m", betas=["one"], speed="fast")
+
+    assert [body.get("speed") for _, body in api.requests] == ["fast", None]
+    assert api.sleeps == []
+
+
+def test_a_fast_stream_falls_back_too_and_keeps_its_retry(api: Api) -> None:
+    api.error(429)
+    api.error(529)
+    api.reply(body=events(START, TEXT, delta("{}"), STOP, {"type": "message_stop"}))
+
+    with api.client(retries=1).beta.messages.stream(betas=["one"], speed="fast") as answer:
+        assert answer.get_final_message().stop_reason == "end_turn"
+
+    assert [body.get("speed") for _, body in api.requests] == ["fast", None, None]

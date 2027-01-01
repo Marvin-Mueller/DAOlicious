@@ -23,6 +23,10 @@ from email.message import Message
 from types import SimpleNamespace
 from typing import Any
 
+from daolicious_ingest.logs import get_logger
+
+_log = get_logger(__name__)
+
 API_URL = "https://api.anthropic.com/v1/messages"
 API_VERSION = "2026-10-21"
 
@@ -37,12 +41,20 @@ class ClaudeError(Exception):
 
 
 class _AttemptError(Exception):
-    """One failed attempt; *wait_s* is the pause the server asked for."""
+    """One failed attempt; *wait_s* is the pause the server asked for, *refused* an error status."""
 
-    def __init__(self, message: str, *, retry: bool = True, wait_s: float | None = None) -> None:
+    def __init__(
+        self,
+        message: str,
+        *,
+        retry: bool = True,
+        wait_s: float | None = None,
+        refused: bool = False,
+    ) -> None:
         super().__init__(message)
         self.retry = retry
         self.wait_s = wait_s
+        self.refused = refused
 
 
 class ClaudeClient:
@@ -72,12 +84,12 @@ class ClaudeClient:
 
     def _create(self, *, betas: list[str], **body: Any) -> SimpleNamespace:  # noqa: ANN401 -- JSON
         """The answer with ``stop_reason`` and ``content`` blocks; raises ``ClaudeError``."""
-        return self._try(self._request(betas, body), _send)
+        return self._try(betas, body, _send)
 
     @contextmanager
     def _stream(self, *, betas: list[str], **body: Any) -> Iterator[AnswerStream]:  # noqa: ANN401 -- JSON
         """The same answer while it is written; only a failure before it begins is tried again."""
-        with self._try(self._request(betas, {**body, "stream": True}), _open) as response:
+        with self._try(betas, {**body, "stream": True}, _open) as response:
             yield AnswerStream(response)
 
     def _request(self, betas: list[str], body: dict[str, Any]) -> urllib.request.Request:
@@ -97,13 +109,20 @@ class ClaudeClient:
         )
 
     def _try[T](
-        self, request: urllib.request.Request, send: Callable[[urllib.request.Request, float], T]
+        self,
+        betas: list[str],
+        body: dict[str, Any],
+        send: Callable[[urllib.request.Request, float], T],
     ) -> T:
         attempt = 0
         while True:
             try:
-                return send(request, self._timeout)
+                return send(self._request(betas, body), self._timeout)
             except _AttemptError as failure:
+                if failure.refused and body.pop("speed", None):
+                    # The fast speed has limits of its own: go on at the normal one, at once.
+                    _log.warning("Not at fast speed: %s", failure)
+                    continue
                 wait_s = failure.wait_s or _backoff(attempt)
                 if (
                     not failure.retry
@@ -204,7 +223,9 @@ def _status_failure(exc: urllib.error.HTTPError) -> _AttemptError:
         reason = str(exc.reason)
     told = exc.headers.get("x-should-retry")
     retry = told == "true" if told in ("true", "false") else _is_passing(exc.code)
-    return _AttemptError(f"HTTP {exc.code} {reason}", retry=retry, wait_s=_asked_wait(exc.headers))
+    return _AttemptError(
+        f"HTTP {exc.code} {reason}", retry=retry, wait_s=_asked_wait(exc.headers), refused=True
+    )
 
 
 def _is_passing(status: int) -> bool:

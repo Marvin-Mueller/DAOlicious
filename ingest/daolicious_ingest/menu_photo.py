@@ -210,6 +210,7 @@ def read_menu(
             schema=_OUTPUT_SCHEMA,
             max_tokens=MENU_MAX_TOKENS,
             so_far=FoundSoFar(draft_dir, _named),
+            fast=True,
         )
     )
     (draft_dir / "menu.json").write_text(
