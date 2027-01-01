@@ -87,9 +87,9 @@ public static class StockUp
         BuyingHabit habit, StockFood food, IReadOnlyList<ShoppingLine> open, IReadOnlyList<PantryItem> pantry, List<Market> abroad,
         IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> prices, FinalPrices final, DateOnly today)
     {
-        var line = open.FirstOrDefault(l => l.Key == habit.Key && !l.Done);
-        // An amount somebody wrote or a recipe needs stays as it is, and so does a name with its own ("Reis 1 kg").
-        if (line is { Quantity.Length: > 0 } or { Recipes.Count: > 0 } || LineSize.Of(habit.Name) is not null
+        var line = open.FirstOrDefault(l => l.Key == habit.Key);
+        // Ticked off, it is in the trolley. An amount somebody wrote or a recipe needs stays as it is, and so does a name with its own ("Reis 1 kg").
+        if (line is { Done: true } or { Quantity.Length: > 0 } or { Recipes.Count: > 0 } || LineSize.Of(habit.Name) is not null
             || !prices.TryGetValue(ShoppingPriceStore.Key(habit.Name), out var paid))
         {
             return null;

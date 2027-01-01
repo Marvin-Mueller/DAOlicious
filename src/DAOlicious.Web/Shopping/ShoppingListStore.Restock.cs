@@ -116,6 +116,11 @@ public sealed partial class ShoppingListStore
             var id = all[at].Id;
             all[at] = all[at] with { Amount = stock.Amount, Unit = stock.Unit, Batch = stock.Batch, MarketId = stock.MarketId };
             _ = all.RemoveAll(e => e.Id != id && IsOpenOwn(e, suggestion.Key));
+            for (var i = 0; i < all.Count; i++)
+            {
+                // One shop per line, also for what was ticked off before (as in SetLineMarkets).
+                all[i] = ShoppingList.KeyOf(all[i].Name) == suggestion.Key ? all[i] with { MarketId = stock.MarketId } : all[i];
+            }
         });
     }
 

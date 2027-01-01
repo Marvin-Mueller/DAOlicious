@@ -173,7 +173,7 @@ The app cannot learn from customs what became of a slip.
   trip than at every shop at home whose price is still known (`FinalPrices.AgainstHome`). Fish and cured meat are left out on
   purpose (a cut counts only with its animal in the name): they keep only briefly in the freezer, and every day before it counts for histamine.
 - **How much** (`StockUp`, pure): what the household uses up within 60 days, or within half the time the food keeps if that
-  is shorter, minus what is at home (the counted amount there, else what earlier purchases still last for). At most six packs, at least two. The allowances
+  is shorter, minus what is at home (the counted amount there, else what earlier purchases still last for). At most six packs, at least two, and nothing more while a stock lasts longer than one usual gap. The allowances
   and the value limit of everyone along hold for all rows together (`BorderRoom`), so meat stays within them and more people bring more.
   Without a known pack size on both sides nothing is suggested, nor is meat counted in pieces, and a line with an amount stays as it is.
 - **Where:** a folded block `ShopStockUp` below the trip, at most three rows: amount, how much lower the price is, how long it lasts, and a

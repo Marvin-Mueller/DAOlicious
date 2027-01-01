@@ -56,10 +56,11 @@ public sealed class StockUpTests
     }
 
     [Fact]
-    public void AnOpenLine_IsSuggestedUnlessItHasAnAmountOrAnotherShop()
+    public void ALine_IsSuggestedUnlessItHasAnAmount_AnotherShop_OrIsTicked()
     {
         _ = Assert.Single(For("Reis", 2m, 4m, Kilo, open: [Line("")]));
         Assert.Empty(For("Reis", 2m, 4m, Kilo, open: [Line("500 g")]));
+        Assert.Empty(For("Reis", 2m, 4m, Kilo, open: [Line("") with { Done = true }])); // in the trolley already
         Assert.Empty(For("Reis", 2m, 4m, Kilo, open: [Line("") with { MarketId = Swiss.Id }]));
     }
 
@@ -116,6 +117,14 @@ public sealed class StockUpTests
     [InlineData("Rumpsteak mariniert", null)]
     [InlineData("Hähnchenschenkel mariniert", null)]
     [InlineData("Rindsfilet im Teig", null)]
+    [InlineData("Pouletbouillon", null)]
+    [InlineData("Poulet Fleischkäse", null)]
+    [InlineData("Pouletflügeli gewürzt", null)]
+    [InlineData("Poulet Cordon bleu", null)]
+    [InlineData("Rindfleisch getrocknet", null)]
+    [InlineData("Rindfleisch Bouillon", null)]
+    [InlineData("Hundefutter Rindfleisch", null)]
+    [InlineData("Milchreis", null)]
     [InlineData("Milchreis gekocht", null)]
     [InlineData("Veganes Hackfleisch", null)]
     [InlineData("Lachssteak", null)]

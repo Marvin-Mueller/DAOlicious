@@ -412,6 +412,10 @@ test('Shopping abroad: what is bought every week and keeps long is suggested in 
   await page.keyboard.press('Escape');
 
   for (const name of [item, meat]) await tickLine(page, name);
+  // Both are in the trolley: nothing more to stock up on, also after a fresh load.
+  await expect(stock).toHaveCount(0);
+  await page.goto('/shopping');
+  await expect(stock).toHaveCount(0);
   await unfoldTrip(page);
   for (const name of [home, there]) await removeShop(page, name);
 });

@@ -227,14 +227,21 @@ public static class BuyingHabits
 
     /// <summary>
     /// How many more packs make sense when stocking up: as many gaps as fit into <paramref name="days"/>, without what
-    /// is still there: <paramref name="atHome"/> packs when somebody counted them, else what earlier purchases last for. Null while no rhythm shows, the habit has ended or the item was just taken off the list.
+    /// is still there: <paramref name="atHome"/> packs when somebody counted them, else what earlier purchases last for. Null while
+    /// no rhythm shows, the habit has ended, the item was just taken off the list, or a stock still lasts longer than one usual gap.
     /// </summary>
     public static (int Packs, int Rhythm)? Ahead(BuyingHabit habit, int days, DateOnly today, int? atHome = null)
     {
         ArgumentNullException.ThrowIfNull(habit);
-        return Rhythm(habit) is { } rhythm && !HasEnded(habit, rhythm, today) && !(habit.Paused?.AddDays(rhythm) > today)
-            ? (Math.Max(0, days - ((atHome * rhythm) ?? Math.Max(0, Lasts(habit, rhythm).DayNumber - today.DayNumber))) / rhythm, rhythm)
-            : null;
+        if (Rhythm(habit) is not { } rhythm || HasEnded(habit, rhythm, today) || habit.Paused?.AddDays(rhythm) > today)
+        {
+            return null;
+        }
+
+        var left = Math.Max(0, Lasts(habit, rhythm).DayNumber - today.DayNumber);
+        return left > rhythm && habit.Bought.Any(p => p.Packs > 1)
+            ? null
+            : (Math.Max(0, days - ((atHome * rhythm) ?? left)) / rhythm, rhythm);
     }
 
     /// <summary>

@@ -109,8 +109,12 @@ public sealed class BuyingHabitsTests
     public void Ahead_LeavesOutWhatAStockStillCovers_AndWhatWasJustTurnedDown()
     {
         var stocked = Assert.Single(BuyingHabits.Buy(Bought(0, 7, 14, 21), Key, "Hafermilch", "dairy", own: true, Day(28), packs: 6));
-        Assert.Equal(2, BuyingHabits.Ahead(stocked, 60, Day(28))?.Packs);
-        Assert.Equal(7, BuyingHabits.Ahead(stocked, 60, Day(28), atHome: 1)?.Packs); // counted at home: that wins
+        // 28 + 6 weeks: nothing more until one usual gap is left, whatever is counted at home.
+        Assert.Null(BuyingHabits.Ahead(stocked, 60, Day(28)));
+        Assert.Null(BuyingHabits.Ahead(stocked, 60, Day(28), atHome: 1));
+        Assert.Null(BuyingHabits.Ahead(stocked, 60, Day(62)));
+        Assert.Equal(7, BuyingHabits.Ahead(stocked, 60, Day(63))?.Packs);
+        Assert.Equal(5, BuyingHabits.Ahead(stocked, 60, Day(63), atHome: 3)?.Packs); // counted at home: that wins
         Assert.Null(BuyingHabits.Ahead(Assert.Single(BuyingHabits.Decline(Bought(0, 7, 14, 21), Key, offered: false, Day(28))), 60, Day(30)));
     }
 

@@ -71,6 +71,11 @@ public sealed class StockUpPageTests : IDisposable
 
         _list.Toggle(ShoppingList.KeyOf("Reis"));
         Assert.Equal(6, Assert.Single(Home.Habits.All()).Bought[^1].Packs);
+
+        // Bought, it is not offered again: neither beside the ticked line nor once that is gone.
+        Assert.DoesNotContain("id=\"shop-stock\"", await Text(client), StringComparison.Ordinal);
+        _list.RemoveDone();
+        Assert.DoesNotContain("id=\"shop-stock\"", await Text(client), StringComparison.Ordinal);
     }
 
     [Fact]
