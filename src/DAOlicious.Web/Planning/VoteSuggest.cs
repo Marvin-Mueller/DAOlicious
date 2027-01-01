@@ -70,13 +70,9 @@ public static class VoteSuggest
 
         TasteStep Step(RecipeListItem recipe)
         {
-            var dish = TasteDish.Of(recipe, extras.GetValueOrDefault(recipe.Id));
-            return taste switch
-            {
-                null => TasteStep.Open,
-                _ when picks.Count == Count - 1 => taste.ForSomethingNew(dish),
-                _ => taste.ForTurn(dish, day.DayNumber + picks.Count),
-            };
+            return taste is null
+                ? TasteStep.Open
+                : TasteChoice.Wish(taste, TasteDish.Of(recipe, extras.GetValueOrDefault(recipe.Id)), day, picks.Count, Count);
         }
     }
 }

@@ -127,7 +127,7 @@ public partial class WeekPlanPage
         var party = Audiences.Resolve(HttpContext);
         var extras = Extras.GetAll();
         var (evaluated, planned) = PlanCandidates.For(recipes, extras, party.Settings, language, plan, _weekStart.AddDays(-1), _weekStart.AddDays(7));
-        _picks = DayPicks.For(evaluated, planned, extras, plan, days, WeekFillMode.For(extras, party.People, toChoose: true));
+        _picks = DayPicks.For(evaluated, planned, extras, plan, days, WeekFillMode.For(extras, party.People, toChoose: true), Taste.For(party));
     }
 
     /// <summary>Occasions of this week (docs/features/occasions.md): name, serving time, course per dish and the timeline.</summary>

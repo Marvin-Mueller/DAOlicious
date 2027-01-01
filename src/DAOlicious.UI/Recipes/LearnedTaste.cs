@@ -104,12 +104,14 @@ public sealed class LearnedTaste
     /// <param name="extras">Stars, hearts and "Tolerated it?" answers per recipe id.</param>
     /// <param name="eaten">Planned dishes of past days, cooked fresh.</param>
     /// <param name="ballots">Picks of votes that are over.</param>
+    /// <param name="swapped">Dishes of past days that were exchanged for another one.</param>
     public static LearnedTaste Learn(
         IReadOnlyList<PersonProfile> people,
         IReadOnlyList<TasteDish> dishes,
         IReadOnlyDictionary<string, RecipeExtras> extras,
         IReadOnlyList<EatenDish> eaten,
-        IReadOnlyList<TasteBallot> ballots)
+        IReadOnlyList<TasteBallot> ballots,
+        IReadOnlyList<SwappedDish>? swapped = null)
     {
         ArgumentNullException.ThrowIfNull(people);
         ArgumentNullException.ThrowIfNull(dishes);
@@ -118,11 +120,11 @@ public sealed class LearnedTaste
         ArgumentNullException.ThrowIfNull(ballots);
 
         var parts = dishes.DistinctBy(d => d.Id).ToDictionary(d => d.Id, d => d.Parts(), StringComparer.Ordinal);
-        var tastes = people.Select(p => Of(p, parts, extras, eaten, ballots)).ToList();
+        var tastes = people.Select(p => Of(p, parts, extras, eaten, ballots, swapped ?? [])).ToList();
 
         var ids = people.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
         // "Tolerated it" says nothing about taste, but it does say they have had the dish. Only offered in a
-        // vote and passed over is the other way round: a light sign against it, but nobody has had it.
+        // vote and passed over, or exchanged on the week, is the other way round: a light sign against it, but nobody has had it.
         HashSet<string> known =
         [
             with(StringComparer.Ordinal),
@@ -258,14 +260,18 @@ public sealed class LearnedTaste
         Dictionary<string, IReadOnlyDictionary<string, double>> parts,
         IReadOnlyDictionary<string, RecipeExtras> extras,
         IReadOnlyList<EatenDish> eaten,
-        IReadOnlyList<TasteBallot> ballots)
+        IReadOnlyList<TasteBallot> ballots,
+        IReadOnlyList<SwappedDish> swapped)
     {
         var days = eaten.Where(e => e.People.Contains(person.Id))
             .GroupBy(e => e.RecipeId, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => g.Select(e => e.Day).Distinct().Count(), StringComparer.Ordinal);
         var own = ballots.Where(b => b.PersonId == person.Id).ToList();
         var picked = own.CountBy(b => b.Picked, StringComparer.Ordinal).ToDictionary(StringComparer.Ordinal);
-        var passed = own.SelectMany(b => b.Offered.Where(o => o != b.Picked)).CountBy(id => id, StringComparer.Ordinal).ToDictionary(StringComparer.Ordinal);
+        // Exchanged or passed over in a vote: there was something they would rather have that day.
+        var passed = own.SelectMany(b => b.Offered.Where(o => o != b.Picked))
+            .Concat(swapped.Where(s => s.People.Contains(person.Id)).Select(s => s.RecipeId))
+            .CountBy(id => id, StringComparer.Ordinal).ToDictionary(StringComparer.Ordinal);
 
         var dishes = new Dictionary<string, Evidence>(StringComparer.Ordinal);
         foreach (var id in extras.Keys.Concat(days.Keys).Concat(picked.Keys).Concat(passed.Keys).Distinct(StringComparer.Ordinal))

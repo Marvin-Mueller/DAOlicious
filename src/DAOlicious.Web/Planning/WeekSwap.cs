@@ -41,13 +41,15 @@ public static class WeekSwap
     /// <param name="plan">The whole plan.</param>
     /// <param name="meal">The meal to exchange.</param>
     /// <param name="mode">Which recipes may be picked for the party.</param>
+    /// <param name="taste">What the evening wishes among dishes of the same category and verdict; null = nothing known.</param>
     public static RecipeListItem? Next(
         IReadOnlyList<RecipeListItem> evaluated,
         IReadOnlyList<RecipeListItem> planned,
         IReadOnlyDictionary<string, RecipeExtras> extras,
         IReadOnlyList<PlannedMeal> plan,
         PlannedMeal meal,
-        WeekFillMode mode)
+        WeekFillMode mode,
+        WeekFillTaste? taste = null)
     {
         ArgumentNullException.ThrowIfNull(evaluated);
         ArgumentNullException.ThrowIfNull(meal);
@@ -55,7 +57,11 @@ public static class WeekSwap
 
         // Without the meal itself its dish keeps its place in the order: the next one follows it.
         List<PlannedMeal> others = [.. plan.Where(m => m.Id != meal.Id)];
-        var order = WeekFill.Candidates(evaluated, extras, others, MealPlan.WeekStart(meal.Day), mode);
+        var order = WeekFill.Candidates(evaluated, extras, others, MealPlan.WeekStart(meal.Day), mode)
+            .OrderBy(c => c.Rank)
+            .ThenBy(c => c.Recipe.PickOrder)
+            .ThenBy(c => taste?.Wish(c.Recipe, meal.Day) ?? TasteStep.Open)
+            .ToList();
         var at = order.FindIndex(c => c.Recipe.Id == meal.RecipeId);
         var following = order.Skip(at + 1).Concat(order.Take(Math.Max(at, 0))).ToList();
         var around = WeekFill.MainsByDay(evaluated, planned, others, meal.Day.AddDays(-1), meal.Day.AddDays(1)).Values.SelectMany(m => m).ToList();

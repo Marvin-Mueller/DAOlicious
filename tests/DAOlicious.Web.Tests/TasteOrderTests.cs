@@ -56,6 +56,54 @@ public sealed class TasteOrderTests
     }
 
     [Fact]
+    public void ADaysDishes_HaveOneForEachPerson_AndSomethingNew()
+    {
+        var extras = Praise(Kim, "pilz").Concat(Praise(Luca, "lachs")).ToDictionary();
+        var taste = Learn([Person(Kim), Person(Luca)], extras);
+        DateOnly[] days = [Monday, Monday.AddDays(1)];
+
+        var picks = DayPicks.For(Recipes, [], extras, [], days, WeekFillMode.Plain, taste);
+
+        Assert.All(picks.Values, dishes =>
+        {
+            Assert.Equal(["lachs", "pilz"], dishes.Take(2).Select(MainOf).Order());
+            Assert.False(extras.ContainsKey(dishes[2].Id));
+        });
+        Assert.Empty(picks[days[0]].Select(d => d.Id).Intersect(picks[days[1]].Select(d => d.Id)));
+    }
+
+    [Fact]
+    public void ADaysDishes_PutLastWhatSomebodyDislikes_ButNeverBelowAnotherVerdict()
+    {
+        RecipeListItem[] recipes = [Recipe("lachs-1", "lachs"), Recipe("pilz-1", "pilz"), Recipe("huhn-1", "huhn"), Recipe("linse-1", "linse", Verdict.Yellow)];
+        var taste = Learn([Person(Kim, "lachs")], NoExtras, recipes);
+
+        var dishes = DayPicks.For(recipes, [], NoExtras, [], [Monday], WeekFillMode.For(NoExtras, [Person(Kim)], toChoose: true), taste)[Monday];
+
+        Assert.Equal("lachs-1", dishes[2].Id);
+    }
+
+    [Fact]
+    public void AnotherDish_ComesToTheEveningsTaste_AndStillComesRound()
+    {
+        var extras = Praise(Kim, "pilz");
+        var wishes = new WeekFillTaste(Learn([Person(Kim)], extras), extras, Monday);
+        var meal = new PlannedMeal("m", Monday, MealSlot.Dinner, "pilz-1", "pilz-1", Kim);
+        List<RecipeListItem> seen = [];
+        for (var i = 0; i < Recipes.Length; i++)
+        {
+            seen.Add(WeekSwap.Next(Recipes, [], extras, [meal], meal, WeekFillMode.Plain, wishes)!);
+            meal = meal with { RecipeId = seen[^1].Id };
+        }
+
+        Assert.Equal(Recipes.Length, seen.Distinct().Count());
+        // Six mushroom dishes lead the order; from one of them the others come before or after all the rest.
+        var mushrooms = seen.Select((r, i) => (Main: MainOf(r), i)).Where(x => x.Main == "pilz").Select(x => x.i).ToList();
+        Assert.Equal(6, mushrooms.Count);
+        Assert.All(mushrooms, i => Assert.True(i < 6 || i >= Recipes.Length - 6));
+    }
+
+    [Fact]
     public void Fill_GivesEachPersonTheirEvenings_AndEveryThirdToSomethingNew()
     {
         var extras = Praise(Kim, "pilz").Concat(Praise(Luca, "lachs")).ToDictionary();

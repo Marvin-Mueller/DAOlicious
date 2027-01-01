@@ -47,7 +47,7 @@ public sealed partial class HouseholdTaste(
         {
             // Red ones too: a dish the party must not eat any more still says what they like.
             var dishes = recipes.Query(new RecipeFilter(HideRed: false)).Select(r => TasteDish.Of(r, all.GetValueOrDefault(r.Id))).ToList();
-            return LearnedTaste.Learn(people, dishes, all, Eaten(past), ballots);
+            return LearnedTaste.Learn(people, dishes, all, Eaten(past), ballots, Swapped(past));
         }
         catch (DbException ex)
         {
@@ -59,14 +59,17 @@ public sealed partial class HouseholdTaste(
     /// <summary>Every fresh cooking once: a pot that feeds three days is one choice.</summary>
     private List<EatenDish> Eaten(List<PlannedMeal> past)
     {
-        var parties = new Dictionary<string, IReadOnlyCollection<string>>(StringComparer.Ordinal);
-        return [.. CookOnce.Cookings(past, past).Select(c => new EatenDish(c.Meal.RecipeId, c.Meal.Day, PeopleOf(c.Meal.AudienceKey)))];
-
-        IReadOnlyCollection<string> PeopleOf(string key)
-        {
-            return parties.TryGetValue(key, out var known)
-                ? known
-                : parties[key] = [.. audiences.Named(key).Select(p => p.Id)];
-        }
+        var people = Parties(past);
+        return [.. CookOnce.Cookings(past, past).Select(c => new EatenDish(c.Meal.RecipeId, c.Meal.Day, people[c.Meal.AudienceKey]))];
     }
+
+    private List<SwappedDish> Swapped(List<PlannedMeal> past)
+    {
+        var people = Parties(past.Where(m => m.SwappedAway is not null));
+        return [.. past.SelectMany(m => (m.SwappedAway ?? []).Select(id => new SwappedDish(id, people[m.AudienceKey])))];
+    }
+
+    private Dictionary<string, IReadOnlyCollection<string>> Parties(IEnumerable<PlannedMeal> meals) =>
+        meals.Select(m => m.AudienceKey).Distinct(StringComparer.Ordinal)
+            .ToDictionary(key => key, IReadOnlyCollection<string> (key) => [.. audiences.Named(key).Select(p => p.Id)], StringComparer.Ordinal);
 }

@@ -47,6 +47,10 @@ public enum MealSlot
 /// Already cooked, and a later meal eats what was left of it (docs/features/after-cooking.md):
 /// nothing is bought or cooked for it any more.
 /// </param>
+/// <param name="SwappedAway">
+/// Recipes that were exchanged for another dish on this meal, the latest last: a light sign for the
+/// learned taste (docs/plans/learned-taste.md). Goes with the meal, null when there are none.
+/// </param>
 public sealed record PlannedMeal(
     string Id,
     DateOnly Day,
@@ -59,7 +63,8 @@ public sealed record PlannedMeal(
     int FreezerPortions = 0,
     bool FromFreezer = false,
     bool FreezerDone = false,
-    bool Cooked = false);
+    bool Cooked = false,
+    IReadOnlyList<string>? SwappedAway = null);
 
 /// <summary>A recipe of the plan together with the people it is cooked for.</summary>
 /// <param name="Recipe">The stored recipe.</param>
