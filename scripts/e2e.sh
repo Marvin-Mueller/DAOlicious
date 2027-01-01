@@ -14,7 +14,8 @@ fresh_port=$((port + 1))
 data=$(mktemp -d)
 fresh=$(mktemp -d)
 # A third household that came home from shopping 20 minutes ago (trip-goes-home.fresh.spec.ts): its
-# pantry must not be empty, the fresh one's has to be.
+# pantry must not be empty, the fresh one's has to be. Its big shopping is always tomorrow's weekday
+# (week-proposal.fresh.spec.ts), with two more green dinners to propose.
 trip_port=$((port + 3))
 trip=$(mktemp -d)
 # A fourth one with recipes and nothing else: a new household that is still settling in (ADR 0099).
@@ -41,9 +42,10 @@ mkdir -p "$data/import-drafts/0000000000000000000000000000014d"
 cp e2e/fixtures/menu-draft/menu.json "$data/import-drafts/0000000000000000000000000000014d/"
 "$py" ingest/seed_demo.py --db "$fresh/recipes.db" >/dev/null
 cp "$fresh/recipes.db" "$trip/recipes.db"
-"$py" -c 'import json, sys
+"$py" -c 'import json, sqlite3, sys
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 folder = Path(sys.argv[1])
 ticked = (datetime.now(UTC) - timedelta(minutes=20)).isoformat()
 line = {"amount": None, "unit": None, "replaces": None, "forPeople": [], "noSubstituteKnown": False,
@@ -51,7 +53,18 @@ line = {"amount": None, "unit": None, "replaces": None, "forPeople": [], "noSubs
 (folder / "shopping-list.json").write_text(json.dumps(
     [{"id": f"trip-{name.lower()}", "name": name, **line} for name in ("Kartoffeln", "Reis", "Butter")]))
 (folder / "pantry.json").write_text(json.dumps(
-    [{"key": "salz", "name": "Salz", "amounts": [], "department": "other", "added": date.today().isoformat()}]))' "$trip"
+    [{"key": "salz", "name": "Salz", "amounts": [], "department": "other", "added": date.today().isoformat()}]))
+here = datetime.now(ZoneInfo("Europe/Zurich")).replace(hour=12, minute=0, second=0, microsecond=0)
+(folder / "market-walks.json").write_text(json.dumps(
+    [{"marketId": "", "item": f"item{line}", "department": "other", "at": (here + timedelta(days=1 - 7 * week, minutes=line)).isoformat()}
+     for week in (1, 2, 3) for line in range(5)]))
+db = sqlite3.connect(folder / "recipes.db")
+columns = [row[1] for row in db.execute("PRAGMA table_info(recipes)")]
+for number, title in enumerate(("Ofenkartoffeln mit Kräuterquark", "Gemüsereis aus der Pfanne"), 1):
+    new = {"id": f"?||{number}", "title": "?"}
+    db.execute(f"INSERT INTO recipes SELECT {chr(44).join(new.get(c, c) for c in columns)} FROM recipes WHERE id = ?",
+               ["dinner-", title, "green-haehnchen-reis"])
+db.commit()' "$trip"
 cp "$fresh/recipes.db" "$new/recipes.db"
 cp e2e/fixtures/markets.json "$fresh/markets.json"
 # The fresh household shows its demo recipes with the CC0 demo photos (as scripts/screenshots.sh),

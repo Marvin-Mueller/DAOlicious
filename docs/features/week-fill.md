@@ -33,6 +33,13 @@
    the whole list. Each day starts further down the order, so the days do not offer the same.
 9. **"Einkaufen"** beside it puts the week from today on onto the shopping list and opens the list.
 
+10. **The finished week before the shopping day** (`WeekFiller.Proposal`): on the day before the
+   household's usual shopping day and on the day itself, the start page and the week show the same
+   dishes "Woche füllen" would plan, as pictures under their weekday. "Übernehmen" plans them; until then
+   nothing is planned and nothing is on the list, and planned dishes stay. The day is learned from
+   ticked lines (`ShoppingDay`): the weekday with at least five ticked lines in three of the last six
+   weeks. Shopping from Friday on is for the next week. Without a usual day nothing shows, and there is no message about it.
+
 The heart is not used: it is one per household and says nothing about this party.
 
 ## Rejected alternatives

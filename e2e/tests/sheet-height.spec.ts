@@ -128,6 +128,7 @@ for (const screen of screens) {
         await page.locator(`.settings-row[popovertarget="${id}"]`).click();
         const sheet = page.locator(`#${id}`);
         await expect(sheet).toBeVisible();
+        const pageAt = await page.evaluate(() => scrollY); // the row may sit below the first screen
         const before = await sheet.evaluate(el => { el.scrollTop = el.scrollHeight; return el.scrollTop; });
         // "Darstellung" is taller than all three screens, the list of languages not everywhere.
         if (id === 'darstellung') expect(before).toBeGreaterThan(0);
@@ -137,7 +138,7 @@ for (const screen of screens) {
         await expect(sheet).toBeVisible();
         await expect(last).toHaveAttribute('aria-current', /page|true/);
         await expect(last).toBeInViewport({ ratio: 0.95 }); // scrolled to the edge, give or take half a pixel
-        expect(await page.evaluate(() => scrollY)).toBe(0); // only the sheet scrolls, not the page behind it
+        expect(await page.evaluate(() => scrollY)).toBe(pageAt); // only the sheet scrolls, not the page behind it
       });
     }
 

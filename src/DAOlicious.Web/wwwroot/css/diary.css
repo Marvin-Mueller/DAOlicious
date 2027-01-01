@@ -29,9 +29,9 @@
 
 .diary__add-meal { margin: var(--space-3) 0 var(--space-6); }
 .diary__else { margin: 0 0 var(--space-6); }
-.diary__else .section__title { padding: 0; margin-bottom: var(--space-3); }
-.diary__else > .hint { margin: var(--space-2) 0 0; }
-.diary__else:not(:has([aria-pressed="true"])) > .hint { visibility: hidden; }
+.diary__else .section__title { padding: 0; }
+.diary__else .hint { margin: var(--space-2) 0 0; }
+.diary__else:not(:has([aria-pressed="true"])) .hint { visibility: hidden; }
 .diary__else-chip { display: contents; }
 .diary__fold > .fold__summary { font-weight: var(--weight-medium); color: var(--color-text-2); }
 .diary__fold > .fold__summary > span { flex: 1; }
@@ -88,6 +88,7 @@ a.diary-item__title:hover { text-decoration: underline; }
 }
 /* Frame shared with "Check ingredient" (ingredient-check.css). */
 .diary-hints { display: grid; gap: var(--space-3); }
+.diary-hints__body { display: grid; gap: var(--space-3); }
 .diary .diary-hints { margin-block: 0; }
 .diary-hints .section__title { margin: 0; }
 .diary-hints__title { font: var(--type-subhead); font-weight: var(--weight-strong); margin-top: var(--space-2); }

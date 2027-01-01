@@ -11,9 +11,9 @@
 @* Settings overview ("endless scrolling"): one short row per person,
    each opening its own page, like the settings of a phone. Access (passkeys,
    invitations) sits with each person, not on a page of its own. Language, appearance and
-   "So bewerten wir" stay here because they are short. Help and feedback live behind the "?"
-   in the top bar (/help). A sub-page like the help: a way back, no tab bar on phones, the look
-   first (prototype). Two columns on wide screens.
+   "So bewerten wir" stay here because they are short. Help and feedback are a page of
+   their own (/help) behind the first row. A sub-page like the help: a way back, no tab bar on phones.
+   Two columns on wide screens.
    Settings as sheets (docs/plans/settings-as-sheets.md): one pattern for every row, an icon or initial in
    a soft tile, the value in grey, a chevron; the short settings open as sheets in place. *@
 <div class="settings">
@@ -37,6 +37,8 @@
     <section class="section settings__first" id="app" aria-labelledby="app-heading">
         <h2 id="app-heading" class="section__title">@T["Settings.App"]</h2>
         <ul class="list">
+            @* js/shell.js adds the page the settings were opened from: its tours come first there. *@
+            <li><SettingsRow Href="/help" Icon="help" Title="@T["Help.Title"]" Tour="help" TestId="help-row" /></li>
             @* The news spots for text size and plain texts point at this row: both live in its sheet. *@
             <li><SettingsRow Sheet="@SettingsLookSheet.Id" Icon="sun" Title="@T["Theme.Title"]" Meta="@LookSummary()" Tour="text-size" TitleTour="plain-language" TestId="look-row" /></li>
             <li><SettingsRow Sheet="@LanguageSheet" Icon="languages" Title="@T["Language.Title"]" Meta="@LanguageSummary()" Tour="measures" TestId="language-row" /></li>

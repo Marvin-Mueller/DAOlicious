@@ -1,0 +1,38 @@
+/* The proposed week (WeekProposalCard): a row of small dish pictures under their weekday. */
+/* The column may be narrower than the row of pictures, so the row scrolls and not the page. */
+.week-proposal { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin-bottom: var(--space-4); }
+.week-proposal__days {
+    display: flex;
+    gap: var(--space-3);
+    /* Room for the focus ring, which the scrolling row would cut off. */
+    margin: calc(-1 * var(--space-1));
+    padding: var(--space-1);
+    list-style: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--space-1);
+}
+/* Holds the spoken weekday, which would otherwise widen the page from outside the row. */
+.week-proposal__days > li { position: relative; flex: 0 0 5.5rem; scroll-snap-align: start; }
+.week-proposal__dish { display: grid; gap: var(--space-1); color: inherit; text-decoration: none; }
+.week-proposal__day { font: var(--type-caption); color: var(--color-text-2); text-align: center; }
+.week-proposal__photo {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: var(--radius-inner);
+    object-fit: cover;
+    /* Dashed until it is planned, like an open evening. */
+    outline: 1px dashed var(--color-line-strong);
+    outline-offset: -1px;
+}
+.week-proposal__title {
+    display: -webkit-box;
+    overflow: hidden;
+    font: var(--type-footnote);
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}

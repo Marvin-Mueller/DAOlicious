@@ -39,6 +39,9 @@ public enum OpeningState
 /// <param name="Now">The local time the status was computed for.</param>
 public sealed record OpeningStatus(OpeningState State, DateTime At = default, DateTime Now = default)
 {
+    /// <summary>Whether somebody can shop there right now.</summary>
+    public bool IsOpen => State is OpeningState.AlwaysOpen or OpeningState.OpenUntil or OpeningState.ClosingSoon;
+
     /// <summary>Below this many minutes before closing, the status says so.</summary>
     public const int ClosingSoonMinutes = 30;
 

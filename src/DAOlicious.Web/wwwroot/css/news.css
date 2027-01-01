@@ -53,9 +53,8 @@
 .news-fold { margin-top: var(--space-2); }
 :is(.news-day, [data-help] > .section):has(> .fold) + .section:has(> .fold) { margin-top: var(--space-2); }
 .news-item { padding: var(--space-3) 0; }
+.news-item:has(> .fold) { padding: var(--space-1) 0; }
 .news-item p { line-height: var(--leading-body); overflow-wrap: break-word; }
-.news-item__title { font-weight: var(--weight-strong); margin-right: var(--space-1); }
-.news-item__title::after { content: ":"; }
 .news-item__tour { margin-top: var(--space-1); margin-left: calc(-1 * var(--space-2)); }
 
 /* Help section in the settings */

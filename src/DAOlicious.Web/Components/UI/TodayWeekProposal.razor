@@ -1,0 +1,40 @@
+@using System.Data.Common
+@using DAOlicious.Web.Household
+@using DAOlicious.Web.Planning
+@inject WeekFiller Filler
+@inject AudienceResolver Audiences
+@inject FeatureAreaStore Areas
+@inject ILoggerFactory Logs
+
+@* The finished week on the start page, only around the household's shopping day. *@
+@if (_proposal is { } proposal)
+{
+    <section class="section" aria-labelledby="today-week-title">
+        <h2 id="today-week-title" class="section__title">@T["Plan.Proposal.Title"]</h2>
+        <WeekProposalCard Proposal="proposal" />
+    </section>
+}
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private WeekProposal? _proposal;
+
+    protected override void OnInitialized()
+    {
+        if (!Areas.Shows(FeatureArea.WeekPlan))
+        {
+            return;
+        }
+
+        try
+        {
+            _proposal = Filler.Proposal(Audiences.Resolve(HttpContext), T.Language.Content);
+        }
+        catch (DbException ex)
+        {
+            // The recipe list says what is wrong; the start page only goes without a proposal.
+            Logs.CreateLogger<TodayWeekProposal>().LogWarning(ex, "No proposal for the week: the recipes cannot be read");
+        }
+    }
+}

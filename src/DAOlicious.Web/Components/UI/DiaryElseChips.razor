@@ -1,12 +1,12 @@
 @using DAOlicious.Web.Diary
 
-@* "Was sonst war" on the diary page: today's six day marks as toggle chips. Each chip is an
+@* "Was sonst war" on the diary page: today's six day marks as toggle chips, folded
+   until a tap or a mark opens them. Each chip is an
    instant form (js/instant.js, ADR 0089): the tap shows at once and posts only that chip's
    change (toggle + on) in the background, with its timeout, outbox and "Nicht gespeichert" when
    it fails. Day-bound: an old stored copy of the page turns them off (sw.js). *@
-<section class="section diary__else" role="group" aria-labelledby="diary-else-title" data-tour="diary-else">
-    <h2 id="diary-else-title" class="section__title">@T["Diary.Else"]</h2>
-    <div class="chip-choices">
+<SectionFold HeadingId="diary-else-title" Title="@T["Diary.Else"]" KeepOpen="diary-else" Class="diary__else" Tour="diary-else" Open="@(Marks != DayFactors.None)">
+    <div class="chip-choices" role="group" aria-labelledby="diary-else-title">
         @foreach (var factor in DiaryEntry.FactorKinds)
         {
             var on = Marks.HasFlag(factor);
@@ -23,7 +23,7 @@
     </div>
     @* Always there, shown by CSS once a chip is on: its line is kept, so nothing moves on the first tap. *@
     <p id="diary-else-hint" class="hint">@T["Diary.Day.NotCounted"]</p>
-</section>
+</SectionFold>
 
 @code {
     /// <summary>The person whose diary this is.</summary>

@@ -4,7 +4,7 @@ using DAOlicious.Web.Planning;
 
 namespace DAOlicious.Web.Navigation;
 
-/// <summary>The two buttons every main page has at the top right: help and settings.</summary>
+/// <summary>The button every main page has at the top right: the settings, with help in them.</summary>
 public static class AppChrome
 {
     /// <summary>Chrome of a tab's first page.</summary>
@@ -14,7 +14,7 @@ public static class AppChrome
     {
         ArgumentNullException.ThrowIfNull(t);
         ArgumentNullException.ThrowIfNull(tab);
-        return new(t[tab.TextKey]) { Actions = [Help(t, tab.Path), Settings(t)] };
+        return new(t[tab.TextKey]) { Actions = [Settings(t)] };
     }
 
     /// <summary>Chrome of the native app's shopping list: the product check stands first, as on the web's title line.</summary>
@@ -55,16 +55,6 @@ public static class AppChrome
                 new("report", "printer", t["Diary.Report"], new ChromeOpen(AppRoutes.For("/diary/report", personId))),
             ],
         };
-    }
-
-    /// <summary>Help for the page it is tapped on.</summary>
-    /// <param name="t">Texts in the reader's language.</param>
-    /// <param name="from">Path of that page; null on the help pages themselves.</param>
-    public static ChromeItem Help(Texts t, string? from)
-    {
-        ArgumentNullException.ThrowIfNull(t);
-        return new("help", "help", t["Help.Title"],
-            new ChromeOpen(from is null ? "/help" : $"/help?from={Uri.EscapeDataString(from)}"));
     }
 
     /// <summary>Household and settings.</summary>

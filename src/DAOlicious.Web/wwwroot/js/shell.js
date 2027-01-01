@@ -151,7 +151,12 @@
         keepWayOut();
         const link = document.querySelector('[data-settings-back]');
         if (!link) return;
-        try { link.setAttribute('href', sessionStorage.getItem(openedFrom) ?? '/'); } catch { /* keeps "/" */ }
+        try {
+            const from = sessionStorage.getItem(openedFrom) ?? '/';
+            link.setAttribute('href', from);
+            // Help offers the tours of that page first.
+            document.querySelector('.settings a[href^="/help"]')?.setAttribute('href', `/help?from=${encodeURIComponent(from.split('?')[0])}`);
+        } catch { /* keeps "/" */ }
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });

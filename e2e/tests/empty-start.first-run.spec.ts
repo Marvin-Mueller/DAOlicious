@@ -39,14 +39,13 @@ test('Week plan: an empty week is a picture and offers to fill it', async ({ pag
   await expect(page.locator('.plan-pick')).toHaveCount(0);
 });
 
-test('Shopping list: an empty list says how lines get there and leads to the recipes', async ({ page }) => {
+test('Shopping list: an empty list is a picture and leads to the recipes', async ({ page }) => {
   await page.route('https://tile.openstreetmap.org/**', route => route.fulfill({ status: 204 }));
   await page.goto('/shopping');
 
   const empty = page.locator('[data-shop-empty]');
   await expect(empty).toBeVisible();
   await expect(empty).toContainText('Noch nichts auf der Liste');
-  await expect(empty).toContainText('„Liste“ im Rezept');
   await expectNoHorizontalScroll(page);
 
   // The "⋯" menu is there from the start; without lines only the markets make sense in it.
