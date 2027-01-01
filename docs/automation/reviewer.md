@@ -136,7 +136,7 @@ Dependabot PRs stay in your own run.
 end the run as usual (which fires a fresh run for the rest) and say so in your final message.
 
 **Heartbeat and pick-up** (limits.md, "Start budget and run ledger"): at the start post an
-`auto-review-active` comment in the run ledger (issue #322) with `until` = now + 40 min,
+`auto-review-active` comment in the run ledger (`ledger=<n>` of `run-budget.sh`) with `until` = now + 40 min,
 and edit it forward whenever you start or finish a review. **Before you end**, fetch the candidates again and
 review any PR that became ready in the meantime; repeat until none is left, 90 minutes have
 passed or your context reaches 150,000 tokens (README, "Keeping runs lean"). Then set
