@@ -5,7 +5,7 @@
 ## Context
 Wish 35 ([big-directions.md](../plans/big-directions.md#35-rating-per-person)): stars and
 "cook again?" per person and recipe, a taste axis separate from tolerance. Three later
-features read it: "Surprise me" (37, favourites everyone rated well), the monthly review
+features read it: "Fill the week" (favourites everyone rated well, [week-fill.md](week-fill.md)), the monthly review
 (32, counts) and a sort order "liked by everyone".
 
 What exists today:
@@ -60,7 +60,7 @@ uses (German "Bewertung" already means the traffic light: "So bewerten wir").
      segment still applies first (Red stays hidden).
    - **Recipe row in the list:** nothing new; the list stays calm. The stars show on the
      recipe page only.
-   - **Surprise me (37):** "rated well by everyone" = every person of the party 4 or 5.
+   - **Fill the week:** "rated well by everyone" = every person of the party 4 or 5.
    - **Monthly review (32):** counts of ratings given in the month and the dishes everyone
      rated 4 or 5; no averages over people.
    - **Vote (31):** may prefer recipes the party rated well when it picks candidates; that
@@ -83,7 +83,7 @@ uses (German "Bewertung" already means the traffic light: "So bewerten wir").
 ## Rejected alternatives
 - **Stars plus a separate "cook again?" switch:** two answers that can contradict each
   other (five stars, "not again") for one feeling; the words under the stars carry it.
-- **"Cook again?" only (yes/no):** too coarse for "Surprise me" and the sort; "geht so" is
+- **"Cook again?" only (yes/no):** too coarse for "Fill the week" and the sort; "geht so" is
   the most common answer and needs its own place.
 - **Stars inside `TriedEntry`:** couples taste to tolerance; a rating would need a
   tolerance answer first, and the diary and threshold logic would have to ignore a field.

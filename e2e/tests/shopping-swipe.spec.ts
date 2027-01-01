@@ -17,7 +17,7 @@ test('A line swiped onto "Erledigt" is ticked off', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy', 'one shared list, phone run only');
   const item = `Wischtest ${Date.now()}`;
   const swipe = await ownLine(page, item);
-  await expect(swipe.locator('.shop-swipe__under')).toHaveAttribute('aria-hidden', 'true');
+  await expect(swipe.locator('.swipe-act__under')).toHaveAttribute('aria-hidden', 'true');
 
   await afterPost(page, () => swipe.evaluate(row => {
     const at = (x: number) => [new Touch({ identifier: 1, target: row, clientX: x, clientY: 200 })];

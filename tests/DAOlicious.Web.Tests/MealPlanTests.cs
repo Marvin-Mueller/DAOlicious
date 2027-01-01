@@ -246,7 +246,7 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
         var resp = await PostAsync("/week", "/week/shopping", new() { [MealPlanEndpoints.WeekParam] = Iso(_today) });
 
         Assert.Equal(HttpStatusCode.Redirect, resp.StatusCode);
-        Assert.EndsWith("&shopping=1", resp.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.Equal("/shopping", resp.Headers.Location?.OriginalString);
         var lines = ShoppingList.Merge(_list.GetAll());
         Assert.Contains(lines, l => l.Name == "Kartoffeln" && l.Quantity == "1600 g");
         Assert.Contains(lines, l => l.Name == "Laktosefreie Sahne" && l.Quantity == "400 ml");

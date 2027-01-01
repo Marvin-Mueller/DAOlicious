@@ -55,7 +55,7 @@ test('Freezer: a batch goes in, tomorrow is planned from it and takes it out', a
   // Tomorrow's week: on a Sunday that is the next one.
   const tomorrow = addDays(today, 1);
   await page.goto(`/week?from=${tomorrow}`);
-  await page.locator(`.plan-day__plus[popovertarget="plan-add-${tomorrow}"]`).click();
+  await page.locator(`button[popovertarget="plan-add-${tomorrow}"]:is(.plan-day__plus, .plan-day__dinner)`).click();
   await page.locator(`.plan-day__add[href*="day=${tomorrow}"]`).click();
   const pick = page.getByRole('region', { name: 'Im Tiefkühler' });
   await expect(pick).toContainText(title);

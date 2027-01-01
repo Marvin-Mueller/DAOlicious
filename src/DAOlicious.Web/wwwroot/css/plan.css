@@ -21,9 +21,6 @@
 }
 .plan-week-nav__step:first-child { margin-left: calc((1.25rem - var(--tap-min)) / 2); }
 
-/* The bag beside the print button: the whole week onto the shopping list. */
-.plan-shop { display: contents; }
-
 /* The week at a glance: one chip per day, today in ink. All seven fit a phone; with large text the strip scrolls sideways. */
 .plan-strip {
     display: flex;
@@ -54,11 +51,16 @@
 .plan-strip__day.is-today { background: var(--color-ink); color: var(--color-on-ink); }
 .plan-week [id^="day-"] { scroll-margin-top: var(--space-4); }
 
-/* "Fill the week" and "Surprise me" side by side, no hints: the result shows what they did. */
-.plan-fill { display: flex; gap: var(--space-2); margin-bottom: var(--space-6); }
-.plan-fill > .btn { flex: 1; }
+/* Under a dish that was exchanged: what it was before, and the way back. */
+.plan-swapped { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); font: var(--type-subhead); color: var(--color-text-2); }
+.plan-swapped__text { min-width: 0; overflow-wrap: anywhere; }
+
+/* No hint beside "Fill the week": the result shows what it did. */
+.plan-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-6); }
+.plan-actions:not(:has(form)) { display: none; }
+.plan-actions > form { flex: 1 0 auto; }
 @media (min-width: 48rem) {
-    .plan-fill > .btn { flex: 0 1 auto; }
+    .plan-actions > form { flex: 0 1 auto; }
 }
 
 .plan-week { --skip-side: var(--space-4); display: grid; gap: var(--space-6); }
@@ -79,13 +81,15 @@
    below AA contrast (axe failed /week on every day after Monday). */
 .plan-day--past .plan-day__title,
 .plan-day--past .plan-meal__link { color: var(--color-text-2); }
-/* One "⋯" per day (PlanDayAdd): top right on the day's title line, its rows in a sheet. */
+/* One "+" per day (PlanDayAdd): top right on the day's title line, its dishes and rows in a sheet. */
 .plan-day:has(> .plan-day__plus) { position: relative; }
 .plan-day:has(> .plan-day__plus) > .plan-day__title { padding-right: calc(var(--tap-min) + var(--space-2)); }
-/* The dots end on the text edge, their tap area reaches past it: --skip-side is the room for that
+/* The sign ends on the text edge, their tap area reaches past it: --skip-side is the room for that
    (and for focus rings) which a [data-skip-far] day keeps (base/05-lists.css). */
 .plan-day__plus { position: absolute; top: var(--space-1); right: calc(var(--skip-side) + (1.25rem - var(--tap-min)) / 2); color: var(--color-text); background: transparent; }
 .plan-day-add__list { margin-top: var(--space-4); }
+.plan-dishes__meal { margin-top: var(--space-4); font: var(--type-footnote); color: var(--color-text-2); }
+.plan-dish { width: 100%; border: 0; background: none; font: var(--type-body); text-align: start; cursor: pointer; }
 
 .plan-meal { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap-min); }
 .plan-meal__link {
@@ -111,8 +115,11 @@
     background: var(--color-surface-2);
 }
 .plan-meal__photo img { width: 100%; height: 100%; object-fit: cover; }
-/* An evening without dinner shows where it goes: one dashed row, straight to the recipe choice. */
+/* An evening without dinner shows where it goes: one dashed row that opens the day's sheet. */
 .plan-day__dinner {
+    background: none;
+    font: var(--type-body);
+    cursor: pointer;
     display: flex;
     align-items: center;
     gap: var(--space-2);
@@ -131,7 +138,6 @@
 .plan-meal__party .icon { width: 1rem; height: 1rem; }
 
 .plan-empty { margin-bottom: var(--space-4); }
-.plan-empty .empty { padding-block: var(--space-4) var(--space-2); }
 
 /* Recipe page: a quiet disclosure under the shopping button; open and primary when picking. */
 .plan-cta { margin-top: var(--space-3); }

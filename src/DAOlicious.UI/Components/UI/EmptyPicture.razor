@@ -1,0 +1,25 @@
+@* An empty place that shows itself: only the drawing and, where there is one, the way out of it.
+   The words are for screen readers. For errors and states nobody expects, use <EmptyState>. *@
+<div class="empty empty--picture" role="status">
+    @if (EmptyArt.For(IconName, error: false) is { } scene)
+    {
+        <EmptyArt Name="@scene" />
+    }
+    else
+    {
+        <BrandMark Class="empty__logo" />
+    }
+    <p class="visually-hidden">@Label</p>
+    @ChildContent
+</div>
+
+@code {
+    /// <summary>What is empty, for screen readers.</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    /// <summary>Picks the drawing, as in <see cref="EmptyState"/>.</summary>
+    [Parameter] public string IconName { get; set; } = "book";
+
+    /// <summary>One button that leads on.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

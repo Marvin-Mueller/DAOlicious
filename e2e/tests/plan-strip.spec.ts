@@ -6,7 +6,7 @@ import { test, expect, expectNoHorizontalScroll, addDays } from './fixtures';
 
 async function openQuietWeek(page: Page) {
   await page.goto('/week');
-  const today = (await page.locator('.plan-day--today .plan-day__dinner, .plan-day--today .plan-day__add').first().getAttribute('href'))!;
+  const today = (await page.locator('.plan-day--today .plan-day__add').first().getAttribute('href'))!;
   const from = addDays(new URL(today, page.url()).searchParams.get('day')!, 28);
   await page.goto(`/week?from=${from}`);
 }
@@ -39,12 +39,17 @@ test('Week plan: the chip of a past day opens the fold at that day', async ({ pa
   }
 });
 
-test('Week plan: "+ Abendessen" goes straight to the recipe choice for that evening', async ({ page }) => {
+test('Week plan: "+ Abendessen" offers fitting dishes and leads to the recipe list for that evening', async ({ page }) => {
   await openQuietWeek(page);
 
   const dinner = page.locator('.plan-day__dinner').first();
   await expect(dinner).toHaveText('Abendessen');
   await dinner.click();
+  const sheet = page.locator('.plan-day-add:popover-open');
+  await expect(sheet.locator('.plan-dish').first()).toBeVisible();
+  await expect(sheet.locator('.plan-dish')).toHaveCount(3);
+  await expectNoHorizontalScroll(page);
+  await sheet.locator('.plan-day__add').click();
   await expect(page.locator('.plan-pick')).toBeVisible();
   await expect(page.locator('.plan-pick')).toContainText('Abendessen');
 });
