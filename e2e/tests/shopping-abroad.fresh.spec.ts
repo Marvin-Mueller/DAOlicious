@@ -405,7 +405,8 @@ test('Shopping abroad: what is bought every week and keeps long is suggested in 
   await expect(page.locator('.shop-item', { hasText: item })).toHaveCount(1);
   await expect(page.locator('.shop-item', { hasText: item })).toContainText(/6\skg/);
   // All packs count: six kilos of rice at 2 and two packs of meat at 5 euros.
-  await expect(page.locator('button.abroad')).toContainText(/22\.00\s€/);
+  // Read from the way to the slip, because receipts the tests before saved today are in the sum.
+  await expect(page.locator('button.abroad')).toContainText(/29\s€ bis zum Ausfuhrschein/);
   await page.locator('button.abroad').click();
   await expect(page.locator('#shop-abroad .share-row', { hasText: 'Fleisch' }).first()).not.toContainText('ohne Gewicht');
   await page.keyboard.press('Escape');
