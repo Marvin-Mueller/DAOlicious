@@ -1,0 +1,22 @@
+/* What is left of a dish cooked in the last hours, on the today card (docs/features/after-cooking.md). */
+.today-left { display: grid; gap: var(--space-2); padding-top: var(--space-3); }
+.today-left__text { display: grid; gap: var(--space-1); min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.today-left__dish { font: var(--type-footnote); color: var(--color-text-2); }
+.today-left__hint { font: var(--type-footnote); color: var(--color-text-2); }
+.today-left__change,
+.today-left__portions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; }
+.today-left__portions { margin-top: var(--space-2); }
+.today-left__portions > .btn { flex: 1; }
+.today-left__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: var(--tap-min);
+    list-style: none;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+.today-left__summary::-webkit-details-marker { display: none; }
+.today-left__summary svg { flex: none; width: 1rem; height: 1rem; color: var(--color-text-2); }
+.today-left__ask[open] > .today-left__summary svg { rotate: 180deg; }

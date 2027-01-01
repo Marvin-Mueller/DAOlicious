@@ -196,8 +196,13 @@ test('Scan: the picture fills the screen, typing brings the page back', async ({
     expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
   }
 
+  // The way to tell a recipe would lie on the shutter: it waits with the other ways of the page.
+  const tell = page.getByRole('link', { name: 'Erzählen' });
+  await expect(tell).toBeHidden();
+
   await page.getByRole('button', { name: 'Tippen und mehr' }).click();
   await expect(page.locator('#scan-text')).toBeFocused();
+  await expect(tell).toBeVisible();
   expect((await view.boundingBox())!.height).toBeLessThan(screen.height * 0.7);
   await expect(view).toBeVisible();
   await expectNoHorizontalScroll(page);

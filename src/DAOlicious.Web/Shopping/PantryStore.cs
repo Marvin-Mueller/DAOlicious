@@ -151,6 +151,10 @@ public sealed class PantryStore(HouseholdFolder household, StapleStore? staples 
     public bool TakeOutOfFreezer(string recipeId, int portions) =>
         Change(all => Freezer.TakeOut(all, recipeId, portions));
 
+    /// <summary>Takes portions back that were just put in (<see cref="Freezer.TakeBack"/>).</summary>
+    public bool TakeBackFromFreezer(string recipeId, int portions, FreezerPut put) =>
+        Change(all => Freezer.TakeBack(all, recipeId, portions, put));
+
     /// <summary>
     /// Lets closed packs count as opened on <paramref name="day"/>, and the packs in <paramref name="fresher"/>
     /// that show a later day. True when one changed.

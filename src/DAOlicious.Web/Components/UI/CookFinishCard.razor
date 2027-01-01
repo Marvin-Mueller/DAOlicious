@@ -5,7 +5,7 @@
 @* The end of cooking (docs/features/after-cooking.md): one tap on "Alles gut" answers for everybody
    named, "Nicht ganz" unfolds what was not good. "Fertig" in the step's navigation submits the same
    form: with what is ticked, and it takes what was cooked out of the pantry. *@
-@if (!View.Asks && !View.TakesOut)
+@if (!View.HasForm)
 {
     return;
 }
@@ -32,6 +32,21 @@
                 @foreach (var use in unclear)
                 {
                     @Chip("empty", use.Key, use.Name)
+                }
+            </div>
+        </fieldset>
+    }
+    @if (View.Left is { } expected)
+    {
+        @* Portions cooked for the freezer are chosen already; what is left finds its own place (CookLeftovers). *@
+        <fieldset class="cook-finish__group">
+            <legend class="section__title">@T["Cook.Left"]</legend>
+            <div class="segmented segmented--fill segmented--radio">
+                @foreach (var n in CookLeftovers.Choices(0, expected))
+                {
+                    <label class="segmented__item">
+                        <input type="radio" name="@CookLeftovers.Field" value="@n" checked="@(n == expected)" class="visually-hidden" />@n.ToString(T.Language.Culture)
+                    </label>
                 }
             </div>
         </fieldset>

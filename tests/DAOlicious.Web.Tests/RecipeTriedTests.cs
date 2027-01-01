@@ -130,7 +130,7 @@ public sealed class RecipeTriedEndpointTests : IDisposable
             ("recipeId", "gratin"), ("personId", ProfileStore.DefaultId), ("tolerated", "true"));
         Assert.Equal("/recipe/gratin#vertragen", resp.Headers.Location?.OriginalString);
 
-        // Still asked for the stars (docs/features/rating.md), then nothing is left to ask.
+        // Still asked for the stars (docs/features/rating.md), then nobody is asked again.
         cook = await _host.Client.GetStringAsync(new Uri("/recipe/gratin/cook", UriKind.Relative));
         Assert.Contains("id=\"cook-finish\"", cook, StringComparison.Ordinal);
         Assert.DoesNotContain("name=\"notTolerated\"", cook, StringComparison.Ordinal);
@@ -139,7 +139,8 @@ public sealed class RecipeTriedEndpointTests : IDisposable
             ("recipeId", "gratin"), ("personId", ProfileStore.DefaultId), ("stars", "3"));
 
         cook = await _host.Client.GetStringAsync(new Uri("/recipe/gratin/cook", UriKind.Relative));
-        Assert.DoesNotContain("id=\"cook-finish\"", cook, StringComparison.Ordinal);
+        Assert.DoesNotContain("cook-finish__ask", cook, StringComparison.Ordinal);
+        Assert.Contains("name=\"left\"", cook, StringComparison.Ordinal); // what is left can be said every time
         Assert.Contains("data-cook=", cook, StringComparison.Ordinal);
     }
 
