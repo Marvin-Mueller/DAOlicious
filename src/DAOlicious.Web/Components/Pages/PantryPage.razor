@@ -25,6 +25,10 @@
     }
 </header>
 <ShopViewSwitch AtHome="true" />
+@if (Added is not null)
+{
+    <AddedNote Entry="@Added" />
+}
 
 <form method="post" data-enhance action="@PantryEndpoints.AddPath" class="shop-add" data-tour="pantry-add">
     <AntiforgeryToken />
@@ -109,6 +113,9 @@ else
 }
 
 @code {
+    /// <summary>History entry of what a walk just brought home, for the message.</summary>
+    [SupplyParameterFromQuery(Name = DAOlicious.Web.Import.ScanEndpoints.AddedParam)] private string? Added { get; set; }
+
     private IReadOnlyList<PantryItem> _items = [];
     private Dictionary<string, Staple> _staples = [];
     private IReadOnlyList<(string Department, IReadOnlyList<PantryItem> Items, IReadOnlyList<Staple> Absent)> _groups = [];

@@ -1,5 +1,4 @@
 using DAOlicious.Web.Household;
-using DAOlicious.Web.Recipes;
 using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Import;
@@ -15,8 +14,7 @@ public sealed partial class ImportJobWorker
         if (outcome.IsSuccess && !drafts.ListHasGaps(id) && drafts.ListLinesOf(id) is { } lines && drafts.ScanBehind(id) is { } scan
             && HouseholdOf(scope, job) is { } household && scope.ServiceProvider.GetService<SharedRecipes>() is { } shared)
         {
-            var departments = new OwnEntryDepartment(
-                new FailSafeRecipeQuery(shared.For(household.Id).Query, logger), household.Aisles, scope.ServiceProvider.GetRequiredService<ILogger<OwnEntryDepartment>>());
+            var departments = DepartmentsOf(scope, household, shared.For(household.Id));
             var now = scope.ServiceProvider.GetRequiredService<TimeProvider>().GetUtcNow();
             // Nothing new on it: its check page says that everything is there already.
             if (ScannedList.Add(household, departments, lines, now, drafts.ScannedBy(scan), scan) is { } entry)

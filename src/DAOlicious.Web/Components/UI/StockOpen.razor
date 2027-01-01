@@ -1,8 +1,9 @@
 @using DAOlicious.Web.Import
 @inject DraftStore Drafts
 @inject StockList Stock
+@inject IImportJobScheduler Jobs
 @* The way back to a walk along fridge and cupboards that was not checked yet (ADR 0098): the app may be
-   closed while its photos are read. Nothing shows without one. *@
+   closed while its photos are read. Nothing shows without one, or when it has nothing to ask. *@
 @if (_open.Count > 0)
 {
     <ul class="list stock-open">
@@ -13,7 +14,7 @@
                     <Icon Name="scan" />
                     <span class="row__body">
                         <span class="row__title">@T["Stock.Open"]</span>
-                        @if (Stock.Of(id, Drafts).Count is > 0 and var foods)
+                        @if (Stock.Of(id, Drafts).Count(static l => l.IsOpen) is > 0 and var foods)
                         {
                             <span class="row__meta">@T.Plural("Stock.Foods", foods)</span>
                         }
@@ -28,5 +29,5 @@
 @code {
     private IReadOnlyList<string> _open = [];
 
-    protected override void OnInitialized() => _open = Drafts.OpenStocks();
+    protected override void OnInitialized() => _open = [.. Drafts.OpenStocks().Where(id => !ScanKeepEndpoints.IsSettled(id, Drafts, Jobs, Stock))];
 }

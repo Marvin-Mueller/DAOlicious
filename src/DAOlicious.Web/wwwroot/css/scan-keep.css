@@ -37,6 +37,9 @@
 .scan-keep__name { overflow-wrap: anywhere; }
 .scan-keep__stock { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); }
 .scan-keep__check { font-variant-numeric: tabular-nums; }
+/* A tick: all of it is put away. A question mark: something waits for an answer. */
+.scan-keep__check:not([data-asks]) .icon + .icon,
+.scan-keep__check[data-asks] .icon:first-child { display: none; }
 /* What was found, newest first, falling in one after the other; the whole list comes with the check. */
 .scan-keep__foods {
     display: flex;
