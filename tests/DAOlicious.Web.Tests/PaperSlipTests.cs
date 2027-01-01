@@ -170,9 +170,9 @@ public sealed class PaperSlipTests : IDisposable
     public void TheAmountAlone_IsNotSure()
     {
         var slip = Add(Edeka, 60m);
-        var found = Find(ReceiptText.Read("Total 60,00"));
-        Assert.Null(found.Sure);
-        Assert.Equal(slip.Id, Assert.Single(found.Likely).Id);
+        var (sure, likely) = Find(ReceiptText.Read("Total 60,00"));
+        Assert.Null(sure);
+        Assert.Equal(slip.Id, Assert.Single(likely).Id);
     }
 
     [Fact]
