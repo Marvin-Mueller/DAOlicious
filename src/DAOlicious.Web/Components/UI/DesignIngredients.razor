@@ -1,13 +1,16 @@
 @* Design catalogue: the ingredient list and the fact labels next to it. *@
 @using DAOlicious.Data
 <section class="section" aria-labelledby="ds-foods">
-    <h2 id="ds-foods" class="section__title">Lebensmittel und Antworten in Bildern</h2>
+    <h2 id="ds-foods" class="section__title">Lebensmittel</h2>
     @* FoodTile: with its drawing, with a reason, and with the first letter where there is no drawing. *@
     <ul class="food-tiles">
         <li><FoodTile Name="Kartoffel" Href="/design" Icon="potato" /></li>
         <li><FoodTile Name="Rahm" Href="/design" Icon="cream" Note="Laktose" /></li>
         <li><FoodTile Name="Topinambur" Href="/design" /></li>
     </ul>
+</section>
+<section class="section" aria-labelledby="ds-answers">
+    <h2 id="ds-answers" class="section__title">Antworten in Bildern</h2>
     <RatingInPictures />
 </section>
 <section class="section" aria-labelledby="ds-tags">
