@@ -16,9 +16,11 @@ namespace DAOlicious.Web.Shopping.Abroad;
 /// <param name="StampedAt">When it was marked as stamped.</param>
 /// <param name="RedeemedAt">When it was marked as redeemed.</param>
 /// <param name="Earns">False for a receipt without a slip (too low, or the shop gave none): it only counts towards what was bought that day.</param>
+/// <param name="Time">Time of day printed on the receipt, when it was read.</param>
+/// <param name="SavedAt">When the receipt was saved: what is ticked at the shop later is not on it. Null in older rows.</param>
 public sealed record ExportSlip(
     string Id, string MarketId, string Market, string Country, DateOnly Day, decimal Amount,
-    DateTimeOffset? StampedAt = null, DateTimeOffset? RedeemedAt = null, bool Earns = true)
+    DateTimeOffset? StampedAt = null, DateTimeOffset? RedeemedAt = null, bool Earns = true, string? Time = null, DateTimeOffset? SavedAt = null)
 {
     /// <summary>Stamped, and the money is still at the shop.</summary>
     public bool Waits => StampedAt is not null && RedeemedAt is null;
@@ -66,7 +68,10 @@ public sealed class ExportSlipStore(HouseholdFolder household)
         }
     }
 
-    /// <summary>Adds a slip unless the same receipt already has one.</summary>
+    /// <summary>
+    /// Adds what a receipt leaves behind. The same receipt again (shop, day and printed time, or the same amount)
+    /// keeps its row; a corrected total replaces the old one.
+    /// </summary>
     /// <returns>The slip of that receipt.</returns>
     public ExportSlip Add(ExportSlip slip)
     {
@@ -74,9 +79,17 @@ public sealed class ExportSlipStore(HouseholdFolder household)
         lock (_gate)
         {
             var all = Load();
-            if (all.FirstOrDefault(s => s.MarketId == slip.MarketId && s.Day == slip.Day && s.Amount == slip.Amount) is { } known)
+            if (all.Find(s => s.MarketId == slip.MarketId && s.Day == slip.Day
+                && (s.Time is null || slip.Time is null ? s.Amount == slip.Amount : s.Time == slip.Time)) is { } known)
             {
-                return known;
+                if (known.Amount == slip.Amount)
+                {
+                    return known;
+                }
+
+                var corrected = known with { Amount = slip.Amount, Earns = slip.Earns };
+                Save([.. all.Select(s => s.Id == known.Id ? corrected : s)]);
+                return corrected;
             }
 
             Save([slip, .. all.Where(s => s.Earns || s.Day.AddDays(PlainDays) >= slip.Day)]);

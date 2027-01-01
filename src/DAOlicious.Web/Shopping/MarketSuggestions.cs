@@ -29,6 +29,7 @@ public enum MarketSuggestionReason
 /// <param name="Price">Last price paid there (<see cref="MarketSuggestionReason.Cheaper"/>).</param>
 /// <param name="Gap">How much lower it is there in the end; null when the line is off the trip.</param>
 /// <param name="Over">The limit its receipt gets over (<see cref="MarketSuggestionReason.Slip"/>).</param>
+/// <param name="Also">Further lines that only help together with this one; they are taken with the same tap.</param>
 public sealed record MarketSuggestion(
     string Key,
     string Name,
@@ -37,7 +38,15 @@ public sealed record MarketSuggestion(
     string? Product = null,
     PaidPrice? Price = null,
     PriceGap? Gap = null,
-    decimal? Over = null);
+    decimal? Over = null,
+    IReadOnlyList<ShoppingLine>? Also = null)
+{
+    /// <summary>Merge keys of every line it moves.</summary>
+    public IEnumerable<string> Keys => [Key, .. (Also ?? []).Select(l => l.Key)];
+
+    /// <summary>Display names of every line it moves.</summary>
+    public string Names => string.Join(", ", [Name, .. (Also ?? []).Select(l => l.Name)]);
+}
 
 /// <summary>
 /// Suggested market per open line on a trip through several markets (48c): a pure ranking over
@@ -101,9 +110,11 @@ public static partial class MarketSuggestions
 
         foreach (var shop in trip.Skip(1))
         {
-            var moved = ForTheSlip(shop, open.Where(l => result.TrueForAll(r => r.Key != l.Key)), trip[0], products, prices, costs, ref room,
-                result.Where(r => r.Market == shop).Sum(r => open.First(l => l.Key == r.Key) is var l && PriceAt(l, shop, prices) is { } price ? FinalPrices.CostOf(l, price) : 0));
-            result.AddRange(moved);
+            var free = open.Where(l => result.TrueForAll(r => !r.Keys.Contains(l.Key)));
+            if (ForTheSlip(shop, free, trip[0], products, prices, costs, ref room) is { } together)
+            {
+                result.Add(together);
+            }
         }
 
         return result;
@@ -111,21 +122,22 @@ public static partial class MarketSuggestions
 
     /// <summary>
     /// The fewest lines that lift a shop just below the export slip's limit over it: bought there before, not
-    /// dearer there, nobody's usual buy elsewhere. All of them or none, a part would bring nothing.
+    /// dearer there, nobody's usual buy elsewhere. One suggestion for all of them, a part would bring nothing. Counts only what
+    /// is open and placed there already: what is ticked may be paid, and another suggestion may never be taken.
     /// </summary>
-    private static IReadOnlyList<MarketSuggestion> ForTheSlip(
+    private static MarketSuggestion? ForTheSlip(
         Market shop, IEnumerable<ShoppingLine> lines, Market buyAt, IReadOnlyDictionary<string, ItemProduct> products,
-        IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> prices, FinalPrices final, ref BorderRoom room, decimal coming)
+        IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> prices, FinalPrices final, ref BorderRoom room)
     {
-        if (!final.IsAbroad(shop) || final.SlipAt(shop) is not { } slip || final.SumAt(shop) <= 0 || AlmostThere(final, buyAt))
+        if (!final.IsAbroad(shop) || final.SlipAt(shop) is not { } slip || final.OpenAt(shop) <= 0 || AlmostThere(final, buyAt))
         {
-            return [];
+            return null;
         }
 
-        var missing = slip.Over - final.SumAt(shop) - coming;
+        var missing = slip.Over - final.OpenAt(shop);
         if (missing is < 0 or > MaxMissing)
         {
-            return [];
+            return null;
         }
 
         var movable = lines
@@ -146,11 +158,11 @@ public static partial class MarketSuggestions
         var trial = room.Copy();
         if (chosen.Sum(x => x.Cost) <= missing || !chosen.TrueForAll(x => trial.Take(x.Line, shop, buyAt, x.Price)))
         {
-            return [];
+            return null;
         }
 
         room = trial;
-        return [.. chosen.Select(x => new MarketSuggestion(x.Line.Key, x.Line.Name, shop, MarketSuggestionReason.Slip, Over: slip.Over))];
+        return new MarketSuggestion(chosen[0].Line.Key, chosen[0].Line.Name, shop, MarketSuggestionReason.Slip, Over: slip.Over, Also: [.. chosen.Skip(1).Select(x => x.Line)]);
     }
 
     /// <summary>The current stop is just below its own limit: nothing is taken from it.</summary>

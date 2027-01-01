@@ -78,7 +78,10 @@ public static class ShoppingMarketEndpoints
             var open = ShoppingList.Merge(list.GetAll()).Where(l => !l.Done).ToList();
             foreach (var suggestion in Suggestions(open, list, markets, products, prices, border).Where(s => all || s.Key == key))
             {
-                _ = list.SetLineMarket(suggestion.Key, suggestion.Market.Id);
+                foreach (var line in suggestion.Keys)
+                {
+                    _ = list.SetLineMarket(line, suggestion.Market.Id);
+                }
             }
 
             return Results.LocalRedirect($"{ShoppingEndpoints.PagePath}?{SuggestParam}=1#shop-suggest");

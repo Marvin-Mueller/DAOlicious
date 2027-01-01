@@ -36,11 +36,11 @@
                 <BorderScale Value="value" Currency="@count.Rules.Currency" />
             </span>
         }
-        @foreach (var shop in Receipts)
+        @foreach (var shop in Receipts.Where(s => s.Reached || !s.Paid))
         {
             <span class="abroad__item">
                 <FillRing Symbol="receipt" Percent="Share(shop)" Reached="shop.Reached" />
-                <span class="visually-hidden">@shop.Market.Name: @SlipText(shop.Sum, shop.Over!.Value)</span>
+                <span class="visually-hidden">@shop.Name: @SlipText(shop.Sum, shop.Over!.Value)</span>
             </span>
         }
         @foreach (var use in Near)
@@ -89,8 +89,18 @@
         <ul class="abroad__rules" data-testid="abroad-shops">
             @foreach (var shop in Receipts)
             {
+                @* Nothing can be added to a paid receipt, so one below the limit has no way to go. *@
+                if (shop is { Paid: true, Reached: false })
+                {
+                    <li class="share-row">
+                        <span class="share-row__name"><Icon Name="receipt" />@shop.Name</span>
+                        <span class="share-row__count">@T["Shopping.Abroad.Amount", Money(shop.Sum), "€"]</span>
+                    </li>
+                    continue;
+                }
+
                 <li class="abroad__use" data-reached="@(shop.Reached ? "" : null)">
-                    <ShareRow Symbol="@(shop.Reached ? "check-strong" : "receipt")" Name="@shop.Market.Name" Value="Share(shop)" Of="100" Roll="@($"abroad-shop-{shop.Market.Id}")"
+                    <ShareRow Symbol="@(shop.Reached ? "check-strong" : "receipt")" Name="@shop.Name" Value="Share(shop)" Of="100" Roll="@($"abroad-shop-{shop.Id}")"
                               Count="@(shop switch
                               {
                                   { Reached: false } => T["Shopping.Abroad.Of", Number(Math.Floor(shop.Sum)), Number(shop.Over!.Value), "€"],

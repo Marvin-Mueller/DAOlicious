@@ -61,6 +61,20 @@ public sealed class ExportSlipTests : IDisposable
     }
 
     [Fact]
+    public void ACorrectedTotal_ReplacesTheOneOfTheSameReceipt()
+    {
+        static ExportSlip At(string? time, decimal total)
+        {
+            return ExportSlip.Of(German, Day, total, "CH")! with { Time = time };
+        }
+
+        var id = _store.Add(At("10:15", 20m)).Id;
+        Assert.Equal((id, 62m, true), (_store.Add(At("10:15", 62m)).Id, _store.All()[0].Amount, _store.All()[0].Earns));
+        _ = _store.Add(At("11:40", 62m)); // another receipt that happens to cost the same
+        Assert.Equal(2, _store.All().Count);
+    }
+
+    [Fact]
     public void EachStep_CanBeTakenBack_AndRedeemedMeansStamped()
     {
         var id = _store.Add(ExportSlip.Of(German, Day, 62.35m, "CH")!).Id;
@@ -100,6 +114,10 @@ public sealed class ExportSlipTests : IDisposable
         Assert.Equal(decimal.Parse(total, System.Globalization.CultureInfo.InvariantCulture), reading.Total);
         Assert.DoesNotContain(reading.Lines, l => l.Name.Contains("zahlen", StringComparison.OrdinalIgnoreCase));
     }
+
+    [Fact]
+    public void TheTimeBesideTheDate_IsRead() =>
+        Assert.Equal(("10:15", null), (ReceiptText.Read("31.12.2026 10:15\nMilch 1,19 A").Time, ReceiptText.Read("31.12.2026\nMilch 1,19 A").Time));
 
     [Fact]
     public void TheCoolBag_IsOnlyForWhatMustStayCold_AndATripStartsWithNothingPacked()

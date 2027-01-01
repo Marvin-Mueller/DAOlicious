@@ -339,7 +339,7 @@ test('Shopping abroad: every shop has its own way to the slip, and the list says
   await expect(rings).toHaveCount(0);
   await expect(page.locator('.border-scale__mark[data-reached]')).toHaveCount(1);
 
-  // A receipt of the day counts with what it came to, and its shop gets a ring too.
+  // A receipt of the day counts with what it came to, and only the shop still to come has a ring.
   const now = new Date();
   await page.goto('/shopping/receipt');
   await page.locator('.group--add summary').click();
@@ -348,12 +348,12 @@ test('Shopping abroad: every shop has its own way to the slip, and the list says
   await page.getByLabel('Markt').selectOption({ label: first });
   await afterPost(page, () => page.getByRole('button', { name: 'Preise speichern' }).click());
   await page.goto('/shopping');
-  await expect(rings).toHaveCount(2);
-  await expect(page.locator('.abroad .fill-ring[data-reached]')).toHaveCount(1);
+  await expect(rings).toHaveCount(1);
+  await expect(rings).toHaveAttribute('data-reached', '');
   await expectNoHorizontalScroll(page);
   await page.locator('button.abroad').click();
   const shops = page.getByTestId('abroad-shops');
-  await expect(shops.locator('.share-row', { hasText: first })).toContainText('20 von 50 €');
+  await expect(shops.locator('.share-row', { hasText: first })).toContainText(/20\.00\s€/);
   await expect(shops.locator('[data-reached]')).toContainText(/54\.00\s€/);
   await page.keyboard.press('Escape');
 

@@ -120,6 +120,9 @@ public sealed class FinalPrices(
 
     internal decimal SumAt(Market market) => count?.Sums.GetValueOrDefault(market.Id) ?? 0;
 
+    /// <summary>What is still to be bought there comes to.</summary>
+    internal decimal OpenAt(Market market) => count?.Parts.Where(p => p.Key.Market == market.Id).Sum(p => p.Value) ?? 0;
+
     /// <summary>What the line adds to that market's sum now, all its packs together.</summary>
     internal decimal PartOf(Market market, ShoppingLine line) => count?.Parts.GetValueOrDefault((market.Id, line.Key)) ?? 0;
 

@@ -238,6 +238,17 @@ public sealed class FinalPricesTests
         Assert.Equal(names, string.Join(',', SuggestForTheSlip(On(euros), 10m, 7m)));
 
     [Fact]
+    public void WhatWasTickedThere_IsNoStartForANewReceipt()
+    {
+        var prices = new Dictionary<string, IReadOnlyList<PaidPrice>> { [ShoppingPriceStore.Key("Korb")] = [new("X", "Korb", 45m, German.Name, At, null, Currency.Euro)] };
+        var ticked = Entry("Korb") with { Done = true, DoneAt = new DateTimeOffset(Today, new TimeOnly(9, 0), TimeSpan.Zero), BoughtAt = German.Id };
+        var count = BorderCount.Of([ticked], [German], [German, Swiss], MarketCountry.Switzerland, Alone, prices, Today);
+        Assert.Equal(45m, count!.Sums[German.Id]);
+
+        Assert.Empty(SuggestForTheSlip(new FinalPrices(MarketCountry.Switzerland, [German, Swiss], count, Alone, Today), 10m, 7m));
+    }
+
+    [Fact]
     public void ForTheSlip_NothingMovesThatIsCheaperHere_OrBoughtElsewhereAsARule()
     {
         Assert.Empty(SuggestForTheSlip(On(45), 10m, 7m, here: 6m));
@@ -263,7 +274,7 @@ public sealed class FinalPricesTests
             lines, [Swiss, German], products,
             new Dictionary<string, IReadOnlyList<PaidPrice>> { [ShoppingPriceStore.Key("Reis")] = Offers(rice), [ShoppingPriceStore.Key("Nudeln")] = Offers(noodles) }, final);
         Assert.All(suggestions, s => Assert.Equal((MarketSuggestionReason.Slip, German, 50m), (s.Reason, s.Market, s.Over)));
-        return suggestions.Select(s => s.Name);
+        return suggestions.Select(s => string.Join(',', s.Names.Split(", ")));
     }
 
     [Fact]

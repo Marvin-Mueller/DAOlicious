@@ -138,6 +138,20 @@ public sealed class ExportSlipPageTests : IDisposable
     }
 
     [Fact]
+    public async Task CashIsBetter_AlsoBesideAReceiptOfToday()
+    {
+        var client = _factory.CreateClient();
+        _ = AddSlip(German, 80m, stamped: true);
+        _ = Home.ExportSlips.Add(ExportSlip.Of(German, Today, 20m, "CH")!);
+        _ = _factory.Services.GetRequiredService<ShoppingPriceStore>().Note([("Milch", "52")], German.Name, DateTimeOffset.UtcNow);
+        _list.ChooseTrip(German.Id);
+
+        var sheet = await Text(client);
+        Assert.Contains("72,00", sheet, StringComparison.Ordinal);
+        Assert.Contains("Wird das Geld vom Einkauf abgezogen, liegt er vielleicht nicht mehr über 50 €.", sheet, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task AnUnstampedSlip_IsGoneAfterItsDeadline_AStampedOneStays()
     {
         var client = _factory.CreateClient();

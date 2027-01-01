@@ -66,8 +66,9 @@ public sealed class BorderView(
     /// Taking the refund off the purchase could pull it under the limit, and the new receipt may earn
     /// no slip: then the money is better paid out in cash.
     /// </summary>
-    public bool BetterInCash => Count?.Shops.Any(shop => shop is { Paid: false, Reached: true }
-        && shop.Sum - Refund(SlipsOfTrip.Where(s => s.MarketId == shop.Market.Id)) <= shop.Over) == true;
+    /// <returns>The shop it is about, or null.</returns>
+    public BorderShop? BetterInCash => Count?.Shops.FirstOrDefault(shop => shop is { Paid: false, Reached: true }
+        && shop.Sum - Refund(SlipsOfTrip.Where(s => s.MarketId == shop.Id)) <= shop.Over);
 
     /// <summary>What to take along on this trip; empty once shopping has begun, then it is too late.</summary>
     public IReadOnlyList<string> ToTake => SlipsOfTrip.Count > 0 && !Shopping ? TakeAlong.For(list.GetAll()) : [];

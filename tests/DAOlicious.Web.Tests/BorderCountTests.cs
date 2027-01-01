@@ -443,16 +443,42 @@ public sealed class BorderCountTests : IDisposable
         var count = With(bought, Line("Butter"));
 
         Assert.Equal((102m, null), (count.Value!.Sum, count.Value.SlipOver));
-        Assert.Equal([("de2", 40m, false, false), ("de", 62m, true, true)], count.Shops.Select(s => (s.Market.Id, s.Sum, s.Reached, s.Paid)));
+        Assert.Equal([("de2", 40m, false, false), ("de", 62m, true, true)], count.Shops.Select(s => (s.Id, s.Sum, s.Reached, s.Paid)));
         // Something forgotten is a receipt of its own.
         count = With(bought, Line("Olivenöl", market: "de"));
         Assert.Equal((162m, null), (count.Value!.Sum, count.Value.SlipOver));
-        Assert.Equal((100m, false), (count.Sums["de"], count.Shops.Single(s => s.Market.Id == "de").Paid));
+        Assert.Equal((100m, false), (count.Sums["de"], count.Shops.Single(s => s.Id == "de").Paid));
+    }
+
+    [Fact]
+    public void WhatIsTickedAfterAReceipt_StaysInTheSum_UntilTheNextOne()
+    {
+        var late = Line("Olivenöl") with { Done = true, DoneAt = Now.AddMinutes(10), BoughtAt = German.Id };
+        var first = ExportSlip.Of(German, Today, 62m, "CH")! with { SavedAt = Now };
+        BorderCount With(params ExportSlip[] receipts)
+        {
+            return BorderCount.Of([late], [German], [German, Swiss], "CH", Party(), Paid(100m, German), Today, receipts: receipts)!;
+        }
+
+        Assert.Equal(162m, With(first).Value!.Sum);
+        Assert.Equal((100m, false), (With(first).Shops[0].Sum, With(first).Shops[0].Paid));
+        Assert.Equal(150m, With(first, ExportSlip.Of(German, Today, 88m, "CH")! with { SavedAt = Now.AddMinutes(20) }).Value!.Sum);
+    }
+
+    [Fact]
+    public void AReceiptOfAShopThatIsNoFavouriteAnyMore_StillCounts()
+    {
+        var gone = German with { Id = "gone", Name = "Markt weg" };
+        var count = BorderCount.Of(
+            [Line("Olivenöl")], [German], [German, Swiss], "CH", Party(), Paid(100m, German), Today, receipts: [ExportSlip.Of(gone, Today, 30m, "CH")!])!;
+
+        Assert.Equal((130m, null), (count.Value!.Sum, count.Value.SlipOver));
+        Assert.Equal(("Markt weg", 30m, true), (count.Shops[^1].Name, count.Shops[^1].Sum, count.Shops[^1].Paid));
     }
 
     [Fact]
     public void ExactlyTheLimit_IsNotReached() =>
-        Assert.Equal((false, true), (new BorderShop(German, 50m, 50, false).Reached, new BorderShop(German, 50.01m, 50, false).Reached));
+        Assert.Equal((false, true), (new BorderShop("de", "Markt", 50m, 50, false).Reached, new BorderShop("de", "Markt", 50.01m, 50, false).Reached));
 
     [Fact]
     public void WhoComesAlong_IsTheSplitInTheShop_UntilSomeoneChoosesLater()

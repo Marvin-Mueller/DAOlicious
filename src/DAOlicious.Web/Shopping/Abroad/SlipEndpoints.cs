@@ -22,6 +22,9 @@ public static class SlipEndpoints
     /// <summary>Field of the receipt check: slips of this shop were redeemed with it.</summary>
     public const string RedeemedField = "slips-redeemed";
 
+    /// <summary>Field of the receipt check: the receipt's printed time of day.</summary>
+    public const string TimeField = "time";
+
     /// <summary>Field of the receipt check: ids of the slips meant.</summary>
     public const string SlipField = "slip";
 
@@ -78,6 +81,6 @@ public static class SlipEndpoints
         }
 
         return PaidPrice.TryParse(form[TotalField], out var total) && ExportSlip.Of(shop, day, total, home) is { } slip
-            && slips.Add(slip) is { Earns: true } earned ? earned : null;
+            && slips.Add(slip with { Time = form[TimeField].ToString() is { Length: > 0 and <= 20 } at ? at : null, SavedAt = now }) is { Earns: true } earned ? earned : null;
     }
 }

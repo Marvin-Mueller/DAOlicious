@@ -110,14 +110,16 @@ No shop prices from the internet (`docs/product/rejected.md`).
 ### 2b. Several purchases in a day
 Built: `BorderCount.Shops`, `MarketSuggestions` (reason `Slip`); tests in `BorderCountTests`, `FinalPricesTests`.
 - **One total for the day** over all shops. A receipt saved that day counts with its real amount and replaces the estimate
-  for what was ticked off at its shop; open lines count with estimates. It starts again the next day. Quantities still come from the
+  for what was ticked off at its shop before; open lines and what is ticked later count with estimates. It starts again the next day. Quantities still come from the
   lines, a receipt does not say them reliably.
 - Every receipt from abroad is kept in `export-slips.json`, also one without a slip (`Earns` is false): undoing
-  the receipt takes it along, and it is dropped with the next receipt two days later.
+  the receipt takes it along, and it is dropped with the next receipt two days later. The same receipt read again (shop, day, printed time)
+  replaces its amount; without a printed time only the same amount is recognised.
 - **Each shop its own way to the slip:** as soon as there is more than one receipt, a ring per shop beside the price, and
-  a bar with its name in the sheet. What is still open at a shop with a receipt is a new receipt.
+  a bar with its name in the sheet. What is still open at a shop with a receipt is a new receipt; a
+  paid one below the limit only shows its amount.
 - **One suggestion:** when a later stop of the round is at most 15 euros short, the fewest open lines (up to three) that lift it
-  over the limit, among the other suggestions of the round and taken over the same way. Only what was bought there before, is not
+  over the limit, as one suggestion with one tap among the others of the round. Only what was bought there before, is not
   cheaper at the current stop and is nobody's usual buy elsewhere; never when the current stop would lose its own slip, an
   allowance or the value limit speaks against it, and never only a part that would not be enough.
 - When both limits cannot be met, both are shown; what is cheaper then is not calculated.
