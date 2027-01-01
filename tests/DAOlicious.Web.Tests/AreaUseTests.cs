@@ -63,13 +63,38 @@ public sealed class AreaUseTests : IDisposable
         var withoutDiary = FeatureAreaChoice.With(FeatureAreaChoice.All.Where(a => a != FeatureArea.Diary));
         Assert.Equal(FeatureArea.WeekPlan, Suggested(Fresh, 90, withoutDiary));
 
-        var joinedLate = FeatureAreaChoice.AllOn with
-        {
-            Settling = new(Start, [new(nameof(SettlingPart.Diary), Start.AddDays(40), ByItself: true)]),
-        };
+        SettlingIn settling = new(Start, [new(nameof(SettlingPart.Diary), Start.AddDays(40), ByItself: true)]);
+        var joinedLate = FeatureAreaChoice.AllOn with { Settling = settling };
+        var uses = Fresh.With(settling);
         // The week has not joined at all, the diary only 50 days ago.
-        Assert.Equal(FeatureArea.Shopping, Suggested(Fresh, 90, joinedLate));
-        Assert.Equal(FeatureArea.Diary, Suggested(Fresh, 100, joinedLate));
+        Assert.Equal(FeatureArea.Shopping, Suggested(uses, 90, joinedLate));
+        Assert.Equal(FeatureArea.Diary, Suggested(uses, 100, joinedLate));
+        // "Show everything" ends settling in, and the diary keeps its own time.
+        Assert.Equal(FeatureArea.WeekPlan, Suggested(uses, 90));
+    }
+
+    [Fact]
+    public void Suggest_RestsForTheDayOfAnAnswer()
+    {
+        var uses = Fresh.Keep(FeatureArea.Diary).Answer(Start.AddDays(90));
+
+        Assert.Null(Suggested(uses, 90));
+        Assert.Equal(FeatureArea.WeekPlan, Suggested(uses, 91));
+    }
+
+    [Fact]
+    public void TimeAway_IsNoSignThatAnAreaIsNotNeeded()
+    {
+        var uses = Fresh.Used(FeatureArea.Diary, Start.AddDays(10)).There(Start.AddDays(10));
+
+        var back = uses.AsOf(Start.AddDays(80));
+
+        Assert.Null(Suggested(back, 80));
+        Assert.False(back.Sinks(FeatureArea.Diary, Start.AddDays(80)));
+        // The days before the break still count.
+        Assert.Equal(FeatureArea.WeekPlan, Suggested(back, 80 + AreaUses.UnusedDays - 11));
+        // Without the app for a few days nothing moves.
+        Assert.Same(uses, uses.AsOf(Start.AddDays(10 + AreaUses.AwayDays)));
     }
 
     [Fact]
@@ -80,12 +105,12 @@ public sealed class AreaUseTests : IDisposable
     public void Sinks_AfterFourWeeks_AndStaysForTheDaySomebodyComesBack()
     {
         var day = Start.AddDays(AreaUses.SinkDays);
-        Assert.False(Fresh.Sinks(FeatureArea.Diary, FeatureAreaChoice.AllOn, day.AddDays(-1)));
-        Assert.True(Fresh.Sinks(FeatureArea.Diary, FeatureAreaChoice.AllOn, day));
+        Assert.False(Fresh.Sinks(FeatureArea.Diary, day.AddDays(-1)));
+        Assert.True(Fresh.Sinks(FeatureArea.Diary, day));
 
         var back = Fresh.Used(FeatureArea.Diary, day);
-        Assert.True(back.Sinks(FeatureArea.Diary, FeatureAreaChoice.AllOn, day));
-        Assert.False(back.Sinks(FeatureArea.Diary, FeatureAreaChoice.AllOn, day.AddDays(1)));
+        Assert.True(back.Sinks(FeatureArea.Diary, day));
+        Assert.False(back.Sinks(FeatureArea.Diary, day.AddDays(1)));
     }
 
     [Fact]
@@ -109,10 +134,25 @@ public sealed class AreaUseTests : IDisposable
     public void AreaOf_KnowsPagesActionsAndTheApp(string path, FeatureArea? area) => Assert.Equal(area, AreaUseNotes.AreaOf(path));
 
     [Fact]
+    public async Task WhatAScriptLooksUp_IsNotNoted()
+    {
+        foreach (var path in new[] { "/shopping/places", "/shopping" })
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, path);
+            request.Headers.Add("Accept", "*/*");
+            using var resp = await _client.SendAsync(request);
+            _ = resp.EnsureSuccessStatusCode();
+        }
+
+        Assert.False(File.Exists(Path.Combine(_dir, AreaUseStore.FileName)));
+    }
+
+    [Fact]
     public async Task OpeningAPage_IsNoted_ButNotWhenStoredAhead()
     {
         using (var ahead = new HttpRequestMessage(HttpMethod.Get, "/diary"))
         {
+            ahead.Headers.Add("Accept", "text/html");
             ahead.Headers.Add("Purpose", "prefetch");
             using var stored = await _client.SendAsync(ahead);
             _ = stored.EnsureSuccessStatusCode();
@@ -129,7 +169,7 @@ public sealed class AreaUseTests : IDisposable
     [Fact]
     public async Task Hide_TakesTheAreaAway_AndUndoBringsItBackForGood()
     {
-        StartedLongAgo();
+        StartedLongAgo(FeatureArea.WeekPlan, FeatureArea.Shopping);
         Assert.Contains("value=\"Diary\"", await Get("/"), StringComparison.Ordinal);
 
         Assert.Equal("/?hidden=Diary", await Answer(FeatureAreaEndpoints.Hide));
@@ -148,13 +188,28 @@ public sealed class AreaUseTests : IDisposable
     [Fact]
     public async Task Keep_NeverAsksAgain()
     {
-        StartedLongAgo();
+        StartedLongAgo(FeatureArea.WeekPlan, FeatureArea.Shopping);
 
         Assert.Equal("/", await Answer(FeatureAreaEndpoints.Keep));
 
         var html = await Get("/");
         Assert.Contains("nav-diary", html, StringComparison.Ordinal);
         Assert.DoesNotContain("data-testid=\"unused-area\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task OneQuestionADay_AndAnAnswerToAnotherOne_ChangesNothing()
+    {
+        StartedLongAgo(FeatureArea.Shopping);
+        // From a page stored on another phone: nobody asked about the week yet.
+        Assert.Equal("/", await Answer(FeatureAreaEndpoints.Hide, FeatureArea.WeekPlan));
+        Assert.True(Areas.Shows(FeatureArea.WeekPlan));
+
+        _ = await Answer(FeatureAreaEndpoints.Keep);
+
+        Assert.DoesNotContain("data-testid=\"unused-area\"", await Get("/"), StringComparison.Ordinal);
+        Assert.Equal("/", await Answer(FeatureAreaEndpoints.Hide));
+        Assert.True(Areas.Shows(FeatureArea.Diary));
     }
 
     [Theory]
@@ -169,7 +224,7 @@ public sealed class AreaUseTests : IDisposable
     [Fact]
     public void SwitchedOnAgain_InTheSettings_IsKept()
     {
-        StartedLongAgo();
+        StartedLongAgo(FeatureArea.WeekPlan, FeatureArea.Shopping);
         Areas.Switch(FeatureArea.Diary, on: false);
 
         Areas.Save(FeatureAreaChoice.With(FeatureAreaChoice.All));
@@ -177,11 +232,16 @@ public sealed class AreaUseTests : IDisposable
         Assert.Null(Use.Get(Now).Suggest(Areas.Get(), Now, _ => false));
     }
 
-    /// <summary>Everything but the diary was kept, and nothing was used for months.</summary>
-    private void StartedLongAgo()
+    /// <summary>Nothing but these areas was used for months.</summary>
+    private void StartedLongAgo(params FeatureArea[] kept)
     {
-        Use.Note(null, Now.AddDays(-90));
-        foreach (var area in AreaUses.MayHide.Where(a => a != FeatureArea.Diary))
+        // Opened every ten days, so it was never away.
+        for (var ago = 90; ago > 0; ago -= 10)
+        {
+            Use.Note(null, null, Now.AddDays(-ago));
+        }
+
+        foreach (var area in kept)
         {
             Use.Keep(area, Now);
         }
@@ -198,7 +258,9 @@ public sealed class AreaUseTests : IDisposable
 
     private async Task<string> Get(string url)
     {
-        using var resp = await _client.GetAsync(new Uri(url, UriKind.Relative));
+        using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        request.Headers.Add("Accept", "text/html");
+        using var resp = await _client.SendAsync(request);
         return await resp.Content.ReadAsStringAsync();
     }
 }

@@ -85,18 +85,32 @@ public sealed partial class FeatureAreaStore(HouseholdFolder household)
         }
     }
 
-    /// <summary>Never suggests hiding the area again.</summary>
-    public void KeepShown(FeatureArea area) => Use.Keep(area, Today());
+    /// <summary>The answer to "hide this area?": hides it, or never asks about it again. Either way the question rests for the day.</summary>
+    public void Answer(FeatureArea area, bool hide)
+    {
+        lock (_gate)
+        {
+            Use.Answer(Today());
+            if (hide)
+            {
+                Switch(area, on: false);
+            }
+            else
+            {
+                Use.Keep(area, Today());
+            }
+        }
+    }
 
     /// <summary>The use so far, from today on when nothing was noted yet.</summary>
-    public AreaUses Used() => Use.Get(Today());
+    public AreaUses Used() => Use.Get(Today()).With(Get().Settling);
 
     /// <summary>Notes that somebody used the app, and this area when it was one.</summary>
     public void NoteUse(FeatureArea? area)
     {
         try
         {
-            Use.Note(area, Today());
+            Use.Note(area, Get().Settling, Today());
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -158,7 +172,10 @@ public sealed partial class FeatureAreaStore(HouseholdFolder household)
     {
         lock (_gate)
         {
-            Write(Current() with { Settling = null });
+            var before = Get();
+            // What only joins now gets its own time before anybody asks whether it is needed.
+            Use.Join(FeatureAreaChoice.All.Where(a => before.Settling?.Waits(a) == true), Today());
+            Write(before with { Settling = null });
         }
     }
 

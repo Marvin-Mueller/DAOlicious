@@ -1,12 +1,5 @@
-@using DAOlicious.Web.Diary
 @using DAOlicious.Web.Household
-@using DAOlicious.Web.Planning
-@using DAOlicious.Web.Shopping
-@inject FeatureAreaStore Areas
-@inject DiaryStore Diary
-@inject MealPlanStore Plan
-@inject ShoppingListStore List
-@inject AudienceResolver Audiences
+@inject UnusedAreas Unused
 
 @* One quiet line about an area nobody in the household has used for two months (AreaUses): hide it or
    keep it. One area at a time, never again once answered, and never eating out, which holds the allergy card. *@
@@ -17,30 +10,19 @@
         <input type="hidden" name="@FeatureAreaEndpoints.Field" value="@area" />
         <span class="unused-area__ask"><Icon Name="@FeatureAreaText.Icon(area)" /><span>@T["Area.Unused.Ask", T.Text(FeatureAreaText.Name(area))]</span></span>
         <span class="unused-area__answers">
-            <button type="submit" name="@FeatureAreaEndpoints.AnswerField" value="@FeatureAreaEndpoints.Keep" class="btn btn--quiet btn--sm">@T["Area.Unused.Keep"]</button>
-            <button type="submit" name="@FeatureAreaEndpoints.AnswerField" value="@FeatureAreaEndpoints.Hide" class="btn btn--quiet btn--sm">@T["Area.Unused.Hide"]</button>
+            <button type="@Type" name="@FeatureAreaEndpoints.AnswerField" value="@FeatureAreaEndpoints.Keep" class="btn btn--quiet btn--sm">@T["Area.Unused.Keep"]</button>
+            <button type="@Type" name="@FeatureAreaEndpoints.AnswerField" value="@FeatureAreaEndpoints.Hide" class="btn btn--quiet btn--sm">@T["Area.Unused.Hide"]</button>
         </span>
     </form>
 }
 
 @code {
-    /// <summary>Shows the line for this area whatever was used (/design).</summary>
+    /// <summary>Shows the line for this area whatever was used, with buttons that do nothing (/design).</summary>
     [Parameter] public FeatureArea? Example { get; set; }
 
     private FeatureArea? _area;
 
-    protected override void OnParametersSet() =>
-        _area = Example ?? Areas.Used().Suggest(Areas.Get(), Audiences.Today(), Holds);
+    private string Type => Example is null ? "submit" : "button";
 
-    /// <summary>What was entered counts as use wherever that happened, e.g. a meal after cooking.</summary>
-    private bool Holds(FeatureArea area)
-    {
-        var from = Audiences.Today().AddDays(-AreaUses.UnusedDays);
-        return area switch
-        {
-            FeatureArea.Diary => Audiences.People.Any(p => Diary.For(p.Id).Any(e => Audiences.LocalDate(e.At) > from)),
-            FeatureArea.WeekPlan => Plan.GetAll().Any(m => m.Day > from),
-            _ => List.GetAll().Count > 0,
-        };
-    }
+    protected override void OnParametersSet() => _area = Example ?? Unused.Suggested();
 }

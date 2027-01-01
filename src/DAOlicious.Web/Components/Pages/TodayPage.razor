@@ -8,7 +8,7 @@
 @inject DiaryStore Diary
 @inject FeatureAreaStore Areas
 
-@* The start page (docs/plans/simpler-structure.md): what matters today, in the order of the day.
+@* The start page (docs/features/start-page.md): what matters today, in the order of the day.
    Tonight's dish, how you are, the diary and eating out one tap away, one idea. The recipe list
    is its own tab (RecipesPage). Each part belongs to its area and is left out when the
    household switched it off (ADR 0078) or it has not joined a new household yet (ADR 0099). *@
@@ -97,7 +97,7 @@
     // One nobody uses goes below the other; the order stays the same all day (AreaUses).
     private List<FeatureArea> Places => [.. new[] { FeatureArea.Diary, FeatureArea.EatingOut }
         .Where(a => a == FeatureArea.Diary ? _person is not null : _areas.Shows(a))
-        .OrderBy(a => _uses.Sinks(a, _areas, _today))];
+        .OrderBy(a => _uses.Sinks(a, _today))];
 
     private string? Meals => _meals == 0 ? null : T.Plural("Today.Meals", _meals);
 

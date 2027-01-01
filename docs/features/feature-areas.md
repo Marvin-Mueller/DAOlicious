@@ -66,13 +66,16 @@ Since 2026-12-31. The start page adapts to what a household uses; nobody arrange
   order is the same all day, so nothing moves while somebody looks. Tabs and the round button never move.
 - **Suggestion:** after 2 months without use one quiet line at the end of "Today" asks about one area:
   "Keep" (never asks again) or "Hide" (with undo, and where to switch it on again). Only diary, week and
-  shopping. Never eating out, because it holds the allergy card, and never costs or nutrition, which
+  shopping, and one question a day at most. Never eating out, because it holds the allergy card, and never costs or nutrition, which
   only show on other pages.
 - **What counts:** a page opened or something saved, by anybody in the household, and what the area
-  holds from these 2 months wherever it was entered. Pages stored ahead and automated checks do not
-  count. The native app counts when it syncs, so it rather asks too late than hides something in use.
+  holds from these 2 months wherever it was entered. Pages stored ahead, what a script looks up and
+  automated checks do not count. The native app counts when it syncs, so it rather asks too late than hides something in use.
+- **Time away:** after 2 weeks or more without anybody in the app (holiday, illness) the clock goes on
+  where it stopped, so nobody comes home to a question.
 - **What is stored:** `area-use.json` (`AreaUseStore`): per area the last two days of use and whether it
-  was kept. No person, page or time. Counting starts with this version; an area that joined later gets
+  was kept, since when it is there, the last day anybody used the app and the last day a question was
+  answered. No person, page or time. Counting starts with this version; an area that joined later gets
   its own two months. Switching a hidden area on again keeps it for good.
 
 ## Rules

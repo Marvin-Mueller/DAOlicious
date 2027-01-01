@@ -3,8 +3,8 @@ using DAOlicious.Web.Profiles;
 namespace DAOlicious.Web.Household;
 
 /// <summary>
-/// The household's use of its areas in <c>area-use.json</c>. Written at most once a day per area,
-/// and never as a change that open pages would have to fetch.
+/// The household's use of its areas in <c>area-use.json</c>. Use is written at most once a day per
+/// area, and never as a change that open pages would have to fetch; an answer is one.
 /// </summary>
 public sealed class AreaUseStore(HouseholdFolder household)
 {
@@ -19,25 +19,39 @@ public sealed class AreaUseStore(HouseholdFolder household)
     {
         lock (_gate)
         {
-            return Stored() ?? new(today, []);
+            return Stored()?.AsOf(today) ?? new(today, []);
         }
     }
 
     /// <summary>Notes that somebody used the app, and this area when it was one.</summary>
-    public void Note(FeatureArea? area, DateOnly today) => Change(today, uses => area is { } used ? uses.Used(used, today) : uses);
+    /// <param name="area">The area; null for any other page.</param>
+    /// <param name="settling">What has joined a new household so far; null for any other.</param>
+    /// <param name="today">The household's today.</param>
+    public void Note(FeatureArea? area, SettlingIn? settling, DateOnly today) => Change(today, quiet: true, uses =>
+    {
+        var there = uses.There(today).With(settling);
+        return area is { } used ? there.Used(used, today) : there;
+    });
+
+    /// <summary>Notes the day these areas were there for the first time.</summary>
+    public void Join(IEnumerable<FeatureArea> areas, DateOnly today) =>
+        Change(today, quiet: true, uses => areas.Aggregate(uses, (all, area) => all.Join(area, today)));
+
+    /// <summary>Notes that the question was answered, so that it rests for the day.</summary>
+    public void Answer(DateOnly today) => Change(today, quiet: false, uses => uses.Answer(today));
 
     /// <summary>Never suggests hiding the area again.</summary>
-    public void Keep(FeatureArea area, DateOnly today) => Change(today, uses => uses.Keep(area));
+    public void Keep(FeatureArea area, DateOnly today) => Change(today, quiet: false, uses => uses.Keep(area));
 
-    private void Change(DateOnly today, Func<AreaUses, AreaUses> change)
+    private void Change(DateOnly today, bool quiet, Func<AreaUses, AreaUses> change)
     {
         lock (_gate)
         {
             var before = Stored();
-            var after = change(before ?? new(today, []));
+            var after = change(before?.AsOf(today) ?? new(today, []));
             if (!ReferenceEquals(before, after))
             {
-                _file.Save([after], quiet: true);
+                _file.Save([after], quiet);
             }
         }
     }

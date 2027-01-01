@@ -64,7 +64,7 @@ public static class FeatureAreaEndpoints
             areas.ShowEverything();
             return Results.LocalRedirect(ProfileEndpoints.SafeReturnUrl(form["returnUrl"].ToString()));
         });
-        _ = app.MapPost(UnusedPath, (IFormCollection form, FeatureAreaStore areas) =>
+        _ = app.MapPost(UnusedPath, (IFormCollection form, FeatureAreaStore areas, UnusedAreas unused) =>
         {
             // Only the areas the line asks about, so nothing else can be switched here.
             if (FeatureAreaChoice.Named(form[Field]) is not [var area] || !AreaUses.MayHide.Contains(area))
@@ -73,19 +73,15 @@ public static class FeatureAreaEndpoints
             }
 
             var answer = form[AnswerField].ToString();
-            if (answer == Hide)
-            {
-                areas.Switch(area, on: false);
-                return Results.LocalRedirect($"/?{HiddenParam}={area}");
-            }
-
             if (answer == Undo)
             {
                 areas.Switch(area, on: true);
             }
-            else if (answer == Keep)
+            // A page stored on another phone may still ask about an area that was kept or used since.
+            else if (answer is Hide or Keep && unused.Suggested() == area)
             {
-                areas.KeepShown(area);
+                areas.Answer(area, hide: answer == Hide);
+                return Results.LocalRedirect(answer == Hide ? $"/?{HiddenParam}={area}" : "/");
             }
 
             return Results.LocalRedirect("/");

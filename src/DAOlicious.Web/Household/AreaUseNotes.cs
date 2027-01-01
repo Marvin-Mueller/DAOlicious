@@ -9,8 +9,8 @@ public static class AreaUseNotes
 {
     /// <summary>
     /// After the access gate, so it is the household's own. A page opened or something saved counts,
-    /// from everybody; a page stored ahead and the automated checks do not. The native app counts
-    /// when it syncs: that may be too often, but never hides what somebody uses.
+    /// from everybody; what a script asks for by itself, a page stored ahead and the automated checks do
+    /// not. The native app counts when it syncs: that may be too often, but never hides what somebody uses.
     /// </summary>
     public static IApplicationBuilder UseAreaUse(this IApplicationBuilder app)
     {
@@ -26,12 +26,23 @@ public static class AreaUseNotes
                 return;
             }
 
-            var area = AreaOf(request.Path);
-            if (area is not null || request.Path == "/")
+            if (IsByHand(request))
             {
-                context.RequestServices.GetRequiredService<FeatureAreaStore>().NoteUse(area);
+                context.RequestServices.GetRequiredService<FeatureAreaStore>().NoteUse(AreaOf(request.Path));
             }
         });
+    }
+
+    /// <summary>
+    /// A page somebody opened asks for HTML; pictures and what a script looks up (the saved markets, a fresh form key) do not.
+    /// What is saved, and the native app's sync, always counts.
+    /// </summary>
+    public static bool IsByHand(HttpRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return !(HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method))
+            || request.Path.StartsWithSegments(Api.AppApi.Prefix, StringComparison.Ordinal)
+            || request.Headers.Accept.Any(a => a?.Contains("text/html", StringComparison.OrdinalIgnoreCase) == true);
     }
 
     /// <summary>The area a page or action belongs to, or null.</summary>

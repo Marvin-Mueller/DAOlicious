@@ -127,6 +127,7 @@ def extract_label(
         system=_SYSTEM_PROMPT,
         schema=_OUTPUT_SCHEMA,
         so_far=FoundSoFar(draft_dir, _named, cut_texts=True),
+        fast=True,
     )
     label = to_label(answer)
     (draft_dir / "label.json").write_text(json.dumps(label, ensure_ascii=False), encoding="utf-8")

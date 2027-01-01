@@ -14,7 +14,7 @@ fresh_port=$((port + 1))
 data=$(mktemp -d)
 fresh=$(mktemp -d)
 # A third household that came home from shopping 20 minutes ago (trip-goes-home.fresh.spec.ts) and
-# has not used the diary for three months (unused-area.spec.ts): its pantry must not be empty, the
+# whose use of the areas unused-area.spec.ts writes: its pantry must not be empty, the
 # fresh one's has to be. Its big shopping is always tomorrow's weekday (week-proposal.fresh.spec.ts),
 # with two more green dinners to propose.
 trip_port=$((port + 3))
@@ -55,8 +55,6 @@ line = {"amount": None, "unit": None, "replaces": None, "forPeople": [], "noSubs
     [{"id": f"trip-{name.lower()}", "name": name, **line} for name in ("Kartoffeln", "Reis", "Butter")]))
 (folder / "pantry.json").write_text(json.dumps(
     [{"key": "salz", "name": "Salz", "amounts": [], "department": "other", "added": date.today().isoformat()}]))
-(folder / "area-use.json").write_text(json.dumps([{"since": (date.today() - timedelta(days=90)).isoformat(),
-    "areas": [{"area": area, "kept": True} for area in ("WeekPlan", "Shopping")]}]))
 here = datetime.now(ZoneInfo("Europe/Zurich")).replace(hour=12, minute=0, second=0, microsecond=0)
 (folder / "market-walks.json").write_text(json.dumps(
     [{"marketId": "", "item": f"item{line}", "department": "other", "at": (here + timedelta(days=1 - 7 * week, minutes=line)).isoformat()}
@@ -170,6 +168,8 @@ curl -sf "localhost:$app_pages_port/healthz" >/dev/null || { cat "$data/app-page
 
 # Where a spec puts what the ingest would have read (a scanned form, shopping-abroad.fresh.spec.ts).
 export E2E_FRESH_DATA="$fresh"
+# The same for the third household (unused-area.spec.ts).
+export E2E_TRIP_DATA="$trip"
 
 # E2E_RUN_CMD runs another check against the two demo apps instead of Playwright (the weekly
 # security scan, .github/workflows/zap.yml); it gets E2E_BASE_URL and E2E_FRESH_URL.
