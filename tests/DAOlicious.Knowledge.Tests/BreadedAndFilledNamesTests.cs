@@ -12,6 +12,9 @@ public sealed class BreadedAndFilledNamesTests
     private static readonly KnowledgeBase Kb = KnowledgeBase.Create(SighiProfileRepository.LoadFromJsonStrings(
         """[{ "name": "Tomate", "canonical_name": "tomate", "category": "VegetablesMushrooms", "class": "Avoid", "mechanisms": [], "freshness_dependent": false }]""", "[]"));
 
+    private static readonly KnowledgeBase SchnitzelKb = KnowledgeBase.Create(SighiProfileRepository.LoadFromJsonStrings(
+        """[{ "name": "Schnitzel", "canonical_name": "schnitzel", "category": "MeatEggs", "class": "WellTolerated", "mechanisms": [], "freshness_dependent": false }]""", "[]"));
+
     [Theory]
     [InlineData("Wiener Schnitzel", Breaded | FoodTraits.Egg | FoodTraits.Meat)]
     [InlineData("Wiener Kalbsschnitzel", Breaded | FoodTraits.Egg | FoodTraits.Meat)]
@@ -77,13 +80,31 @@ public sealed class BreadedAndFilledNamesTests
     public void RealButterAndMilkChocolate_KeepTheMilk(string line) =>
         Assert.True(Matcher.Match(line, line).Contains.HasFlag(FoodTraits.Milk));
 
-    /// <summary>The sweet comes ready-made: a milk-free butter or chocolate in its place fixes nothing.</summary>
+    /// <summary>The sweet comes ready-made: another nut butter, butter or chocolate in its place fixes nothing.</summary>
     [Theory]
     [InlineData("Peanut Butter Cups")]
     [InlineData("Peanut Butter Ice Cream")]
     [InlineData("Peanut Butter Pretzels")]
-    public void ASweetWithNutButter_OffersNoSwapForItsMilk(string line) =>
-        Assert.DoesNotContain(Matcher.Match(line, line).Entries.SelectMany(e => e.Alternatives), a => a.FixesTraits.HasFlag(FoodTraits.Milk));
+    [InlineData("Peanut Butter Cookies")]
+    [InlineData("Cashew Butter Cups")]
+    public void ASweetWithNutButter_OffersNoSwap(string line) =>
+        Assert.Empty(Matcher.Match(line, line).Entries.SelectMany(e => e.Alternatives));
+
+    [Theory]
+    [InlineData("Mailänder Schnitzel", KnowledgeGap.Histamine)]
+    [InlineData("Münchner Schnitzel", KnowledgeGap.Histamine)]
+    [InlineData("Schnitzel Holstein", KnowledgeGap.Histamine)]
+    [InlineData("Mailänder\u2011Schnitzel", KnowledgeGap.Histamine)]
+    [InlineData("Münchner\u2013Schnitzel", KnowledgeGap.Histamine)]
+    [InlineData("Wiener Schnitzel", KnowledgeGap.None)]
+    public void ACoatingWithCheeseMustardOrFish_LeavesTheHistamineOpen(string line, KnowledgeGap gap) =>
+        Assert.Equal(gap, SchnitzelKb.GapOf("schnitzel", line));
+
+    [Theory]
+    [InlineData("Tomaten für die Mailänder Schnitzel")]
+    [InlineData("Tomaten für Münchner Schnitzel")]
+    public void AFoodForTheDish_KeepsItsOwnHistamine(string line) =>
+        Assert.Equal(KnowledgeGap.None, Kb.GapOf("tomate", line));
 
     [Theory]
     [InlineData("gefüllte Tomaten", KnowledgeGap.Allergens)]
@@ -92,6 +113,11 @@ public sealed class BreadedAndFilledNamesTests
     [InlineData("gefüllte Tomaten, mit Haut", KnowledgeGap.Allergens)]
     [InlineData("gefüllte Tomaten mit Tomatensauce", KnowledgeGap.Unknown)]
     [InlineData("gefüllte Tomaten mit Reis", KnowledgeGap.Histamine)]
+    [InlineData("Tomaten, gefüllt mit Tomatensauce", KnowledgeGap.Histamine)]
+    [InlineData("Tomaten gefüllt mit Deckel", KnowledgeGap.Allergens)]
+    [InlineData("Tomaten, gefüllt mit Sauce", KnowledgeGap.Allergens)]
+    [InlineData("Tomaten, gefüllt mit Strunk", KnowledgeGap.Allergens)]
+    [InlineData("Tomaten gefüllt mit grünem Stiel", KnowledgeGap.Allergens)]
     [InlineData("gefüllte Tomaten (mit Hackfleisch)", KnowledgeGap.Histamine)]
     [InlineData("mit Hackfleisch gefüllte Tomaten", KnowledgeGap.None)]
     [InlineData("Tomaten", KnowledgeGap.None)]

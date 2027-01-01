@@ -51,7 +51,7 @@ public sealed partial class KnowledgeBase
         var allergensChecked = !FilledFoods.LeavesFillingOpen(line) && !OtherCaviars.NamesUnknown(canonicalName) && (match.Entries.Any(e => e.States && !(e.Bake && match.OpenFilling) && !WildGameProducts.LeavesOpen(e.Key, canonicalName, line, w => allergenFree.AddsNothingForeign(w, []), IsCheckedForAllergens) && AnswersFor(e, line))
             || (allergenFree.Contains(NutritionalYeasts.Respell(FoodParts.Without(TraitNameOf(canonicalName, rawText))), line) && !SighiProfileRepository.NamesSnackFlavour(TraitMatcher.WithoutExclusions(canonicalName), line)));
         var histamineChecked = histamine is not null && !HasUnratedFoodAtMit(canonicalName, rawText) && !HasUnratedLastFoodOfPowder(canonicalName)
-            && !LeavesMeatStateOpen(histamine, canonicalName, line);
+            && !LeavesMeatStateOpen(histamine, canonicalName, line) && !match.Entries.Any(BreadedDishes.LeavesHistamineOpen);
         return (histamineChecked, allergensChecked) switch
         {
             (true, true) => KnowledgeGap.None,
