@@ -46,6 +46,14 @@
    refused or not possible, when there is no camera and after a wrong number. When the camera finds
    nothing, a button to it comes with the hint; its place is kept from the start. When the reader of codes
    cannot load, picture and shutter stay. For the keyboard and screen readers that button is always there.
+10. **Several things at once get a row each.** A recipe, a shopping list and an apple can come in one
+   upload or lie in one picture. Each becomes a scan of its own with its photos, its reader and its way to be
+   sorted again. They stand in a list (`ScanThings.razor`), with an open camera among its rows: photo, sign, name
+   and how far it is. None opens by itself. What is added at once (item 2) has its tick and undo there. A list
+   with something else in its picture goes to its check page first: a line may belong to the other thing. Every
+   check page leads back to the list, and a recipe or menu also to the camera for its next page. What a next
+   page shows besides joins the list of the first page. A single thing opens by itself as before, however many photos it has. A
+   photo nobody could place is asked about, never dropped. Two things of the same kind in one picture stay one.
 
 ## The camera stays open
 

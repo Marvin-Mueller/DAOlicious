@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from daolicious_ingest.draft_error import DraftError
-from daolicious_ingest.draft_media import file_blocks
+from daolicious_ingest.draft_media import beside_blocks, file_blocks
 from daolicious_ingest.draft_uploads import uploads_of
 from daolicious_ingest.found_so_far import FoundSoFar
 from daolicious_ingest.llm_answer import ask_claude
@@ -73,7 +73,8 @@ def extract_list(
     inputs = uploads_of(draft_dir)
     if client is None:
         raise DraftError("llm_off")
-    content = [*file_blocks(inputs), {"type": "text", "text": "Copy this shopping list."}]
+    copy = {"type": "text", "text": "Copy this shopping list."}
+    content = [*file_blocks(inputs), *beside_blocks(draft_dir), copy]
     answer = ask_claude(
         client,
         model,

@@ -248,6 +248,7 @@ public sealed partial class DraftStore
             }
 
             File.WriteAllText(Path.Combine(FolderOf(id), ScanJoinedFile), walk);
+            HandOnThings(id, walk);
             return walk;
         }
 
@@ -271,6 +272,7 @@ public sealed partial class DraftStore
         }
 
         File.WriteAllText(Path.Combine(FolderOf(id), ScanJoinedFile), before);
+        HandOnThings(id, before);
         return before;
     }
 

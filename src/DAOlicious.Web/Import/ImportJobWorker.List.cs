@@ -3,7 +3,10 @@ using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Import;
 
-/// <summary>A photographed shopping list: read, and when nothing in it is in doubt, on ours at once.</summary>
+/// <summary>
+/// A photographed shopping list: read, and when nothing in it is in doubt, on ours at once. With
+/// something else in the same picture a line may belong to that, so the person looks first.
+/// </summary>
 public sealed partial class ImportJobWorker
 {
     private async Task<ImportOutcome> ReadListAsync(IServiceScope scope, IRecipeImporter importer, ImportJob job, CancellationToken ct)
@@ -11,7 +14,7 @@ public sealed partial class ImportJobWorker
         var drafts = DraftsOf(scope, job);
         var id = job.DraftId!;
         var outcome = await ExtractAsync(drafts, importer, id, ct).ConfigureAwait(false);
-        if (outcome.IsSuccess && !drafts.ListHasGaps(id) && drafts.ListLinesOf(id) is { } lines && drafts.ScanBehind(id) is { } scan
+        if (outcome.IsSuccess && !drafts.ListHasGaps(id) && !drafts.IsBeside(id) && drafts.ListLinesOf(id) is { } lines && drafts.ScanBehind(id) is { } scan
             && HouseholdOf(scope, job) is { } household && scope.ServiceProvider.GetService<SharedRecipes>() is { } shared)
         {
             var departments = DepartmentsOf(scope, household, shared.For(household.Id));

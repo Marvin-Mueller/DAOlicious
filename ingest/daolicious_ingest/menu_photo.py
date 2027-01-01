@@ -42,7 +42,7 @@ from pathlib import Path
 from typing import Any
 
 from daolicious_ingest.draft_error import DraftError
-from daolicious_ingest.draft_media import file_blocks
+from daolicious_ingest.draft_media import beside_blocks, file_blocks
 from daolicious_ingest.extract_draft import default_client
 from daolicious_ingest.found_so_far import FoundSoFar
 from daolicious_ingest.llm_answer import ask_claude
@@ -196,6 +196,7 @@ def read_menu(
     types = ", ".join(DISH_TYPES)
     content = [
         *file_blocks(inputs),
+        *beside_blocks(draft_dir),
         {"type": "text", "text": f"Dish types: {types}.\n\nTranscribe this menu."},
     ]
     menu = to_menu(
