@@ -233,7 +233,7 @@ public static class BuyingHabits
     {
         ArgumentNullException.ThrowIfNull(habit);
         return Rhythm(habit) is { } rhythm && !HasEnded(habit, rhythm, today) && !(habit.Paused?.AddDays(rhythm) > today)
-            ? (Math.Max(0, days - (atHome * rhythm ?? Math.Max(0, Lasts(habit, rhythm).DayNumber - today.DayNumber))) / rhythm, rhythm)
+            ? (Math.Max(0, days - ((atHome * rhythm) ?? Math.Max(0, Lasts(habit, rhythm).DayNumber - today.DayNumber))) / rhythm, rhythm)
             : null;
     }
 

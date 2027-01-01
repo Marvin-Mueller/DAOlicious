@@ -106,8 +106,7 @@ public sealed partial class ShoppingListStore
         var stock = suggestion.ToEntry(StoreText.NewId(), addedBy);
         Change(all =>
         {
-            bool IsOpen(ShoppingEntry e) => !e.Done && e.RecipeId is null && ShoppingList.KeyOf(e.Name) == suggestion.Key;
-            var at = all.FindIndex(IsOpen);
+            var at = all.FindIndex(e => IsOpenOwn(e, suggestion.Key));
             if (at < 0)
             {
                 all.Add(stock);
@@ -116,9 +115,11 @@ public sealed partial class ShoppingListStore
 
             var id = all[at].Id;
             all[at] = all[at] with { Amount = stock.Amount, Unit = stock.Unit, Batch = stock.Batch, MarketId = stock.MarketId };
-            _ = all.RemoveAll(e => e.Id != id && IsOpen(e));
+            _ = all.RemoveAll(e => e.Id != id && IsOpenOwn(e, suggestion.Key));
         });
     }
+
+    private static bool IsOpenOwn(ShoppingEntry entry, string key) => !entry.Done && entry.RecipeId is null && ShoppingList.KeyOf(entry.Name) == key;
 
     /// <summary>Takes the open restock lines of these items off the list again (cooking was undone).</summary>
     public void RemoveRestock(IReadOnlyCollection<string> keys)
