@@ -31,10 +31,13 @@ from daolicious_ingest.draft_media import MAX_FILES, beside_blocks, file_blocks
 from daolicious_ingest.draft_uploads import uploads_of
 from daolicious_ingest.found_so_far import FoundSoFar, finished_parts
 from daolicious_ingest.llm_answer import ask_claude
-from daolicious_ingest.llm_role import DEFAULT_MODEL
 from daolicious_ingest.logs import get_logger
 
 _log = get_logger(__name__)
+
+# Copying printed lines needs no large model: nothing was lost in the comparison, in half the
+# time (compare_models.py, ADR 0095).
+DEFAULT_MODEL = "claude-haiku-5-5"
 
 # Same cap as pasted receipt text in the web app (ReceiptText.MaxLength).
 MAX_TEXT_CHARS = 20_000

@@ -15,7 +15,7 @@ def read_kind(kind: str, folder: Path, client: Any, model: str) -> bool:  # noqa
     if kind == "receipt":
         from daolicious_ingest.receipt_extract import extract_receipt  # noqa: PLC0415 -- see above
 
-        extract_receipt(folder, client=client, model=model)
+        extract_receipt(folder, client=client)
     elif kind == "label":
         from daolicious_ingest.label_extract import extract_label  # noqa: PLC0415 -- see above
 

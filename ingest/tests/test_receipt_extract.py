@@ -14,9 +14,10 @@ from typing import Any
 import pytest
 from PIL import Image
 
+from daolicious_ingest.draft_kinds import read_kind
 from daolicious_ingest.extract_draft import DraftError, main
 from daolicious_ingest.llm_fixture import streamed
-from daolicious_ingest.receipt_extract import extract_receipt, pdf_text
+from daolicious_ingest.receipt_extract import DEFAULT_MODEL, extract_receipt, pdf_text
 
 
 class FakeClient:
@@ -138,6 +139,15 @@ def test_broken_pdf_has_no_text(tmp_path: Path) -> None:
     path.write_bytes(b"%PDF-1.4 nothing here")
 
     assert pdf_text(path) == ""
+
+
+def test_a_receipt_goes_to_its_own_model_whatever_the_others_use(tmp_path: Path) -> None:
+    folder = _folder(tmp_path, "01.jpg", _jpeg())
+    client = FakeClient({"receipt": True, "text": "\n".join(RECEIPT)})
+
+    assert read_kind("receipt", folder, client, "large")
+
+    assert client.requests[0]["model"] == DEFAULT_MODEL == "claude-haiku-5-5"
 
 
 def test_cli_dispatches_receipt_folders(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

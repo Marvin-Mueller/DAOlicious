@@ -65,6 +65,8 @@ class Page:
     read: Callable[..., dict[str, Any]]
     lines: list[str]
     facts: list[str]
+    #: Our own names in the answer; only a whole value counts ("Sesame" hides in "Sesam enthalten").
+    names: list[str] = field(default_factory=list)
 
 
 _RECEIPT = {
@@ -81,8 +83,7 @@ _LABEL = [
     "Weizenmehl", "Zucker", "Palmfett", "Haselnüsse 13%", "Magermilchpulver", "Kakaopulver",
     "Sojalecithin", "Volleipulver", "Speisesalz", "Backtriebmittel", "Vanillin",
 ]  # fmt: skip
-# As printed, and as the reader names them.
-_TRACES = {"Mandeln": "TreeNuts", "Erdnüssen": "Peanut", "Sesam": "Sesame"}
+_TRACES = ["TreeNuts", "Peanut", "Sesame"]  # almonds, peanuts, sesame, as the reader names them
 _MENU = {
     "Tomatensuppe mit Rahm": "8.50",
     "Nüsslisalat mit Ei und Speck": "13.50",
@@ -113,9 +114,10 @@ PAGES = [
             "Zutaten: " + ", ".join(_LABEL[:4]) + ",",
             ", ".join(_LABEL[4:8]) + ",",
             ", ".join(_LABEL[8:]) + ".",
-            "Kann Spuren von " + " und ".join(_TRACES) + " enthalten.",
+            "Kann Spuren von Mandeln, Erdnüssen und Sesam enthalten.",
         ],
-        [*_LABEL, *_TRACES.values()],
+        _LABEL,
+        names=_TRACES,
     ),
     Page(
         "menu",
@@ -160,10 +162,12 @@ def plain(text: str) -> str:
     return re.sub(r"[^0-9a-zäöüéèà%.]+", "", text.lower().replace("½", ".5").replace(",", "."))
 
 
-def lost(facts: list[str], result: dict[str, Any]) -> list[str]:
-    """The facts that do not appear in *result*."""
-    read = plain(json.dumps(result, ensure_ascii=False))
-    return [fact for fact in facts if plain(fact) not in read]
+def lost(page: Page, result: dict[str, Any]) -> list[str]:
+    """What is on *page* and not in *result*."""
+    answer = json.dumps(result, ensure_ascii=False)
+    read = plain(answer)
+    gone = [fact for fact in page.facts if plain(fact) not in read]
+    return gone + [name for name in page.names if f'"{name}"' not in answer]
 
 
 @dataclass
@@ -247,7 +251,7 @@ def compare(client: Any, runs: int, limit: float) -> tuple[list[str], float]:  #
                         began = time.monotonic()
                         try:
                             result = page.read(Path(folder), client=meter, model=candidate.model)
-                            gone = lost(page.facts, result)
+                            gone = lost(page, result)
                         except DraftError as error:
                             gone = [f"failed: {error}"]
                     total[key].append(time.monotonic() - began)
