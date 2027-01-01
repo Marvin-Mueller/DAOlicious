@@ -6,8 +6,8 @@ namespace DAOlicious.Web.Shopping;
 
 /// <summary>
 /// Puts the ticked lines away once a trip is over (<see cref="TripDone"/>, docs/features/pantry.md
-/// point 3), for households that use the pantry. Noted in the history, one entry per day, so it
-/// can be undone as a whole.
+/// point 3), for households that use the pantry and new ones with their first shopping. Noted in
+/// the history, one entry per day, so it can be undone as a whole.
 /// </summary>
 public static class TripPutAway
 {
@@ -30,13 +30,14 @@ public static class TripPutAway
         ArgumentNullException.ThrowIfNull(household);
         lock (household.Folder.Gate)
         {
-            if (household.Pantry.All().Count == 0)
+            if (!KeepsAtHome(household))
             {
                 return null;
             }
 
             var due = TripDone.Due(household.ShoppingList.Stored(), now, today, Undone(household, now));
-            return due.Count == 0
+            // An undo empties "At home" again, and only this note tells that it was there: without it, nothing goes home.
+            return due.Count == 0 || (household.Pantry.All().Count == 0 && !household.Areas.TryJoin(SettlingPart.Pantry))
                 ? null
                 : household.Record(HistorySource.PutAway, now,
                     () => household.Pantry.PutAway(household.ShoppingList.Take(due), today),
@@ -44,12 +45,19 @@ public static class TripPutAway
         }
     }
 
+    /// <summary>
+    /// Whether bought lines belong at home here: the household has something there, or it is still
+    /// settling in and "At home" has never held anything, so its first shopping starts it (ADR 0099).
+    /// </summary>
+    private static bool KeepsAtHome(HouseholdStores household) =>
+        household.Pantry.All().Count > 0 || household.Areas.NeverJoined(SettlingPart.Pantry);
+
     /// <summary>True while every ticked line still goes home by itself; after an undo they wait for a tap.</summary>
     public static bool GoesByItself(HouseholdStores household, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(household);
         var entries = household.ShoppingList.Stored();
-        return household.Pantry.All().Count > 0 && TripDone.Waiting(entries, Undone(household, now)).Count == entries.Count(e => e.Done);
+        return KeepsAtHome(household) && TripDone.Waiting(entries, Undone(household, now)).Count == entries.Count(e => e.Done);
     }
 
     /// <summary>What an entry took off the list to have it at home; what a recipe leaves out was never bought.</summary>
