@@ -8,6 +8,11 @@ namespace DAOlicious.Knowledge;
 /// </summary>
 internal static partial class BreadedDishes
 {
+    /// <summary>Key of traits.json, like the two below.</summary>
+    private const string WithCheese = "kaeseeipaniert";
+    private const string WithMustard = "senfeipaniert";
+    private const string Holstein = "holsteingarnitur";
+
     private const string City = "(?<city>wiener|pariser|m(?:ü|ue)nch(?:e)?ner|mail(?:ä|ae)nder|holsteiner)";
 
     private const string Cut = @"\p{L}*schnitzel(?:n|chen)?";
@@ -25,19 +30,17 @@ internal static partial class BreadedDishes
         return Style().Replace(named, m => CutInFront().IsMatch(named[..m.Index]) ? Coating(m.Groups["city"].Value) : m.Value);
     }
 
-    /// <summary>Whether the style brings cheese, mustard or anchovies, whose histamine the name of the meat says nothing about.</summary>
-    public static bool LeavesHistamineOpen(string line) =>
-        line.Length > 0 && Respell(line) is var read
-        && (read.Contains("kaeseeipaniert", StringComparison.Ordinal) || read.Contains("senfeipaniert", StringComparison.Ordinal) || read.Contains("holsteingarnitur", StringComparison.Ordinal));
+    /// <summary>Whether the entry is a style with cheese, mustard or anchovies, whose histamine the name of the meat says nothing about.</summary>
+    public static bool LeavesHistamineOpen(TraitEntry entry) => entry.Key is WithCheese or WithMustard or Holstein;
 
     private static string Coating(string city) => char.ToUpperInvariant(city[0]) switch
     {
         // Mustard and horseradish under the crumbs.
-        'M' when city.Contains("nch", StringComparison.OrdinalIgnoreCase) => "senfeipaniert",
+        'M' when city.Contains("nch", StringComparison.OrdinalIgnoreCase) => WithMustard,
         // Parmesan in the egg or the crumbs.
-        'M' => "kaeseeipaniert",
+        'M' => WithCheese,
         // A fried egg and anchovies on top, the meat plain or breaded.
-        'H' => "holsteingarnitur",
+        'H' => Holstein,
         _ => "eipaniert",
     };
 

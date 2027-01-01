@@ -86,6 +86,7 @@ public sealed class BreadedAndFilledNamesTests
     [InlineData("Peanut Butter Ice Cream")]
     [InlineData("Peanut Butter Pretzels")]
     [InlineData("Peanut Butter Cookies")]
+    [InlineData("Cashew Butter Cups")]
     public void ASweetWithNutButter_OffersNoSwap(string line) =>
         Assert.Empty(Matcher.Match(line, line).Entries.SelectMany(e => e.Alternatives));
 
@@ -93,9 +94,17 @@ public sealed class BreadedAndFilledNamesTests
     [InlineData("Mailänder Schnitzel", KnowledgeGap.Histamine)]
     [InlineData("Münchner Schnitzel", KnowledgeGap.Histamine)]
     [InlineData("Schnitzel Holstein", KnowledgeGap.Histamine)]
+    [InlineData("Mailänder\u2011Schnitzel", KnowledgeGap.Histamine)]
+    [InlineData("Münchner\u2013Schnitzel", KnowledgeGap.Histamine)]
     [InlineData("Wiener Schnitzel", KnowledgeGap.None)]
     public void ACoatingWithCheeseMustardOrFish_LeavesTheHistamineOpen(string line, KnowledgeGap gap) =>
         Assert.Equal(gap, SchnitzelKb.GapOf("schnitzel", line));
+
+    [Theory]
+    [InlineData("Tomaten für die Mailänder Schnitzel")]
+    [InlineData("Tomaten für Münchner Schnitzel")]
+    public void AFoodForTheDish_KeepsItsOwnHistamine(string line) =>
+        Assert.Equal(KnowledgeGap.None, Kb.GapOf("tomate", line));
 
     [Theory]
     [InlineData("gefüllte Tomaten", KnowledgeGap.Allergens)]
@@ -105,6 +114,9 @@ public sealed class BreadedAndFilledNamesTests
     [InlineData("gefüllte Tomaten mit Tomatensauce", KnowledgeGap.Unknown)]
     [InlineData("gefüllte Tomaten mit Reis", KnowledgeGap.Histamine)]
     [InlineData("Tomaten, gefüllt mit Tomatensauce", KnowledgeGap.Histamine)]
+    [InlineData("Tomaten gefüllt mit Deckel", KnowledgeGap.Allergens)]
+    [InlineData("Tomaten, gefüllt mit Strunk", KnowledgeGap.Allergens)]
+    [InlineData("Tomaten gefüllt mit grünem Stiel", KnowledgeGap.Allergens)]
     [InlineData("gefüllte Tomaten (mit Hackfleisch)", KnowledgeGap.Histamine)]
     [InlineData("mit Hackfleisch gefüllte Tomaten", KnowledgeGap.None)]
     [InlineData("Tomaten", KnowledgeGap.None)]
