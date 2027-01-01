@@ -14,7 +14,8 @@ namespace DAOlicious.Data;
 /// Further notes of the same trip, such as the tick the day after a receipt's date: taking one
 /// of them back leaves the purchase.
 /// </param>
-public sealed record Purchase(DateOnly Day, bool Own, int Shift = 0, int Again = 0);
+/// <param name="Packs">How many usual purchases it stands for: stocked up, it lasts that many gaps.</param>
+public sealed record Purchase(DateOnly Day, bool Own, int Shift = 0, int Again = 0, int Packs = 1);
 
 /// <summary>The app put the item on the list by itself.</summary>
 /// <param name="Day">The day it did.</param>
@@ -71,7 +72,7 @@ public static class BuyingHabits
     /// nothing about that choice, so the choice stays.
     /// </summary>
     public static IReadOnlyList<BuyingHabit> Buy(
-        IReadOnlyList<BuyingHabit> habits, string key, string name, string department, bool own, DateOnly day)
+        IReadOnlyList<BuyingHabit> habits, string key, string name, string department, bool own, DateOnly day, int packs = 1)
     {
         ArgumentNullException.ThrowIfNull(habits);
         var known = habits.FirstOrDefault(h => h.Key == key) ?? new BuyingHabit(key, name, department, []);
@@ -82,7 +83,7 @@ public static class BuyingHabits
             return habits;
         }
 
-        var bought = new BuyingHabit(key, name, department, Add(known, own, day),
+        var bought = new BuyingHabit(key, name, department, Add(known, own, day, Math.Max(1, packs)),
             Paused: beforePause ? known.Paused : null,
             Declined: own && !beforePause ? 0 : known.Declined,
             Last: new LastNoted(day, known with { Last = null }));
@@ -139,9 +140,9 @@ public static class BuyingHabits
                 return h;
             }
 
-            var own = h.Bought.Last(p => p.Own).Day;
-            var heldBack = pantry.Any(p => p.Key == key) || h.Bought[^1].Day > own;
-            var usual = (h.Paused > own ? h.Paused.Value : own).AddDays(rhythm);
+            var own = h.Bought.Last(p => p.Own);
+            var heldBack = pantry.Any(p => p.Key == key) || h.Bought[^1].Day > own.Day;
+            var usual = h.Paused > own.Day ? h.Paused.Value.AddDays(rhythm) : own.Day.AddDays(rhythm * own.Packs);
             return h with { Offered = new Offer(today, heldBack ? Math.Max(0, today.DayNumber - usual.DayNumber) : 0) };
         }));
     }
@@ -174,7 +175,7 @@ public static class BuyingHabits
             return null;
         }
 
-        int[] gaps = [.. own.Zip(own.Skip(1), (a, b) => b.Day.DayNumber - a.Day.DayNumber + b.Shift).Order()];
+        int[] gaps = [.. own.Zip(own.Skip(1), (a, b) => (b.Day.DayNumber - a.Day.DayNumber + b.Shift) / a.Packs).Order()];
         var usual = gaps[gaps.Length / 2];
         var slack = Math.Max(2, usual * 0.4);
         return usual is >= ShortestRhythm and <= LongestRhythm && gaps.Count(g => Math.Abs(g - usual) > slack) <= gaps.Length / 4
@@ -219,31 +220,46 @@ public static class BuyingHabits
             return false;
         }
 
-        var last = habit.Bought[^1].Day.DayNumber;
-        var since = today.DayNumber - Math.Max(last, habit.Paused?.DayNumber ?? last);
-        return since >= (atHome ? rhythm * 3 / 2 : rhythm - 1) && !HasEnded(habit, rhythm, today);
+        var over = Lasts(habit, rhythm);
+        over = habit.Paused is { } paused && paused.AddDays(rhythm) > over ? paused.AddDays(rhythm) : over;
+        return today >= over.AddDays(atHome ? rhythm / 2 : -1) && !HasEnded(habit, rhythm, today);
     }
+
+    /// <summary>
+    /// How many more packs make sense when stocking up: as many gaps as fit into <paramref name="days"/>, without what
+    /// earlier purchases still last for. Null while no rhythm shows, the habit has ended or the item was just taken off the list.
+    /// </summary>
+    public static (int Packs, int Rhythm)? Ahead(BuyingHabit habit, int days, DateOnly today)
+    {
+        ArgumentNullException.ThrowIfNull(habit);
+        return Rhythm(habit) is { } rhythm && !HasEnded(habit, rhythm, today) && !(habit.Paused?.AddDays(rhythm) > today)
+            ? ((days - Math.Max(0, Lasts(habit, rhythm).DayNumber - today.DayNumber - rhythm)) / rhythm, rhythm)
+            : null;
+    }
+
+    /// <summary>The day everything bought so far is probably used up.</summary>
+    private static DateOnly Lasts(BuyingHabit habit, int rhythm) => habit.Bought.Max(p => p.Day.AddDays(rhythm * p.Packs));
 
     /// <summary>Three gaps without a purchase: the household buys it no more.</summary>
     private static bool HasEnded(BuyingHabit habit, int rhythm, DateOnly today) =>
-        today.DayNumber - habit.Bought[^1].Day.DayNumber > rhythm * 3;
+        today > Lasts(habit, rhythm).AddDays(rhythm * 2);
 
     /// <summary>
     /// The purchases with one more. Recipe purchases never push out the item's own: only the
     /// last one is kept, which is all the wait needs.
     /// </summary>
-    private static IReadOnlyList<Purchase> Add(BuyingHabit habit, bool own, DateOnly day)
+    private static IReadOnlyList<Purchase> Add(BuyingHabit habit, bool own, DateOnly day, int packs)
     {
         var before = IsStopped(habit) ? [] : habit.Bought;
         if (before.FirstOrDefault(p => Math.Abs(p.Day.DayNumber - day.DayNumber) <= 1) is { } same)
         {
-            return [.. before.Select(p => p == same ? p with { Own = p.Own || own, Again = p.Again + 1 } : p)];
+            return [.. before.Select(p => p == same ? p with { Own = p.Own || own, Again = p.Again + 1, Packs = Math.Max(p.Packs, packs) } : p)];
         }
 
         // An older receipt splits the gap of the next purchase, so its shift no longer fits.
         var next = before.FirstOrDefault(p => p.Own && p.Day > day);
         List<Purchase> all = [.. before.Select(p => own && p == next ? p with { Shift = 0 } : p),
-            new Purchase(day, own, own && next is null ? ShiftOf(habit, day) : 0)];
+            new Purchase(day, own, own && next is null ? ShiftOf(habit, day) : 0, Packs: packs)];
         return [.. all.Where(p => p.Own).OrderBy(p => p.Day).TakeLast(KeptPurchases)
             .Concat(all.Where(p => !p.Own).OrderBy(p => p.Day).TakeLast(1)).OrderBy(p => p.Day)];
     }
@@ -261,10 +277,11 @@ public static class BuyingHabits
             return 0;
         }
 
-        var gap = day.DayNumber - habit.Bought.Last(p => p.Own).Day.DayNumber;
+        var last = habit.Bought.Last(p => p.Own);
+        var gap = day.DayNumber - last.Day.DayNumber;
         var open = day.DayNumber - offer.Day.DayNumber;
         var waited = offer.Late == 0 ? 0 : offer.Late + (open <= rhythm ? open : 0);
-        return Math.Max(rhythm, gap - waited) - gap;
+        return Math.Max(rhythm * last.Packs, gap - waited) - gap;
     }
 
     private static bool IsStopped(BuyingHabit habit) => habit.Declined >= MaxDeclined;

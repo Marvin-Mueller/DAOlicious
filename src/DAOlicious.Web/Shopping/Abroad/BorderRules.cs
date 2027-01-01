@@ -39,7 +39,7 @@ public sealed partial record AllowanceGroup(
     }
 
     /// <summary>One spelling for "Hähnchen" and "Haehnchen", "Entrecôte" and "Entrecote".</summary>
-    private static string Fold(string name)
+    internal static string Fold(string name)
     {
         var plain = name.Normalize(NormalizationForm.FormC).ToUpperInvariant()
             .Replace("\u00C4", "AE", StringComparison.Ordinal).Replace("\u00D6", "OE", StringComparison.Ordinal)
@@ -49,7 +49,7 @@ public sealed partial record AllowanceGroup(
     }
 
     /// <summary>What stands before a comma, a bracket, "in" or "mit", without the amount in front.</summary>
-    private static string Head(string name)
+    internal static string Head(string name)
     {
         var head = LeadingAmount().Replace(name, "");
         var end = head.AsSpan().IndexOfAny(',', '(');
@@ -67,7 +67,7 @@ public sealed partial record AllowanceGroup(
     [GeneratedRegex(@"^(?:[\d½¼¾⅓.,/\s]|[X×](?!\p{L}))+(?:(?:KG|KILO|GR|GRAMM|G|ML|CL|DL|LT|LITER|L|PFUND)\b)?[\s,.]*")]
     private static partial Regex LeadingAmount();
 
-    private static Regex Any(IReadOnlyList<string> patterns) => new(
+    internal static Regex Any(IReadOnlyList<string> patterns) => new(
         patterns.Count == 0 ? "(?!)" : string.Join('|', patterns),
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 }

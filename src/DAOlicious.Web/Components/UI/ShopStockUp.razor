@@ -1,0 +1,48 @@
+@using DAOlicious.Web.Shopping
+@using DAOlicious.Web.Shopping.Abroad
+@inject StockUpView Stock
+@* What is worth buying ahead at a shop abroad (docs/plans/shopping-abroad.md, stage 4): how much, how much
+   lower the price is, how long it lasts, and the snowflake when it has to go into the freezer. Folded like the
+   suggestions of the round above it, one tap puts a row on the list. *@
+@if (Stock.All.Count > 0)
+{
+    <details id="shop-stock" class="shop-suggest" open="@Expanded">
+        <summary class="shop-suggest__summary">
+            <span>@T.Plural("Shopping.Stock.Title", Stock.All.Count)</span>
+            <Icon Name="chevron-down" />
+        </summary>
+        <ul class="shop-suggest__list">
+            @foreach (var item in Stock.All)
+            {
+                <li class="shop-suggest__item">
+                    <span class="shop-suggest__body">
+                        <span class="shop-suggest__name">@item.Name <strong>@Size(item)</strong></span>
+                        <span class="shop-suggest__why shop-suggest__facts">
+                            <ShopPriceGap Gap="item.Gap" />
+                            <span class="shop-suggest__fact"><Icon Name="calendar" />@T.Plural("Shopping.Stock.Weeks", item.Weeks)</span>
+                            @if (item.Freeze)
+                            {
+                                <span class="shop-suggest__fact"><Icon Name="snowflake" />@T["Shopping.Stock.Freeze"]</span>
+                            }
+                        </span>
+                    </span>
+                    <form method="post" data-enhance action="@StockUpEndpoints.Path">
+                        <AntiforgeryToken />
+                        <button type="submit" name="key" value="@item.Key" class="btn btn--secondary btn--sm">@T["Shopping.Suggest.Take"]<span class="visually-hidden"> (@item.Name)</span></button>
+                    </form>
+                </li>
+            }
+        </ul>
+    </details>
+}
+
+@code {
+    /// <summary>Open on render: the page comes back from a take out of this block.</summary>
+    [Parameter] public bool Expanded { get; set; }
+
+    private string Size(StockSuggestion item)
+    {
+        var (amount, unit) = StockSuggestion.Shown(item.Size);
+        return unit is null ? amount.ToString("0.##", T.Language.Culture) : amount.ToString("0.##", T.Language.Culture) + "\u00a0" + unit;
+    }
+}

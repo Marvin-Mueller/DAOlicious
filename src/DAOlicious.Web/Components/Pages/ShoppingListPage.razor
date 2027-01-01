@@ -124,6 +124,7 @@ else
     @if (_trip is not null)
     {
         <ShopMarketSuggest Open="_open" Trip="_tripMarkets" Expanded="@(SuggestTaken == 1)" />
+        <ShopStockUp Expanded="@(StockTaken == 1)" />
     }
     @if (Sectioned)
     {
@@ -219,6 +220,7 @@ else
     /// <summary>Set after creating or ending the Bring! link: the share sheet opens again.</summary>
     [SupplyParameterFromQuery(Name = ShoppingEndpoints.ShareParam)] private string? OpenShare { get; set; }
     [SupplyParameterFromQuery(Name = ShoppingMarketEndpoints.SuggestParam)] private int? SuggestTaken { get; set; }
+    [SupplyParameterFromQuery(Name = DAOlicious.Web.Shopping.Abroad.StockUpEndpoints.TakenParam)] private int? StockTaken { get; set; }
 
     /// <summary>Set after noting prices: the ticked-off lines stay open to show the confirmation.</summary>
     [SupplyParameterFromQuery(Name = ShoppingPriceEndpoints.NotedParam)] private int? NotedPrices { get; set; }

@@ -1,0 +1,32 @@
+{
+  "note": "Foods worth buying ahead: how many months they keep unopened (or frozen right away), the lower end of the source's range. The first match wins; 'words' must match the head of the (German) name as in border-rules.json, 'except' anywhere in it rules the food out. What is not listed is never suggested, fish and cured meat on purpose: frozen they keep only a month or two, and every day before that counts for histamine.",
+  "checked": "2027-01-01",
+  "sources": {
+    "fsis": "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/shelf-stable-food",
+    "foodsafety": "https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts",
+    "bzfe": "https://halbeportion-hamburg.de/wp-content/uploads/2024/04/BZfE_Lebensmittellagerung_im_Haushalt_.pdf"
+  },
+  "foods": [
+    { "key": "mince", "months": 3, "freeze": true, "source": "foodsafety",
+      "words": ["hack\\b", "hackfleisch\\b", "gehacktes\\b", "faschiertes\\b"],
+      "except": ["vegan", "vegetar", "veggie", "pflanz", "soja", "mett\\b", "gewuerzt"] },
+    { "key": "poultry", "months": 9, "freeze": true, "source": "foodsafety",
+      "words": ["\\bpoulet", "huhn\\b", "huehnerbrust", "haehnchen", "\\bpute", "truthahn", "truten"],
+      "except": ["vegan", "vegetar", "veggie", "pflanz", "soja", "wurst", "schinken", "aufschnitt", "geraeuchert", "gebraten", "gegrillt", "gegart", "brueh", "bruehe", "salat", "fond\\b", "nugget", "chips"] },
+    { "key": "meat", "months": 4, "freeze": true, "source": "foodsafety",
+      "words": ["steak", "braten\\b", "filet\\b", "schnitzel", "kotelett", "gulasch", "geschnetzeltes\\b", "rindfleisch\\b", "kalbfleisch\\b", "schweinefleisch\\b", "lammfleisch\\b"],
+      "except": ["vegan", "vegetar", "veggie", "pflanz", "soja", "tofu", "seitan", "fisch", "lachs", "forelle", "kabeljau", "dorsch", "hering", "makrele", "sardelle", "sardine", "zander", "barsch", "scholle", "pangasius", "seehecht", "wurst", "schinken", "aufschnitt", "geraeuchert", "trocken", "braten(sauce|fond|aufschnitt)", "gewuerz", "marinade"] },
+    { "key": "rice-pasta", "months": 24, "freeze": false, "source": "fsis",
+      "words": ["\\breis\\b", "(basmati|jasmin|risotto|rund|langkorn|milch)reis\\b", "nudeln\\b", "spaghetti", "penne\\b", "fusilli\\b", "teigwaren\\b", "\\bpasta\\b"],
+      "except": ["frisch", "gekocht", "vorgekocht", "gefuellt", "kuehl", "sauce", "salat", "instant"] },
+    { "key": "flour-oats", "months": 12, "freeze": false, "source": "bzfe",
+      "words": ["weissmehl\\b", "weizenmehl\\b", "haferflocken\\b", "griess\\b"],
+      "except": ["vollkorn", "brei\\b", "pudding"] },
+    { "key": "sweet", "months": 12, "freeze": false, "source": "bzfe",
+      "words": ["zucker\\b", "honig\\b", "kakao(pulver)?\\b", "\\bessig\\b", "(apfel|brannt|tafel)essig\\b"],
+      "except": ["getraenk", "drink", "senf", "nuss", "loesung"] },
+    { "key": "beans", "months": 12, "freeze": false, "source": "bzfe",
+      "words": ["kichererbsen\\b", "getrocknete (bohnen|erbsen)\\b"],
+      "except": ["hummus", "mehl", "gekocht", "frisch", "salat"] }
+  ]
+}

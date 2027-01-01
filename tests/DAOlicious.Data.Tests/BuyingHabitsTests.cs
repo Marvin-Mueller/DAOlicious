@@ -51,6 +51,53 @@ public sealed class BuyingHabitsTests
     }
 
     [Fact]
+    public void AStock_LastsAsManyGaps_AndKeepsTheRhythm()
+    {
+        var stocked = BuyingHabits.Buy(Bought(0, 7, 14, 21), Key, "Hafermilch", "dairy", own: true, Day(28), packs: 4);
+
+        Assert.False(IsDue(stocked, 54));
+        Assert.True(IsDue(stocked, 55)); // 28 + 4 weeks, a day before
+        var next = BuyingHabits.Buy(stocked, Key, "Hafermilch", "dairy", own: true, Day(56));
+        Assert.Equal(7, BuyingHabits.Rhythm(Assert.Single(next)));
+        Assert.True(IsDue(next, 62));
+        Assert.True(IsDue(BuyingHabits.TakeBack(stocked, Key, Day(28)), 28));
+    }
+
+    [Fact]
+    public void AStock_BoughtOnTheOfferedDay_KeepsTheRhythmOverManyRounds()
+    {
+        var habits = Bought(0, 7, 14, 21);
+        var day = 21;
+        for (var round = 0; round < 8; round++)
+        {
+            while (!IsDue(habits, day))
+            {
+                day++;
+            }
+
+            habits = BuyingHabits.Offered(habits, [Key], [], Day(day));
+            habits = BuyingHabits.Buy(habits, Key, "Hafermilch", "dairy", own: true, Day(day), packs: 3);
+            Assert.Equal(7, BuyingHabits.Rhythm(Assert.Single(habits)));
+        }
+    }
+
+    [Theory]
+    [InlineData(28, 60, 8)]
+    [InlineData(21, 60, 8)]
+    [InlineData(22, 30, 4)]
+    [InlineData(43, 60, null)] // the habit has ended
+    public void Ahead_CountsTheGapsThatFit(int day, int days, int? packs) =>
+        Assert.Equal(packs, BuyingHabits.Ahead(Assert.Single(Bought(0, 7, 14, 21)), days, Day(day))?.Packs);
+
+    [Fact]
+    public void Ahead_LeavesOutWhatAStockStillCovers_AndWhatWasJustTurnedDown()
+    {
+        var stocked = Assert.Single(BuyingHabits.Buy(Bought(0, 7, 14, 21), Key, "Hafermilch", "dairy", own: true, Day(28), packs: 6));
+        Assert.Equal(3, BuyingHabits.Ahead(stocked, 60, Day(28))?.Packs);
+        Assert.Null(BuyingHabits.Ahead(Assert.Single(BuyingHabits.Decline(Bought(0, 7, 14, 21), Key, offered: false, Day(28))), 60, Day(30)));
+    }
+
+    [Fact]
     public void Due_AtHome_WaitsLonger_ButNotForEver_AndAStapleAtHomeFollowsItsOwnRule()
     {
         var weekly = Bought(0, 7, 14, 21);

@@ -76,6 +76,16 @@ public sealed class FinalPrices(
         return hasRoom && (!IsAbroad(there) || StaysFree(MarketOf(there), CostOf(line, there) - PartOf(line))) ? Compare(there, here) : null;
     }
 
+    /// <summary>
+    /// How far a price abroad undercuts every price the household still knows from home: one shop there that is
+    /// as cheap makes carrying it over the border pointless. Null as well when nothing is known from home.
+    /// </summary>
+    internal PriceGap? AgainstHome(PaidPrice there, IEnumerable<PaidPrice> paid)
+    {
+        var gaps = paid.Where(p => !IsAbroad(p) && !IsOld(p)).Select(p => Compare(there, p)).ToList();
+        return gaps.Contains(null) ? null : gaps.MinBy(g => g!.Percent);
+    }
+
     /// <summary>Starts a round of suggestions, which together must respect the limits.</summary>
     public BorderRoom Room() => new(this);
 

@@ -96,6 +96,24 @@ public sealed partial class ShoppingListStore
         return [.. due.Where(s => added.Any(e => ShoppingList.KeyOf(e.Name) == s.Key))];
     }
 
+    /// <summary>Puts several packs on the list (<see cref="Abroad.StockUp"/>); a line of the item without an amount becomes that many.</summary>
+    public void AddStock(Abroad.StockSuggestion suggestion, string? addedBy)
+    {
+        ArgumentNullException.ThrowIfNull(suggestion);
+        Change(all =>
+        {
+            for (var i = 0; i < all.Count; i++)
+            {
+                if (!all[i].Done && ShoppingList.KeyOf(all[i].Name) == suggestion.Key)
+                {
+                    all[i] = all[i] with { MarketId = suggestion.Market.Id };
+                }
+            }
+
+            all.Add(suggestion.ToEntry(StoreText.NewId(), addedBy));
+        });
+    }
+
     /// <summary>Takes the open restock lines of these items off the list again (cooking was undone).</summary>
     public void RemoveRestock(IReadOnlyCollection<string> keys)
     {
@@ -148,7 +166,7 @@ public sealed partial class ShoppingListStore
             .Select(line => (Line: line, Day: dayOf(line.Key)))
             .Where(b => b.Day is not null)
             .Select(b => new BoughtItem(b.Line.Key, b.Line.First().Name, b.Line.Select(e => e.Department).FirstOrDefault(d => d is not null),
-                b.Line.Any(e => e.RecipeId is null), b.Day!.Value))];
+                b.Line.Any(e => e.RecipeId is null), b.Day!.Value, Packs: b.Line.Max(StockBatch.Packs)))];
         return Habits?.Buy(bought) ?? bought;
     }
 
