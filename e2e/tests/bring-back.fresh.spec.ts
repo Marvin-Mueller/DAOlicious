@@ -61,7 +61,7 @@ test('A missed dish: first version, what was missing, next version, and back', {
   await save('Moussaka');
 
   // Same recipe, new text; the first version stays with what it lacked.
-  await expect(page.locator('h1')).toHaveText('Moussaka', { timeout: 30_000 });
+  await openSavedRecipe(page, 'Moussaka', 30_000);
   await expect(page.locator('#versions .section__title')).toHaveText('Version 2');
   const first = page.locator('.comeback-versions li');
   await expect(first).toContainText('Version 1');
@@ -82,8 +82,9 @@ test('A missed dish: first version, what was missing, next version, and back', {
   await old.close();
 
   await first.getByRole('button', { name: 'Zurückholen' }).click();
-  await expect(page.locator('h1')).toHaveText(title, { timeout: 30_000 });
-  await expect(page.locator('#versions .section__title')).toHaveText('Version 3');
+  // The page of the recipe taking shape already carries its title: only the version says it is in.
+  await expect(page.locator('#versions .section__title')).toHaveText('Version 3', { timeout: 30_000 });
+  await expect(page.locator('h1')).toHaveText(title);
 
   await page.goto(`${address}#versions`);
   await ask.getByRole('button', { name: 'Schmeckt wie früher' }).click();
