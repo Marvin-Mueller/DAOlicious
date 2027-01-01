@@ -24,7 +24,10 @@ public sealed class StockUpPageTests : IDisposable
         File.WriteAllText(
             Path.Combine(_dir, MarketStore.FavouritesFileName),
             System.Text.Json.JsonSerializer.Serialize(new[] { German, Swiss }, System.Text.Json.JsonSerializerOptions.Web));
-        _list = new ShoppingListStore(Path.Combine(_dir, "shopping-list.json"));
+        _list = new ShoppingListStore(Path.Combine(_dir, "shopping-list.json"))
+        {
+            Habits = new BuyingHabitStore(new HouseholdFolder(_dir), _ => DateOnly.FromDateTime(DateTime.UtcNow)),
+        };
         _factory = new BorderFactory(_dir, _list, markets, new BorderTripStore(new HouseholdFolder(_dir)));
         _ = _list.AddOwn("Milch");
         var now = DateTimeOffset.UtcNow;

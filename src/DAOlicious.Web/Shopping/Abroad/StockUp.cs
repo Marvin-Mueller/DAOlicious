@@ -96,6 +96,7 @@ public static class StockUp
             return null;
         }
 
+        var atHome = pantry.FirstOrDefault(p => p.Key == habit.Key);
         return abroad
             .Where(m => line?.MarketId is null || line.MarketId == m.Id)
             .Select(m => (Market: m, Price: paid.FirstOrDefault(p => ShoppingPriceStore.IsFrom(p, m.Name, MarketCountry.Currency(m)))))
@@ -104,7 +105,7 @@ public static class StockUp
             .Where(x => x.Gap is not null)
             .OrderByDescending(x => x.Gap!.Percent)
             .Select(x => new Candidate(habit, food, x.Market, x.Price, x.Gap!, rhythm,
-                Math.Min(MaxPacks, packs - AtHome(pantry.FirstOrDefault(p => p.Key == habit.Key), x.Price.Pack!))))
+                Math.Min(MaxPacks, packs - AtHome(atHome, x.Price.Pack!))))
             .FirstOrDefault(c => c.Packs > 1);
     }
 

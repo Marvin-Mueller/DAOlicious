@@ -50,8 +50,6 @@ public sealed class StockUpTests
     [Fact]
     public void WhatIsAtHome_IsNotBoughtAgain()
     {
-        PantryItem Row(params PantryAmount[] amounts) => new(ShoppingList.KeyOf("Reis"), "Reis", amounts, "pantry", Today);
-
         Assert.Equal(6, Assert.Single(For("Reis", 2m, 4m, Kilo, pantry: [Row()])).Packs); // 8 weeks fit, one is there
         Assert.Equal(3, Assert.Single(For("Reis", 2m, 4m, Kilo, pantry: [Row(new PantryAmount(5, "kg"))])).Packs);
         Assert.Empty(For("Reis", 2m, 4m, Kilo, pantry: [Row(new PantryAmount(8, "kg"))]));
@@ -81,6 +79,11 @@ public sealed class StockUpTests
 
     private static (int, bool) Shape(StockSuggestion s) => (s.Packs, s.Freeze);
 
+    private static PantryItem Row(params PantryAmount[] amounts) => new(ShoppingList.KeyOf("Reis"), "Reis", amounts, "pantry", Today);
+
+    private static PaidPrice Paid(string name, decimal amount, Market market, PackSize? pack) =>
+        new("X", name, amount, market.Name, At, pack, Currency.Franc) { Paid = new Money(amount, MarketCountry.Currency(market)!) };
+
     private static ShoppingLine Line(string quantity) =>
         new(ShoppingList.KeyOf("Reis"), "Reis", quantity, [], [], false, [], false, Department: "pantry");
 
@@ -91,9 +94,7 @@ public sealed class StockUpTests
         int[] weeks = [-28, -21, -14, -7];
         var habits = weeks.Aggregate<int, IReadOnlyList<BuyingHabit>>(
             [], (all, d) => BuyingHabits.Buy(all, ShoppingList.KeyOf(name), name, "pantry", own: true, Today.AddDays(d)));
-        PaidPrice Paid(decimal amount, Market market) =>
-            new("X", name, amount, market.Name, At, pack, Currency.Franc) { Paid = new Money(amount, MarketCountry.Currency(market)!) };
-        PaidPrice[] paid = here is { } home ? [Paid(there, German), Paid(home, Swiss)] : [Paid(there, German)];
+        PaidPrice[] paid = here is { } home ? [Paid(name, there, German, pack), Paid(name, home, Swiss, pack)] : [Paid(name, there, German, pack)];
         var prices = new Dictionary<string, IReadOnlyList<PaidPrice>> { [ShoppingPriceStore.Key(name)] = paid };
         var final = new FinalPrices(MarketCountry.Switzerland, [German, Swiss], null, new BorderParty([], people, people), Today);
         return StockUp.For(habits, open ?? [], pantry ?? [], trip ?? [German], prices, final, StockFoods.Default, Today);
