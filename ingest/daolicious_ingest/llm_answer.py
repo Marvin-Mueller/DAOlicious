@@ -14,6 +14,9 @@ from typing import Any
 from daolicious_ingest.claude_api import ClaudeError
 from daolicious_ingest.draft_error import DraftError
 
+# The models that can answer faster for twice the price.
+_FAST_MODELS = ("claude-opus-5-5",)
+
 
 def ask_claude(  # noqa: PLR0913 -- keyword-only request options
     client: Any,  # noqa: ANN401 -- Claude client, duck-typed for tests
@@ -24,8 +27,13 @@ def ask_claude(  # noqa: PLR0913 -- keyword-only request options
     schema: dict[str, Any],
     max_tokens: int = 8000,
     so_far: Callable[[str], None] | None = None,
+    fast: bool = False,
 ) -> dict[str, Any]:
-    """One request; returns the parsed fields or raises ``DraftError``."""
+    """One request; returns the parsed fields or raises ``DraftError``.
+
+    *fast* is for what a person waits for: the same model at twice the speed and price, at the
+    normal speed when the fast one is not to be had (``ClaudeClient``).
+    """
     request: dict[str, Any] = {
         "model": model,
         "max_tokens": max_tokens,
@@ -38,6 +46,8 @@ def ask_claude(  # noqa: PLR0913 -- keyword-only request options
         "betas": ["server-side-fallback-2026-07-01"],
         "fallbacks": "default",
     }
+    if fast and model in _FAST_MODELS:
+        request["speed"] = "fast"
     try:
         if so_far is None:
             response = client.beta.messages.create(**request)

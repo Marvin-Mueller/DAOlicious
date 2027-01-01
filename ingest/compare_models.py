@@ -157,7 +157,7 @@ PAGES = [
         "menu",
         read_menu,
         ["Speisekarte", *(f"{n}   {p}" for n, p in _MENU.items())],
-        [*_MENU, *(p.rstrip("0").rstrip(".") for p in _MENU.values())],
+        [*_MENU],  # the reader leaves prices out
     ),
     Page(
         "recipe",
@@ -208,6 +208,7 @@ class Meter:
     candidate: Candidate
     first_s: float | None = None
     cost: float = 0
+    slowed: bool = False
     _began: float = field(default_factory=time.monotonic)
 
     @property
@@ -222,9 +223,8 @@ class Meter:
 
     def stream(self, **request: Any) -> Meter:  # noqa: ANN401 -- request options
         """Opens the real stream."""
+        request.pop("speed", None)  # some readers ask for the fast speed themselves
         if self.candidate.fast:
-            # A fallback model may not know the fast speed.
-            request = {k: v for k, v in request.items() if k != "fallbacks"}
             request["speed"] = "fast"
         self._open = self.client.beta.messages.stream(**request)
         return self
@@ -255,6 +255,7 @@ class Meter:
         c = self.candidate
         usage = getattr(message, "usage", None)  # the fixed answer of the tests has none
         if usage is not None and {"input_tokens", "output_tokens"} <= vars(usage).keys():
+            self.slowed = c.fast and getattr(usage, "speed", None) != "fast"
             self.cost = (usage.input_tokens * c.price_in + usage.output_tokens * c.price_out) / 1e6
         return message
 
@@ -282,6 +283,7 @@ def compare(client: Any, runs: int, limit: float) -> tuple[list[str], float]:  #
                         try:
                             result = page.read(Path(folder), client=meter, model=candidate.model)
                             gone = lost(page, result)
+                            gone += ["ran at normal speed"] if meter.slowed else []
                         except DraftError as error:
                             gone = [f"failed: {error}"]
                     total[key].append(time.monotonic() - began)

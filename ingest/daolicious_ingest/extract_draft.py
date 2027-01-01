@@ -261,7 +261,10 @@ def read_inputs(  # noqa: PLR0913 -- keyword-only options of one reading
 
     kind = "photo" if inputs else ("social" if post is not None else "text")
     blocks = [*file_blocks(inputs), *beside_blocks(draft_dir)]
-    ask = partial(ask_claude, client, model, system=_SYSTEM_PROMPT + also, schema=_OUTPUT_SCHEMA)
+    # The second look is fast as well: the person waits for both.
+    ask = partial(
+        ask_claude, client, model, system=_SYSTEM_PROMPT + also, schema=_OUTPUT_SCHEMA, fast=True
+    )
     # Only the first look is shown while it is read; a second one runs unseen.
     show = FoundSoFar(draft_dir, _named)
     told = (draft_dir / "told.txt").is_file()
