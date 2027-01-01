@@ -114,9 +114,10 @@ Built: `BorderCount.Shops`, `MarketSuggestions` (reason `Slip`); tests in `Borde
   lines, a receipt does not say them reliably.
 - Every receipt from abroad is kept in `export-slips.json`, also one without a slip (`Earns` is false): undoing
   the receipt takes it along, and it is dropped with the next receipt two days later. The same receipt read again (shop, day, printed time)
-  replaces its amount; without a printed time only the same amount is recognised.
+  replaces its amount; without a printed time only the same amount is recognised. A stamped slip
+  keeps its amount. A covered line unticked and ticked again counts a second time until the next receipt: too high rather than too low.
 - **Each shop its own way to the slip:** as soon as there is more than one receipt, a ring per shop beside the price, and
-  a bar with its name in the sheet. What is still open at a shop with a receipt is a new receipt; a
+  a bar with its name in the sheet. What is still open at a shop with a receipt is a new receipt once it has a known price; a
   paid one below the limit only shows its amount.
 - **One suggestion:** when a later stop of the round is at most 15 euros short, the fewest open lines (up to three) that lift it
   over the limit, as one suggestion with one tap among the others of the round. Only what was bought there before, is not

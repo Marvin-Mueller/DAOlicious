@@ -466,6 +466,16 @@ public sealed class BorderCountTests : IDisposable
     }
 
     [Fact]
+    public void WhatWasPaid_IsShown_WhileWhatIsStillOpenThereHasNoPrice()
+    {
+        var count = BorderCount.Of(
+            [Line("Olivenöl")], [German], [German, Swiss], "CH", Party(), new Dictionary<string, IReadOnlyList<PaidPrice>>(), Today, receipts: [ExportSlip.Of(German, Today, 20m, "CH")!])!;
+
+        Assert.Equal((20m, true), (count.Shops[0].Sum, count.Shops[0].Paid));
+        Assert.Null(count.Value!.SlipOver); // the next receipt is still to come
+    }
+
+    [Fact]
     public void AReceiptOfAShopThatIsNoFavouriteAnyMore_StillCounts()
     {
         var gone = German with { Id = "gone", Name = "Markt weg" };

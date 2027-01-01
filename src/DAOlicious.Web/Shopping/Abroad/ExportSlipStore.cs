@@ -70,7 +70,7 @@ public sealed class ExportSlipStore(HouseholdFolder household)
 
     /// <summary>
     /// Adds what a receipt leaves behind. The same receipt again (shop, day and printed time, or the same amount)
-    /// keeps its row; a corrected total replaces the old one.
+    /// keeps its row; a corrected total replaces the old one while the slip is not stamped.
     /// </summary>
     /// <returns>The slip of that receipt.</returns>
     public ExportSlip Add(ExportSlip slip)
@@ -79,17 +79,20 @@ public sealed class ExportSlipStore(HouseholdFolder household)
         lock (_gate)
         {
             var all = Load();
-            if (all.Find(s => s.MarketId == slip.MarketId && s.Day == slip.Day
-                && (s.Time is null || slip.Time is null ? s.Amount == slip.Amount : s.Time == slip.Time)) is { } known)
+            var sameDay = all.FindAll(s => s.MarketId == slip.MarketId && s.Day == slip.Day);
+            // A stamped slip is settled: another amount in the same minute is a purchase split at the till.
+            if ((sameDay.Find(s => s.Time is not null && s.Time == slip.Time && (s.Amount == slip.Amount || s.StampedAt is null))
+                ?? sameDay.Find(s => (s.Time is null || slip.Time is null) && s.Amount == slip.Amount)) is { } known)
             {
-                if (known.Amount == slip.Amount)
+                var read = known with
                 {
-                    return known;
-                }
-
-                var corrected = known with { Amount = slip.Amount, Earns = slip.Earns };
-                Save([.. all.Select(s => s.Id == known.Id ? corrected : s)]);
-                return corrected;
+                    Amount = slip.Amount,
+                    Earns = known.Amount == slip.Amount ? known.Earns : slip.Earns,
+                    Time = known.Time ?? slip.Time,
+                    SavedAt = slip.SavedAt ?? known.SavedAt, // what this reading ticked is on the receipt too
+                };
+                Save([.. all.Select(s => s.Id == known.Id ? read : s)]);
+                return read;
             }
 
             Save([slip, .. all.Where(s => s.Earns || s.Day.AddDays(PlainDays) >= slip.Day)]);
@@ -115,7 +118,7 @@ public sealed class ExportSlipStore(HouseholdFolder household)
     /// <summary>The rows for the history: undoing a receipt takes its slip along, whatever was tapped on it since.</summary>
     internal History.IHistoryRows HistoryRows => new History.HistoryRows<ExportSlip>(
         "slips", _gate, Load, s => s.Id, Save,
-        same: (a, b) => a with { StampedAt = b.StampedAt, RedeemedAt = b.RedeemedAt, Earns = b.Earns } == b);
+        same: (a, b) => a with { StampedAt = b.StampedAt, RedeemedAt = b.RedeemedAt, Earns = b.Earns, Time = b.Time, SavedAt = b.SavedAt } == b);
 
     private void Change(Func<ExportSlip, bool> which, Func<ExportSlip, ExportSlip> how)
     {

@@ -72,6 +72,20 @@ public sealed class ExportSlipTests : IDisposable
         Assert.Equal((id, 62m, true), (_store.Add(At("10:15", 62m)).Id, _store.All()[0].Amount, _store.All()[0].Earns));
         _ = _store.Add(At("11:40", 62m)); // another receipt that happens to cost the same
         Assert.Equal(2, _store.All().Count);
+
+        // Read again: what that reading ticked is covered as well.
+        Assert.Equal((id, Now), (_store.Add(At("10:15", 62m) with { SavedAt = Now }).Id, _store.All().Single(s => s.Id == id).SavedAt));
+        _store.Stamp(id, true, Now);
+        Assert.NotEqual(id, _store.Add(At("10:15", 55m)).Id); // split at the till: the stamped one stays as it is
+        Assert.Equal(62m, _store.All().Single(s => s.Id == id).Amount);
+    }
+
+    [Fact]
+    public void ATimeReadLater_IsAddedToTheSameReceipt()
+    {
+        var id = _store.Add(ExportSlip.Of(German, Day, 62m, "CH")!).Id;
+        var again = _store.Add(ExportSlip.Of(German, Day, 62m, "CH")! with { Time = "10:15" });
+        Assert.Equal((id, "10:15"), (again.Id, again.Time));
     }
 
     [Fact]

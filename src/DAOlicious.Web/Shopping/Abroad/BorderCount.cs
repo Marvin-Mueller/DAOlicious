@@ -180,7 +180,8 @@ public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Us
         var free = rules.ValueLimit * party.Count;
         List<BorderShop> perShop =
         [
-            .. shops.Zip(costs).Select(x => paid.Contains(x.First.Id) && !unpaid.Contains(x.First.Id)
+            // Until something open there has a price, the paid amount is all there is to say.
+            .. shops.Zip(costs).Select(x => paid.Contains(x.First.Id) && x.Second.Sum == 0
                 ? new BorderShop(x.First.Id, x.First.Name, paid[x.First.Id].Max(r => r.Amount), SlipOf(MarketCountry.Of(x.First))?.Over, true)
                 : new BorderShop(x.First.Id, x.First.Name, x.Second.Sum, SlipOf(MarketCountry.Of(x.First))?.Over, false)),
             // A shop that is no favourite any more: its goods are in the car all the same.
@@ -188,7 +189,7 @@ public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Us
                 .Select(p => new BorderShop(p.Key, p.First().Market, p.Max(r => r.Amount), SlipOf(p.First().Country)?.Over, true)),
         ];
         // One bar can only show the distance to the slip when everything is on one receipt.
-        var oneReceipt = perShop.Count == 1 && paid[perShop[0].Id].Count() + (perShop[0].Paid ? 0 : 1) == 1;
+        var oneReceipt = perShop.Count == 1 && paid[perShop[0].Id].Count() + (unpaid.Contains(perShop[0].Id) ? 1 : 0) == 1;
         var value = new BorderValue(
             costs.Sum(c => c.Sum) + paid.Sum(p => p.Sum(r => r.Amount)), [.. costs.SelectMany(c => c.Unpriced)], oneReceipt ? slip?.Over : null,
             FreeUpTo(rules, party, slip), free, party.Count);

@@ -339,6 +339,8 @@ test('Shopping abroad: every shop has its own way to the slip, and the list says
   await expect(page.locator('.border-scale__mark[data-reached], .abroad .fill-ring[data-reached]')).toHaveCount(1);
 
   // A receipt of the day counts with what it came to, and only the shop still to come has a ring.
+  // Something without a price is still open at the shop that was paid.
+  await addOwnLine(page, 'Testsalz');
   const now = new Date();
   await page.goto('/shopping/receipt');
   await page.locator('.group--add summary').click();
@@ -356,7 +358,7 @@ test('Shopping abroad: every shop has its own way to the slip, and the list says
   await expect(shops.locator('[data-reached]')).toContainText(/54\.00\s€/);
   await page.keyboard.press('Escape');
 
-  for (const item of ['Testkaffee', 'Testlinsen']) await tickLine(page, item);
+  for (const item of ['Testkaffee', 'Testlinsen', 'Testsalz']) await tickLine(page, item);
   await unfoldTrip(page);
   for (const name of [second, first]) await removeShop(page, name);
 });
