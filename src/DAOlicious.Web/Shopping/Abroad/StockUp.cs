@@ -74,7 +74,7 @@ public static class StockUp
         List<StockSuggestion> result = [];
         foreach (var candidate in found)
         {
-            if (result.Count < MaxRows && Fit(candidate, ref room) is { } fits)
+            if (result.Count < MaxRows && Fit(candidate, final, ref room) is { } fits)
             {
                 result.Add(fits);
             }
@@ -89,13 +89,13 @@ public static class StockUp
     {
         var line = open.FirstOrDefault(l => l.Key == habit.Key && !l.Done);
         // An amount somebody wrote or a recipe needs stays as it is, and so does a name with its own ("Reis 1 kg").
-        if (line?.Quantity.Length > 0 || LineSize.Of(habit.Name) is not null
-            || !prices.TryGetValue(ShoppingPriceStore.Key(habit.Name), out var paid)
-            || BuyingHabits.Ahead(habit, Math.Min(MaxDays, food.Months * DaysPerMonth / 2), today) is not var (packs, rhythm))
+        if (line is { Quantity.Length: > 0 } or { Recipes.Count: > 0 } || LineSize.Of(habit.Name) is not null
+            || !prices.TryGetValue(ShoppingPriceStore.Key(habit.Name), out var paid))
         {
             return null;
         }
 
+        var days = Math.Min(MaxDays, food.Months * DaysPerMonth / 2);
         var atHome = pantry.FirstOrDefault(p => p.Key == habit.Key);
         return abroad
             .Where(m => line?.MarketId is null || line.MarketId == m.Id)
@@ -104,34 +104,41 @@ public static class StockUp
             .Select(x => (x.Market, Price: x.Price!, Gap: final.AgainstHome(x.Price!, paid)))
             .Where(x => x.Gap is not null)
             .OrderByDescending(x => x.Gap!.Percent)
-            .Select(x => new Candidate(habit, food, x.Market, x.Price, x.Gap!, rhythm,
-                Math.Min(MaxPacks, packs - AtHome(atHome, x.Price.Pack!))))
-            .FirstOrDefault(c => c.Packs > 1);
+            .Select(x => Ahead(habit, days, today, atHome, x.Price.Pack!) is var (packs, rhythm)
+                ? new Candidate(habit, food, x.Market, x.Price, x.Gap!, rhythm, Math.Min(MaxPacks, packs))
+                : null)
+            .FirstOrDefault(c => c?.Packs > 1);
     }
 
-    /// <summary>Whole packs still at home; a row without a usable amount counts as one.</summary>
-    private static int AtHome(PantryItem? row, PackSize pack)
+    /// <summary>
+    /// Packs that make sense beside what is at home: what somebody counted there, else what the purchases say, and
+    /// then a row without a usable amount stands for at least one.
+    /// </summary>
+    private static (int Packs, int Rhythm)? Ahead(BuyingHabit habit, int days, DateOnly today, PantryItem? row, PackSize pack)
     {
-        if (row is null)
+        var sizes = row?.Amounts.Select(a => PackSize.OfLine(a.Amount, a.Unit)).ToList() ?? [];
+        if (sizes.Count > 0 && sizes.TrueForAll(s => s?.Unit == pack.Unit))
         {
-            return 0;
+            return BuyingHabits.Ahead(habit, days, today, (int)(sizes.Sum(s => s!.Amount) / pack.Amount));
         }
 
-        var sizes = row.Amounts.Select(a => PackSize.OfLine(a.Amount, a.Unit)).ToList();
-        return sizes.Count > 0 && sizes.TrueForAll(s => s?.Unit == pack.Unit) ? (int)(sizes.Sum(s => s!.Amount) / pack.Amount) : 1;
+        var bought = BuyingHabits.Ahead(habit, days, today);
+        return row is not null && BuyingHabits.Ahead(habit, days, today, 1) is { } one && one.Packs < bought?.Packs ? one : bought;
     }
 
     /// <summary>As many packs as the limits leave room for; fewer than two are no stock.</summary>
-    private static StockSuggestion? Fit(Candidate candidate, ref BorderRoom room)
+    private static StockSuggestion? Fit(Candidate candidate, FinalPrices final, ref BorderRoom room)
     {
         var (habit, food, market, price, gap, rhythm, most) = candidate;
         for (var packs = most; packs > 1; packs--)
         {
             var size = price.Pack! with { Amount = price.Pack.Amount * packs };
             var (amount, unit) = StockSuggestion.Shown(size);
-            var text = unit is null ? size.Invariant() : string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{amount} {unit}");
+            var text = string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{amount} {unit}").TrimEnd();
+            var line = new ShoppingLine(habit.Key, habit.Name, text, [], [], false, [], false, Department: habit.Department);
+            // Counted in pieces, nobody knows how much of an allowance it takes.
             var trial = room.Copy();
-            if (trial.Take(new ShoppingLine(habit.Key, habit.Name, text, [], [], false, [], false, Department: habit.Department), market, null, price))
+            if (!(unit is null && final.GroupOf(line) is not null) && trial.Take(line, market, null, price))
             {
                 room = trial;
                 return new StockSuggestion(habit.Key, habit.Name, habit.Department, market, packs, size, Math.Max(1, rhythm * packs / 7), food.Freeze, gap);

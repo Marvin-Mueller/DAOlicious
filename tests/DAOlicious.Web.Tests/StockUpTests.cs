@@ -63,11 +63,59 @@ public sealed class StockUpTests
         Assert.Empty(For("Reis", 2m, 4m, Kilo, open: [Line("") with { MarketId = Swiss.Id }]));
     }
 
+    [Fact]
+    public void PacksInPieces_CountInTheSum_ButNotAgainstAnAllowance()
+    {
+        var two = new PackSize(2, PackSize.Pieces);
+        Assert.Empty(For("Rindssteak", 5m, 10m, two));
+        Assert.Equal(6, Assert.Single(For("Kakao", 5m, 10m, two)).Packs);
+        // Alone, 150 francs are about 173 euros: four packs of 40 fit, a fifth does not.
+        Assert.Equal(4, Assert.Single(For("Kakao", 40m, 80m, two)).Packs);
+    }
+
+    [Fact]
+    public void AHomePriceWithoutAPack_ComparesWithNothing() =>
+        Assert.Empty(For("Reis", 2m, 9m, Kilo, homePack: new PackSize(1, PackSize.Pieces)));
+
+    [Fact]
+    public void ALineARecipeNeeds_StaysAsItIs() =>
+        Assert.Empty(For("Reis", 2m, 4m, Kilo, open: [Line("") with { Recipes = ["Demo"] }]));
+
     [Theory]
     [InlineData("Basmatireis", "rice-pasta")]
     [InlineData("Weissmehl", "flour-oats")]
     [InlineData("Rindshackfleisch", "mince")]
     [InlineData("Pouletbrust", "poultry")]
+    [InlineData("Rindsfilet", "meat")]
+    [InlineData("Schweinebraten", "meat")]
+    [InlineData("Kalbsschnitzel", "meat")]
+    [InlineData("Rumpsteak", "meat")]
+    [InlineData("Entrecôte", "meat")]
+    [InlineData("Lammkotelett", "meat")]
+    [InlineData("Rinderhüftsteak", "meat")]
+    [InlineData("Poulet", "poultry")]
+    [InlineData("Eglifilet", null)]
+    [InlineData("Felchenfilet", null)]
+    [InlineData("Matjesfilet", null)]
+    [InlineData("Thonfilet", null)]
+    [InlineData("Thunfilet", null)]
+    [InlineData("Thonsteak", null)]
+    [InlineData("Tuna Steak", null)]
+    [InlineData("Tilapiafilet", null)]
+    [InlineData("Doradenfilet", null)]
+    [InlineData("Saiblingsfilet", null)]
+    [InlineData("Heilbuttfilet", null)]
+    [InlineData("Seezungenfilet", null)]
+    [InlineData("Filet (Egli)", null)]
+    [InlineData("Filet", null)]
+    [InlineData("Steak", null)]
+    [InlineData("Planted Steak", null)]
+    [InlineData("Blumenkohlschnitzel", null)]
+    [InlineData("Sauerbraten", null)]
+    [InlineData("Hackbraten", null)]
+    [InlineData("Rumpsteak mariniert", null)]
+    [InlineData("Hähnchenschenkel mariniert", null)]
+    [InlineData("Rindsfilet im Teig", null)]
     [InlineData("Milchreis gekocht", null)]
     [InlineData("Veganes Hackfleisch", null)]
     [InlineData("Lachssteak", null)]
@@ -89,12 +137,12 @@ public sealed class StockUpTests
 
     private static IReadOnlyList<StockSuggestion> For(
         string name, decimal there, decimal? here, PackSize? pack, int people = 1, IReadOnlyList<Market>? trip = null,
-        IReadOnlyList<PantryItem>? pantry = null, IReadOnlyList<ShoppingLine>? open = null)
+        IReadOnlyList<PantryItem>? pantry = null, IReadOnlyList<ShoppingLine>? open = null, PackSize? homePack = null)
     {
         int[] weeks = [-28, -21, -14, -7];
         var habits = weeks.Aggregate<int, IReadOnlyList<BuyingHabit>>(
             [], (all, d) => BuyingHabits.Buy(all, ShoppingList.KeyOf(name), name, "pantry", own: true, Today.AddDays(d)));
-        PaidPrice[] paid = here is { } home ? [Paid(name, there, German, pack), Paid(name, home, Swiss, pack)] : [Paid(name, there, German, pack)];
+        PaidPrice[] paid = here is { } home ? [Paid(name, there, German, pack), Paid(name, home, Swiss, homePack ?? pack)] : [Paid(name, there, German, pack)];
         var prices = new Dictionary<string, IReadOnlyList<PaidPrice>> { [ShoppingPriceStore.Key(name)] = paid };
         var final = new FinalPrices(MarketCountry.Switzerland, [German, Swiss], null, new BorderParty([], people, people), Today);
         return StockUp.For(habits, open ?? [], pantry ?? [], trip ?? [German], prices, final, StockFoods.Default, Today);

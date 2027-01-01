@@ -142,7 +142,7 @@ public static class BuyingHabits
 
             var own = h.Bought.Last(p => p.Own);
             var heldBack = pantry.Any(p => p.Key == key) || h.Bought[^1].Day > own.Day;
-            var usual = h.Paused > own.Day ? h.Paused.Value.AddDays(rhythm) : own.Day.AddDays(rhythm * own.Packs);
+            var usual = h.Paused > own.Day ? h.Paused.Value.AddDays(rhythm) : own.Day.AddDays(Usual(own, rhythm));
             return h with { Offered = new Offer(today, heldBack ? Math.Max(0, today.DayNumber - usual.DayNumber) : 0) };
         }));
     }
@@ -175,7 +175,7 @@ public static class BuyingHabits
             return null;
         }
 
-        int[] gaps = [.. own.Zip(own.Skip(1), (a, b) => (b.Day.DayNumber - a.Day.DayNumber + b.Shift) / a.Packs).Order()];
+        int[] gaps = [.. own.Zip(own.Skip(1), (a, b) => (b.Day.DayNumber - a.Day.DayNumber + b.Shift - Carried(a)) / a.Packs).Order()];
         var usual = gaps[gaps.Length / 2];
         var slack = Math.Max(2, usual * 0.4);
         return usual is >= ShortestRhythm and <= LongestRhythm && gaps.Count(g => Math.Abs(g - usual) > slack) <= gaps.Length / 4
@@ -227,18 +227,32 @@ public static class BuyingHabits
 
     /// <summary>
     /// How many more packs make sense when stocking up: as many gaps as fit into <paramref name="days"/>, without what
-    /// earlier purchases still last for. Null while no rhythm shows, the habit has ended or the item was just taken off the list.
+    /// is still there: <paramref name="atHome"/> packs when somebody counted them, else what earlier purchases last for. Null while no rhythm shows, the habit has ended or the item was just taken off the list.
     /// </summary>
-    public static (int Packs, int Rhythm)? Ahead(BuyingHabit habit, int days, DateOnly today)
+    public static (int Packs, int Rhythm)? Ahead(BuyingHabit habit, int days, DateOnly today, int? atHome = null)
     {
         ArgumentNullException.ThrowIfNull(habit);
         return Rhythm(habit) is { } rhythm && !HasEnded(habit, rhythm, today) && !(habit.Paused?.AddDays(rhythm) > today)
-            ? ((days - Math.Max(0, Lasts(habit, rhythm).DayNumber - today.DayNumber - rhythm)) / rhythm, rhythm)
+            ? (Math.Max(0, days - (atHome * rhythm ?? Math.Max(0, Lasts(habit, rhythm).DayNumber - today.DayNumber))) / rhythm, rhythm)
             : null;
     }
 
-    /// <summary>The day everything bought so far is probably used up.</summary>
-    private static DateOnly Lasts(BuyingHabit habit, int rhythm) => habit.Bought.Max(p => p.Day.AddDays(rhythm * p.Packs));
+    /// <summary>
+    /// The day everything bought so far is probably used up. A stock adds to what is left; a single purchase before
+    /// that day more likely means it ran out early, so it adds nothing.
+    /// </summary>
+    private static DateOnly Lasts(BuyingHabit habit, int rhythm) => habit.Bought.Aggregate(DateOnly.MinValue, (until, p) =>
+    {
+        var start = p.Packs > 1 && until > p.Day ? until : p.Day;
+        var end = start.AddDays(rhythm * p.Packs);
+        return end > until ? end : until;
+    });
+
+    /// <summary>Days of supply that were still there when a stock was bought; its shift says so.</summary>
+    private static int Carried(Purchase purchase) => purchase.Packs > 1 ? Math.Max(0, purchase.Shift) : 0;
+
+    /// <summary>Days from this purchase to the next one at the usual pace.</summary>
+    private static int Usual(Purchase purchase, int rhythm) => (rhythm * purchase.Packs) + Carried(purchase);
 
     /// <summary>Three gaps without a purchase: the household buys it no more.</summary>
     private static bool HasEnded(BuyingHabit habit, int rhythm, DateOnly today) =>
@@ -259,7 +273,7 @@ public static class BuyingHabits
         // An older receipt splits the gap of the next purchase, so its shift no longer fits.
         var next = before.FirstOrDefault(p => p.Own && p.Day > day);
         List<Purchase> all = [.. before.Select(p => own && p == next ? p with { Shift = 0 } : p),
-            new Purchase(day, own, own && next is null ? ShiftOf(habit, day) : 0, Packs: packs)];
+            new Purchase(day, own, own && next is null ? ShiftOf(habit, day, packs) : 0, Packs: packs)];
         return [.. all.Where(p => p.Own).OrderBy(p => p.Day).TakeLast(KeptPurchases)
             .Concat(all.Where(p => !p.Own).OrderBy(p => p.Day).TakeLast(1)).OrderBy(p => p.Day)];
     }
@@ -268,10 +282,21 @@ public static class BuyingHabits
     /// How far the app's offer moved a purchase on <paramref name="day"/>. Bought early because the
     /// line was already there: the usual gap counts. Held back: the days the app waited do not
     /// count, nor those until the next trip. Without an offer the gap counts as it is, so a
-    /// household that buys more often than before still shortens its rhythm.
+    /// household that buys more often than before still shortens its rhythm. A stock is bought when the
+    /// trip is, not when the item runs out, so what was left then does not count either.
     /// </summary>
-    private static int ShiftOf(BuyingHabit habit, DateOnly day)
+    private static int ShiftOf(BuyingHabit habit, DateOnly day, int packs)
     {
+        if (packs > 1 && Rhythm(habit) is { } pace)
+        {
+            var before = habit.Bought.Last(p => p.Own);
+            var left = Math.Min(Lasts(habit, pace).DayNumber, before.Day.DayNumber + Usual(before, pace)) - day.DayNumber;
+            if (left > 0)
+            {
+                return left;
+            }
+        }
+
         if (habit.Offered is not { } offer || offer.Day > day || habit.Paused >= offer.Day || Rhythm(habit) is not { } rhythm)
         {
             return 0;
@@ -281,7 +306,7 @@ public static class BuyingHabits
         var gap = day.DayNumber - last.Day.DayNumber;
         var open = day.DayNumber - offer.Day.DayNumber;
         var waited = offer.Late == 0 ? 0 : offer.Late + (open <= rhythm ? open : 0);
-        return Math.Max(rhythm * last.Packs, gap - waited) - gap;
+        return Math.Max(Usual(last, rhythm), gap - waited) - gap;
     }
 
     private static bool IsStopped(BuyingHabit habit) => habit.Declined >= MaxDeclined;

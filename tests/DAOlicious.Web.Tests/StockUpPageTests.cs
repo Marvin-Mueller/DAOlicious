@@ -67,8 +67,28 @@ public sealed class StockUpPageTests : IDisposable
         var line = Assert.Single(_list.GetAll(), e => StockBatch.Packs(e) == 6);
         Assert.Equal((6, "kg", German.Id), (line.Amount, line.Unit, line.MarketId));
 
+        Assert.Contains("≥ 12,00 €", await Text(client), StringComparison.Ordinal);
+
         _list.Toggle(ShoppingList.KeyOf("Reis"));
         Assert.Equal(6, Assert.Single(Home.Habits.All()).Bought[^1].Packs);
+    }
+
+    [Fact]
+    public async Task AnOpenLine_BecomesTheStock_AndALaterPurchaseIsASingleOne()
+    {
+        var client = _factory.CreateClient();
+        _ = _list.AddOwn("Reis");
+        _ = _list.AddOwn("Reis");
+        _list.ChooseTrip(German.Id);
+        using var taken = await client.PostFormAsync(ShoppingEndpoints.PagePath, StockUpEndpoints.Path, [new("key", ShoppingList.KeyOf("Reis"))]);
+        var line = Assert.Single(_list.GetAll(), e => e.Name == "Reis");
+        Assert.Equal((6, "kg"), (line.Amount, line.Unit));
+        _list.Toggle(ShoppingList.KeyOf("Reis"));
+
+        // The ticked stock is still on the list when a receipt of a later day names the item again.
+        _ = _list.AddOwn("Reis");
+        _ = _list.NoteBought(["Reis"], DateOnly.FromDateTime(DateTime.UtcNow).AddDays(10));
+        Assert.Equal([6, 1], Assert.Single(Home.Habits.All()).Bought.TakeLast(2).Select(p => p.Packs));
     }
 
     private static async Task<string> Text(HttpClient client) =>

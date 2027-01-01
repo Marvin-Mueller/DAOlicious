@@ -81,10 +81,26 @@ public sealed class BuyingHabitsTests
         }
     }
 
+    [Fact]
+    public void AStockOnAStock_AddsUp_AndKeepsTheRhythm()
+    {
+        var habits = Bought(0, 7, 14, 21);
+        foreach (var day in (int[])[24, 38, 52])
+        {
+            habits = BuyingHabits.Buy(habits, Key, "Hafermilch", "dairy", own: true, Day(day), packs: 4);
+            Assert.Equal(7, BuyingHabits.Rhythm(Assert.Single(habits)));
+        }
+
+        // Used up after 28 days and three times four weeks.
+        Assert.False(IsDue(habits, 110));
+        Assert.True(IsDue(habits, 111));
+        Assert.Equal(7, BuyingHabits.Rhythm(Assert.Single(BuyingHabits.Buy(habits, Key, "Hafermilch", "dairy", own: true, Day(112)))));
+    }
+
     [Theory]
     [InlineData(28, 60, 8)]
-    [InlineData(21, 60, 8)]
-    [InlineData(22, 30, 4)]
+    [InlineData(21, 60, 7)] // what was just bought counts
+    [InlineData(22, 30, 3)]
     [InlineData(43, 60, null)] // the habit has ended
     public void Ahead_CountsTheGapsThatFit(int day, int days, int? packs) =>
         Assert.Equal(packs, BuyingHabits.Ahead(Assert.Single(Bought(0, 7, 14, 21)), days, Day(day))?.Packs);
@@ -93,7 +109,8 @@ public sealed class BuyingHabitsTests
     public void Ahead_LeavesOutWhatAStockStillCovers_AndWhatWasJustTurnedDown()
     {
         var stocked = Assert.Single(BuyingHabits.Buy(Bought(0, 7, 14, 21), Key, "Hafermilch", "dairy", own: true, Day(28), packs: 6));
-        Assert.Equal(3, BuyingHabits.Ahead(stocked, 60, Day(28))?.Packs);
+        Assert.Equal(2, BuyingHabits.Ahead(stocked, 60, Day(28))?.Packs);
+        Assert.Equal(7, BuyingHabits.Ahead(stocked, 60, Day(28), atHome: 1)?.Packs); // counted at home: that wins
         Assert.Null(BuyingHabits.Ahead(Assert.Single(BuyingHabits.Decline(Bought(0, 7, 14, 21), Key, offered: false, Day(28))), 60, Day(30)));
     }
 

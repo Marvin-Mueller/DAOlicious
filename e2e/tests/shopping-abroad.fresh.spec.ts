@@ -402,7 +402,13 @@ test('Shopping abroad: what is bought every week and keeps long is suggested in 
   await expect(stock.locator('.shop-suggest__item')).toHaveCount(1);
   await afterPost(page, () => mince.getByRole('button', { name: /Übernehmen/ }).click());
   await expect(stock).toHaveCount(0);
-  await expect(page.locator('.shop-item', { hasText: item }).first()).toContainText(/6\skg/);
+  await expect(page.locator('.shop-item', { hasText: item })).toHaveCount(1);
+  await expect(page.locator('.shop-item', { hasText: item })).toContainText(/6\skg/);
+  // All packs count: six kilos of rice at 2 and two packs of meat at 5 euros.
+  await expect(page.locator('button.abroad')).toContainText(/22\.00\s€/);
+  await page.locator('button.abroad').click();
+  await expect(page.locator('#shop-abroad .share-row', { hasText: 'Fleisch' }).first()).not.toContainText('ohne Gewicht');
+  await page.keyboard.press('Escape');
 
   for (const name of [item, meat]) await tickLine(page, name);
   await unfoldTrip(page);
