@@ -126,6 +126,7 @@ class AnswerStream:
     def __init__(self, response: http.client.HTTPResponse) -> None:
         self._blocks: dict[int, SimpleNamespace] = {}
         self._stop_reason: str | None = None
+        self._usage: dict[str, int] = {}
         self._ended = False
         self.text_stream = self._pieces(response)
 
@@ -136,7 +137,8 @@ class AnswerStream:
         if not self._ended:
             raise ClaudeError("the answer broke off")
         blocks = [self._blocks[index] for index in sorted(self._blocks)]
-        return SimpleNamespace(stop_reason=self._stop_reason, content=blocks)
+        usage = SimpleNamespace(**self._usage)
+        return SimpleNamespace(stop_reason=self._stop_reason, content=blocks, usage=usage)
 
     def _pieces(self, response: http.client.HTTPResponse) -> Iterator[str]:
         try:
@@ -151,6 +153,8 @@ class AnswerStream:
     def _take(self, event: dict[str, Any]) -> str:
         """Note one event and return the text it adds; kinds that are not known mean nothing."""
         match event["type"]:
+            case "message_start":
+                self._usage |= event["message"].get("usage") or {}
             case "content_block_start":
                 self._blocks[event["index"]] = SimpleNamespace(**event["content_block"])
             case "content_block_delta" if event["delta"]["type"] == "text_delta":
@@ -159,6 +163,7 @@ class AnswerStream:
                 return text
             case "message_delta":
                 self._stop_reason = event["delta"]["stop_reason"]
+                self._usage |= event.get("usage") or {}
             case "message_stop":
                 self._ended = True
             case "error":
