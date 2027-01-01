@@ -3,6 +3,7 @@
 @using DAOlicious.Web.Recipes
 @inject CookbookStore Books
 @inject MenuDesignStore Designs
+@inject DAOlicious.Data.IRecipeQuery Recipes
 
 @* The way to the printed cookbook from the recipe list, with the book's real cover (docs/features/printed-cookbook.md). *@
 <PlaceCard Href="@DAOlicious.Web.Components.Pages.CookbookPage.PagePath" Title="@_title" Meta="@T["Cookbook.Card"]" Tour="cookbook" TestId="cookbook-card">
@@ -14,7 +15,7 @@
 </PlaceCard>
 
 @code {
-    /// <summary>The loaded recipe list, which holds the cover's photo; null shows a cover without one.</summary>
+    /// <summary>The loaded recipe list, which the cover's photo is looked up in; null shows a cover without one.</summary>
     [Parameter] public RecipeListSource? Source { get; set; }
 
     private Cookbook _book = new();
@@ -26,7 +27,7 @@
     {
         _book = Books.Get();
         _title = _book.Title ?? T["Cookbook.Name.Default"];
-        _photo = Source is null ? null : CookbookBuilder.CoverPhoto(_book, Source);
+        _photo = Source is null ? null : CookbookBuilder.CoverPhoto(_book, Source, Recipes, T.Language.Content);
         _design = _book.DesignFrom(Designs.GetAll(), _photo is not null);
     }
 }

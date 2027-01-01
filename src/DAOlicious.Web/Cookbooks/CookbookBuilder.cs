@@ -53,16 +53,25 @@ public sealed class CookbookBuilder(CookbookStore books, RecipeExtrasStore extra
     }
 
     /// <summary>
-    /// The photo on the cover, out of a recipe list that is loaded anyway: building the book reads and rates every favourite. A
-    /// list that hides unsuitable recipes cannot show one of them here, the book still prints it.
+    /// The photo on the cover, out of a recipe list that is loaded anyway: building the book reads and rates every favourite.
+    /// The favourites that list hides as unsuitable are read one by one, because the book prints them too.
     /// </summary>
     /// <param name="book">The book as it is set up.</param>
     /// <param name="source">The loaded list.</param>
-    public static string? CoverPhoto(Cookbook book, RecipeListSource source)
+    /// <param name="recipes">Where the hidden favourites are read.</param>
+    /// <param name="language">The reader's language, which decides the order.</param>
+    public static string? CoverPhoto(Cookbook book, RecipeListSource source, IRecipeQuery recipes, ContentLanguage language)
     {
         ArgumentNullException.ThrowIfNull(book);
         ArgumentNullException.ThrowIfNull(source);
-        var photos = Favourites(book, source)
+        ArgumentNullException.ThrowIfNull(recipes);
+        var listed = source.Recipes.Select(r => r.Id).ToHashSet(StringComparer.Ordinal);
+        var hidden = source.Extras
+            .Where(e => e.Value is { Favorite: true, DeletedAt: null } && !listed.Contains(e.Key) && book.LeftOut?.Contains(e.Key, StringComparer.Ordinal) != true)
+            .Select(e => recipes.GetById(e.Key, language))
+            .OfType<RecipeDetail>()
+            .Select(r => new RecipeListItem(r.Id, r.Title, r.SourceUrl, r.Verdict, r.HasUnfixableCore, [], ImagePath: r.ImagePath, Tags: r.Tags));
+        var photos = Favourites(book, source with { Recipes = [.. source.Recipes, .. hidden] })
             .Where(f => book.LeftOut?.Contains(f.Item.Id, StringComparer.Ordinal) != true && MayBeGiven(book, f))
             .Take(PrintedCookbook.MaxRecipes)
             .Select(f => (f.Item.Id, Photo: PhotoOf(f.Item.ImagePath, f.Extras, book.Gift && IsForeign(f.Item.SourceUrl, f.Extras))))

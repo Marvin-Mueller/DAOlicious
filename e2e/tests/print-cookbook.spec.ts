@@ -41,6 +41,25 @@ test('A favourite becomes a cookbook, to keep or to give away', async ({ page },
   await expect(sheets).toContainText('Kein medizinisches Versprechen');
   await expectNoHorizontalScroll(page);
 
+  // A dark photo is worked on as on a recipe, but the cover keeps its large picture and the name at the bottom.
+  const shape = (dark: boolean) => page.getByTestId('cookbook-cover').evaluate((cover, on) => {
+    const sheet = cover.cloneNode(true) as HTMLElement;
+    sheet.querySelector('.menu-paper__art, .menu-paper__photo')?.remove();
+    sheet.className = `menu-paper menu-cover cookbook-cover menu-paper--photo${on ? ' menu-paper--dark' : ''}`;
+    const photo = document.createElement('div');
+    photo.className = 'menu-paper__photo';
+    sheet.prepend(photo);
+    cover.after(sheet);
+    const main = sheet.querySelector('.menu-paper__main')!;
+    const gap = sheet.getBoundingClientRect().bottom - main.getBoundingClientRect().bottom;
+    const height = getComputedStyle(photo).maxHeight;
+    sheet.remove();
+    return { height, gap: Math.round(gap) };
+  }, dark);
+  const light = await shape(false);
+  expect(light.gap).toBe(0);
+  expect(await shape(true)).toEqual(light);
+
   // Bound by a printer: the PDF, a warning about what the printer reads, and where to order.
   await orderBook(page);
   await expect(page.getByText(privacy)).toBeVisible();

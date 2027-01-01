@@ -99,11 +99,20 @@ public sealed class CookbookPageTests : IDisposable
     }
 
     [Theory]
-    [InlineData(false, null, SourcePhoto)]
-    [InlineData(true, null, OwnPhoto)]
-    [InlineData(true, "suppe", SourcePhoto)]
-    public async Task CardInTheRecipeList_ShowsTheBooksOwnCover(bool ownPhoto, string? cover, string shown)
+    [InlineData(false, null, false, SourcePhoto)]
+    [InlineData(true, null, false, OwnPhoto)]
+    [InlineData(true, "suppe", false, SourcePhoto)]
+    [InlineData(false, null, true, SourcePhoto)]
+    [InlineData(true, "suppe", true, SourcePhoto)]
+    public async Task CardInTheRecipeList_ShowsTheBooksOwnCover(bool ownPhoto, string? cover, bool hiddenInTheList, string shown)
     {
+        if (hiddenInTheList)
+        {
+            _query.HidesRed = true;
+            var soup = _query.Items.FindIndex(r => r.Id == "suppe");
+            _query.Items[soup] = _query.Items[soup] with { Verdict = Verdict.Red };
+        }
+
         if (ownPhoto)
         {
             _extras.AddPhotos("gratin", [Path.GetFileName(OwnPhoto)]);
@@ -126,10 +135,14 @@ public sealed class CookbookPageTests : IDisposable
     public void CoverPhoto_OfAGift_IsNeverSomeoneElsesPicture()
     {
         var source = new RecipeListSource(_query.Items, _extras.GetAll());
+        string? CoverPhoto(Cookbook book)
+        {
+            return CookbookBuilder.CoverPhoto(book, source, _query, ContentLanguage.Original);
+        }
 
-        Assert.Equal(SourcePhoto, CookbookBuilder.CoverPhoto(new Cookbook(), source));
-        Assert.Null(CookbookBuilder.CoverPhoto(new Cookbook(Gift: true), source));
-        Assert.Null(CookbookBuilder.CoverPhoto(new Cookbook(LeftOut: ["suppe"], Cover: "suppe"), source));
+        Assert.Equal(SourcePhoto, CoverPhoto(new Cookbook()));
+        Assert.Null(CoverPhoto(new Cookbook(Gift: true)));
+        Assert.Null(CoverPhoto(new Cookbook(LeftOut: ["suppe"], Cover: "suppe")));
     }
 
     [Fact]

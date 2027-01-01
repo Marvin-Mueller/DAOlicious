@@ -212,7 +212,7 @@ else if (_meals.Count == 0 && !_loadError)
                 <button type="button" class="plan-day__dinner" popovertarget="@PlanDayAdd.SheetIdOf(day)" aria-haspopup="dialog" data-tour="plan-dinner"><Icon Name="plus" />@T["Plan.Meal.Dinner"]</button>
             }
             <div class="plan-day__actions">
-                @if (MenuTile.Fits(meals) && _occasions.All(o => o.Occasion.Day != day))
+                @if (MenuTile.Fits(meals) && _occasions.All(o => o.Occasion.Day != day || o.Courses.Count == 0))
                 {
                     <MenuTile Day="day" Meals="meals" />
                 }

@@ -2,11 +2,11 @@
 @using DAOlicious.Web.Planning
 
 @* The way from the week to a printed menu (docs/features/menu-booklet.md), shown as that menu itself, small. *@
-<a href="@_href" class="btn btn--quiet btn--sm menu-tile" aria-label="@T["Booklet.Card.Label", View?.Occasion.Name ?? PlanDates.Weekday(Day, T)]" data-testid="menu-tile">
+<a href="@_href" class="btn btn--quiet btn--sm menu-tile" aria-label="@(View is { } named ? T["Booklet.Card.Label", named.Occasion.Name] : T["Booklet.Day.Label", PlanDates.Weekday(Day, T)])" data-testid="menu-tile">
     <span class="cover-tile @_design.Css" aria-hidden="true">
         <MenuCover Preview="true" Booklet="_booklet" Title="@_title" Dates="@MenuText.Dates(_range, T)" Occasion="View?.Occasion" Art="@_design.Art" />
     </span>
-    @T["Booklet.Card"]
+    @(View is null ? T["Booklet.Day"] : T["Booklet.Card"])
 </a>
 
 @code {

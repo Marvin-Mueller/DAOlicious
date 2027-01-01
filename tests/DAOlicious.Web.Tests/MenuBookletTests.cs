@@ -131,8 +131,14 @@ public sealed partial class MealPlanEndpointsTests
         Assert.Contains(Days(0, 0), tile, StringComparison.Ordinal);
         Assert.Contains("Gurkensalat", tile, StringComparison.Ordinal);
         Assert.Contains("Mittagssuppe", tile, StringComparison.Ordinal);
+        Assert.Contains("aria-label=\"Menü für ", tile, StringComparison.Ordinal);
 
-        var occasion = new OccasionStore(new HouseholdFolder(_dir)).Set(_today, MealSlot.Dinner, "Geburtstag", new TimeOnly(18, 30), _today)!;
+        // A name for a meal without a dish has no card of its own, so the day keeps its menu.
+        var occasions = new OccasionStore(new HouseholdFolder(_dir));
+        _ = occasions.Set(_today, MealSlot.Breakfast, "Brunch", new TimeOnly(10, 0), _today);
+        Assert.Contains(Days(0, 0), MenuTile(await WeekPage()), StringComparison.Ordinal);
+
+        var occasion = occasions.Set(_today, MealSlot.Dinner, "Geburtstag", new TimeOnly(18, 30), _today)!;
         var week = await WeekPage();
         tile = MenuTile(week);
         Assert.Equal(1, Count(week, "data-testid=\"menu-tile\""));
