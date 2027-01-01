@@ -981,6 +981,8 @@
   "People.UpTo.More": "{0}: más",
   "People.UpTo.Hint": "Hasta esta cantidad por ración cuenta como tolerado. Déjalo vacío para cualquier cantidad.",
   "Plan.Add.Other": "Buscar otra receta",
+  "Plan.Dish.Likes": "Probablemente le gusta a {0}",
+  "Plan.Dish.New": "Nuevo para vosotros",
   "Plan.Shop": "Comprar",
   "Plan.Occasion.Add": "Ocasión",
   "Plan.Occasion.Add.Label": "Planificar una ocasión el {0}",

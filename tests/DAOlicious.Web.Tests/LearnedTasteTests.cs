@@ -5,7 +5,7 @@ using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>What the app learns about each person's taste, and what it must never read into it (docs/plans/learned-taste.md).</summary>
+/// <summary>What the app learns about each person's taste, and what it must never read into it (docs/features/learned-taste.md).</summary>
 public sealed class LearnedTasteTests
 {
     private const string Kim = "kim";
@@ -170,6 +170,22 @@ public sealed class LearnedTasteTests
         Assert.Equal((TasteStep.Open, TasteStep.Liked), (taste.ForTurn(Of("pilz-1"), 1), taste.ForTurn(Of("linse-1"), 1)));
         Assert.Equal((TasteStep.Liked, TasteStep.Liked), (taste.For(Of("pilz-1")), taste.For(Of("linse-1"))));
         Assert.Equal(TasteStep.Disliked, taste.ForTurn(Of("pilz-3"), 0));
+    }
+
+    [Fact]
+    public void WhyADishIsOffered_NamesWhoProbablyLikesIt_OrThatItIsNew()
+    {
+        var taste = Learn([Person(Kim), Person(Luca)],
+        [
+            Stars("pilz-1", (Kim, 5)), Stars("pilz-2", (Kim, 5)), Stars("pilz-3", (Kim, 5)),
+            Stars("linse-1", (Luca, 5)) with { Tried = [new TriedEntry(Kim, Tolerated: false, Day)] },
+        ]);
+
+        Assert.Equal([Kim], taste.LikedBy(Of("pilz-4")).Select(p => p.Id));
+        // Somebody did not tolerate it: no praise for it, however much another one likes it.
+        Assert.Empty(taste.LikedBy(Of("linse-1")));
+        Assert.Equal((true, false), (taste.IsNew(Of("huhn-1")), taste.IsNew(Of("pilz-1"))));
+        Assert.False(LearnedTaste.Nothing.IsNew(Of("huhn-1")));
     }
 
     [Fact]

@@ -3,7 +3,7 @@ using DAOlicious.Web.Recipes;
 namespace DAOlicious.Web.Planning;
 
 /// <summary>
-/// What each place wishes when people get a few dishes to choose from (docs/plans/learned-taste.md):
+/// What each place wishes when people get a few dishes to choose from (docs/features/learned-taste.md):
 /// the party's turns go round the places and on from day to day, and the last place is something new.
 /// </summary>
 public static class TasteChoice

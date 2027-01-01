@@ -49,7 +49,7 @@ public enum MealSlot
 /// </param>
 /// <param name="SwappedAway">
 /// Recipes that were exchanged for another dish on this meal, the latest last: a light sign for the
-/// learned taste (docs/plans/learned-taste.md). Goes with the meal, null when there are none.
+/// learned taste (docs/features/learned-taste.md). Goes with the meal, null when there are none.
 /// </param>
 public sealed record PlannedMeal(
     string Id,

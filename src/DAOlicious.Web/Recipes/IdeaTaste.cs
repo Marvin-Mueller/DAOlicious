@@ -2,7 +2,7 @@ namespace DAOlicious.Web.Recipes;
 
 /// <summary>
 /// What the start page's idea wishes among recipes that suit equally well
-/// (docs/plans/learned-taste.md): the people's turns go round, and every third recipe is one nobody
+/// (docs/features/learned-taste.md): the people's turns go round, and every third recipe is one nobody
 /// had yet. Pure: the day decides.
 /// </summary>
 public static class IdeaTaste

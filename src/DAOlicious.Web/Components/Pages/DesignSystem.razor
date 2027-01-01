@@ -103,6 +103,8 @@
     <h2 id="ds-taste" class="section__title">Gelernter Geschmack</h2>
     <p class="hint"><code>&lt;LearnedTasteField&gt;</code> (docs/features/rating.md): je klarer, desto größer; ein Tipp nimmt eine Zutat zurück, noch einer bringt sie wieder. Nie die Ampelfarben.</p>
     <LearnedTasteField Foods="_tasteFoods" />
+    <p class="hint"><code>&lt;OfferedWhy&gt;</code>: warum ein Gericht vorgeschlagen ist, am Ende seiner Zeile. Herz mit Gesichtern: schmeckt ihnen wahrscheinlich. Funkeln: hatte noch niemand.</p>
+    <p><OfferedWhy LikedBy="@([new("ds-a", "Alex", IntoleranceSettings.Default), new("ds-s", "Sam", IntoleranceSettings.Default)])" Several /> · <OfferedWhy New /></p>
 </section>
 
 <section class="section" aria-labelledby="ds-stars">

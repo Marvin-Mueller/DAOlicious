@@ -2,6 +2,8 @@ using System.Net;
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Planning;
+using DAOlicious.Web.Recipes;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DAOlicious.Web.Tests;
 
@@ -62,6 +64,22 @@ public sealed partial class MealPlanEndpointsTests
         Assert.DoesNotContain("Statt Linsencurry", WebUtility.HtmlDecode(await _client.GetStringAsync(swapped)), StringComparison.Ordinal);
         _ = await PostAsync(week, WeekSwapEndpoints.Path, back);
         Assert.Equal("Kichererbsen", Assert.Single(_plan.GetAll()).RecipeId);
+    }
+
+    [Fact]
+    public async Task ADaysDishes_SayWhoProbablyLikesThem_AndWhatIsNew()
+    {
+        foreach (var id in (string[])["Linsencurry", "Kartoffelgratin", "Kürbissuppe"])
+        {
+            SeedDinner(id);
+        }
+
+        _ = _factory.Services.GetRequiredService<RecipeExtrasStore>().SetRating("Linsencurry", _robin.Id, 5, _today);
+
+        var page = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri(MealPlanEndpoints.WeekUrl(_today), UriKind.Relative)));
+
+        Assert.Contains("Schmeckt wahrscheinlich Robin", page, StringComparison.Ordinal);
+        Assert.Contains("Neu für euch", page, StringComparison.Ordinal);
     }
 
     [Fact]

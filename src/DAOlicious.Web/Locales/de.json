@@ -981,6 +981,8 @@
   "People.UpTo.More": "{0}: mehr",
   "People.UpTo.Hint": "Bis zu dieser Menge pro Portion zählt es als verträglich. Leer lassen heißt: in jeder Menge.",
   "Plan.Add.Other": "Anderes Rezept suchen",
+  "Plan.Dish.Likes": "Schmeckt wahrscheinlich {0}",
+  "Plan.Dish.New": "Neu für euch",
   "Plan.Shop": "Einkaufen",
   "Plan.Occasion.Add": "Anlass",
   "Plan.Occasion.Add.Label": "Anlass am {0} planen",

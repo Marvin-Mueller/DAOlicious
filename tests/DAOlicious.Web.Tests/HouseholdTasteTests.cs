@@ -79,6 +79,21 @@ public sealed class HouseholdTasteTests : IDisposable
     }
 
     [Fact]
+    public void ManyExchanges_KeepTheDishTheyBeganWith_AndTheLatest()
+    {
+        Plan(-3, _luca.Id);
+        var id = _plan.GetAll()[0].Id;
+        for (var i = 1; i <= 15; i++)
+        {
+            Assert.True(_plan.Replace(id, $"dish-{i}", "Gericht", Today, swappedAway: true));
+        }
+
+        var away = _plan.GetAll()[0].SwappedAway!;
+
+        Assert.Equal(("pasta", "dish-6", "dish-14", 10), (away[0], away[1], away[^1], away.Count));
+    }
+
+    [Fact]
     public void AnExchangeTakenBack_LeavesNoSign()
     {
         Plan(-3, _luca.Id);

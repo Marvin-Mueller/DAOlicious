@@ -29,6 +29,7 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 - [knowledge-articles.md](knowledge-articles.md): articles with sources, linked from the reasons
 - [course-paths.md](course-paths.md): cooking course paths, progress from "Tolerated?"
 - [rating.md](rating.md): stars per person, never part of the traffic light
+- [learned-taste.md](learned-taste.md): what each person probably likes, learned from stars, repeats and votes; only orders
 
 **Recipes and cooking**
 - [our-version.md](our-version.md): the household's own text next to the original

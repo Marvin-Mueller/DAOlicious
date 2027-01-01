@@ -121,6 +121,8 @@ public partial class WeekPlanPage
     /// <summary>The finished week before the shopping day, when it is the shown one.</summary>
     private WeekProposal? _proposal;
 
+    private LearnedTaste _taste = LearnedTaste.Nothing;
+
     private void LoadPicks(FailSafeRecipeQuery recipes, IReadOnlyList<PlannedMeal> plan, ContentLanguage language)
     {
         List<DateOnly> days = [.. MealPlan.Days(_weekStart)
@@ -131,9 +133,10 @@ public partial class WeekPlanPage
         }
 
         var party = Audiences.Resolve(HttpContext);
+        _taste = Taste.For(party);
         var extras = Extras.GetAll();
         var (evaluated, planned) = PlanCandidates.For(recipes, extras, party.Settings, language, plan, _weekStart.AddDays(-1), _weekStart.AddDays(7));
-        _picks = DayPicks.For(evaluated, planned, extras, plan, days, WeekFillMode.For(extras, party.People, toChoose: true), Taste.For(party));
+        _picks = DayPicks.For(evaluated, planned, extras, plan, days, WeekFillMode.For(extras, party.People, toChoose: true), _taste);
     }
 
     /// <summary>Occasions of this week (docs/features/occasions.md): name, serving time, course per dish and the timeline.</summary>

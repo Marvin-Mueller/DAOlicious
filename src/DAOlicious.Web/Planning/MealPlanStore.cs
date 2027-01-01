@@ -230,8 +230,19 @@ public sealed class MealPlanStore(HouseholdFolder household)
             }
 
             var before = all[index];
-            List<string> away = [.. (before.SwappedAway ?? []).Append(swappedAway ? before.RecipeId : recipeId).Where(r => r != recipeId).Distinct().TakeLast(MaxSwappedAway)];
-            all[index] = MealPrep.CookFresh(before) with { RecipeId = recipeId, RecipeTitle = recipeTitle.Trim(), SwappedAway = away.Count > 0 ? away : null };
+            List<string> away = [.. (before.SwappedAway ?? []).Append(swappedAway ? before.RecipeId : recipeId).Where(r => r != recipeId).Distinct()];
+            all[index] = MealPrep.CookFresh(before) with
+            {
+                RecipeId = recipeId,
+                RecipeTitle = recipeTitle.Trim(),
+                SwappedAway = away.Count switch
+                {
+                    0 => null,
+                    // The first one is the dish the exchanges began with: it stays (WeekSwap.Next passes it over), one in between goes.
+                    > MaxSwappedAway => [away[0], .. away.TakeLast(MaxSwappedAway - 1)],
+                    _ => away,
+                },
+            };
             replaced = true;
         });
         return replaced;

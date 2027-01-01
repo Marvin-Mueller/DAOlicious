@@ -3,7 +3,7 @@ using DAOlicious.Domain;
 
 namespace DAOlicious.Web.Recipes;
 
-/// <summary>What the learned taste knows about a dish: stored names only (docs/plans/learned-taste.md).</summary>
+/// <summary>What the learned taste knows about a dish: stored names only (docs/features/learned-taste.md).</summary>
 /// <param name="Id">Recipe id.</param>
 /// <param name="Names">Canonical ingredient names.</param>
 /// <param name="Mains">The names among them that define the dish.</param>

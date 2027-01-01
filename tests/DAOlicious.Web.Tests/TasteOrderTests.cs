@@ -7,7 +7,7 @@ namespace DAOlicious.Web.Tests;
 
 /// <summary>
 /// Where the learned taste orders dishes that suit equally well: "Fill the week" and the recipe list
-/// (docs/plans/learned-taste.md, stage 2).
+/// (docs/features/learned-taste.md).
 /// </summary>
 public sealed class TasteOrderTests
 {
