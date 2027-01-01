@@ -92,22 +92,25 @@
                 @* Nothing can be added to a paid receipt, so one below the limit has no way to go. *@
                 if (shop is { Paid: true, Reached: false })
                 {
-                    <li class="share-row">
-                        <span class="share-row__name"><Icon Name="receipt" />@shop.Name</span>
-                        <span class="share-row__count">@T["Shopping.Abroad.Amount", Money(shop.Sum), "€"]</span>
+                    <li class="abroad__use">
+                        <div class="share-row">
+                            <span class="share-row__name"><Icon Name="receipt" />@shop.Name</span>
+                            <span class="share-row__count">@T["Shopping.Abroad.Amount", Money(shop.Sum), "€"]</span>
+                        </div>
                     </li>
-                    continue;
                 }
-
-                <li class="abroad__use" data-reached="@(shop.Reached ? "" : null)">
-                    <ShareRow Symbol="@(shop.Reached ? "check-strong" : "receipt")" Name="@shop.Name" Value="Share(shop)" Of="100" Roll="@($"abroad-shop-{shop.Id}")"
-                              Count="@(shop switch
-                              {
-                                  { Reached: false } => T["Shopping.Abroad.Of", Number(Math.Floor(shop.Sum)), Number(shop.Over!.Value), "€"],
-                                  { Paid: true } => T["Shopping.Abroad.Amount", Money(shop.Sum), "€"],
-                                  _ => T["Shopping.Abroad.Sum", Money(shop.Sum)],
-                              })" />
-                </li>
+                else
+                {
+                    <li class="abroad__use" data-reached="@(shop.Reached ? "" : null)">
+                        <ShareRow Symbol="@(shop.Reached ? "check-strong" : "receipt")" Name="@shop.Name" Value="Share(shop)" Of="100" Roll="@($"abroad-shop-{shop.Id}")"
+                                  Count="@(shop switch
+                                  {
+                                      { Reached: false } => T["Shopping.Abroad.Of", Number(Math.Floor(shop.Sum)), Number(shop.Over!.Value), "€"],
+                                      { Paid: true } => T["Shopping.Abroad.Amount", Money(shop.Sum), "€"],
+                                      _ => T["Shopping.Abroad.Sum", Money(shop.Sum)],
+                                  })" />
+                    </li>
+                }
             }
         </ul>
     }
