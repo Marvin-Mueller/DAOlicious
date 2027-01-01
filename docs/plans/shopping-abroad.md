@@ -1,6 +1,6 @@
 # Shopping abroad: allowances, export slips, stocking up
 
-> Stages 1, 2 and 2a are built. The other stages are open.
+> Stages 1, 2, 2a and 3a are built. The other stages are open.
 
 ## Problem
 Households near a border often shop on the other side. What they may bring home free of duty, from which
@@ -41,7 +41,8 @@ same sheet at any time. No new page.
 | 2a | Where to buy what by the real final price (2-3) | built |
 | 2c | The same by kind of food (2-4) | open |
 | 2b | Several purchases in a day: one total, each receipt above the slip's limit | open |
-| 3 | Export slips with deadline: open, stamped, redeemed | open |
+| 3a | Export slips by themselves from a receipt, with deadline: open, stamped, redeemed; what to take along; the question at the next receipt | built |
+| 3b | Reading the stamped slip with the round button, the digital slip, the reminder before leaving | open |
 | 4 | What to stock up on, how much and when | open |
 | 5 | Is the trip worth it, holidays abroad, cold chain | open |
 
@@ -117,19 +118,24 @@ No shop prices from the internet (`docs/product/rejected.md`).
 
 ### 3. Export slips
 The app cannot learn from customs what became of a slip.
-- **Open:** created by itself from a receipt above the limit at a market abroad.
-- **Stamped:** scan the slip with the round button, or one tap.
-- **Redeemed:** the refund on the next receipt of that shop, if real receipts turn out to name it
-  reliably (to be checked). Otherwise the receipt check asks in one line, only when slips of this
-  shop are open: "Redeemed?", all of them preselected, one tap, single ones can be left out. No answer leaves
-  them open, and the same receipt never asks twice.
+- **Open:** created by itself when a receipt above the limit from a market abroad is saved. What counts is the
+  printed total, without one the sum of the lines. The page after saving shows the slip with "Stamped" and
+  "No slip". Undoing the receipt in the history takes the slip along.
+- **Stamped:** one tap, a second tap takes it back (3b: scan the slip with the round button).
+- **Redeemed:** one tap, or the receipt check asks in one switch, only when older slips of this
+  shop are open: all of them are meant, single ones can be left out. No answer leaves
+  them open. Reading the refund off the receipt itself waits for real receipts that name it reliably.
 - **Expired:** after the deadline (goods must leave by the end of the third month after the month of
-  purchase) an unstamped slip closes by itself.
+  purchase, `months` in the rules) an unstamped slip is no longer shown. A stamped one stays: customs names no
+  deadline for redeeming it.
 - **Take along while planning, not in the shop:** in the shop it is too late, the slip lies at
-  home. As soon as a market with stamped slips is chosen for a trip or the trip is planned, "Take along"
-  stands on top with the slips and what they bring, an ID, and a cool bag when chilled food is
-  on the list. Each is ticked off when packed. If the day is known, the opt-in reminder may name it
-  before leaving. In the shop only a quiet line at the end says to redeem them at the till.
+  home. As soon as a market with stamped slips is on the trip, "Take along" shows
+  the slips, an ID, and a cool bag when chilled food is on the list, each a chip to tick. Once everything is packed or
+  the first line is ticked, only how to redeem is left. 3b: if the day is known, the opt-in reminder may name it
+  before leaving.
+- **On the list:** one line with a symbol per slip and what they bring back (the reduced VAT in the total, an estimate,
+  since some goods carry the higher rate and shops may keep a fee): the slips of the trip's shops, else those that
+  still need their stamp. Stamped slips for a trip that is not planned wait in the "⋯" menu.
 - **At the till or in cash?** Deducting old slips can pull the amount paid under the limit, and the new
   receipt may then earn no slip. The app says so only when it matters: the purchase is above the limit and
   would not be after the deduction. Then the safe way is cash or a separate payment, where the chain offers it.

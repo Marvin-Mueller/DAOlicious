@@ -7,11 +7,21 @@
    closing popover hides what it contains. *@
 <MoreSheet Id="@SheetId" Title="@Title" Label="@T["Plan.Meal.More", Title]" ButtonClass="plan-meal__more">
     <ul class="more-sheet__list plan-meal-more__list">
+        @if (CanSwap)
+        {
+            <li>
+                <form id="@SwapFormOf(Meal)" method="post" data-enhance data-close-sheet action="@WeekSwapEndpoints.Path">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="id" value="@Meal.Id" />
+                    <button data-day-bound type="submit" class="more-row" aria-label="@T["Plan.Swap.Label", Title]"><Icon Name="swap" /><span>@T["Plan.Swap"]</span></button>
+                </form>
+            </li>
+        }
         @if (CanMove)
         {
             <li>
                 <button type="button" class="more-row" popovertarget="@PlanMoveSheet.SheetIdOf(Meal)" data-more-then data-plan-move data-tour="@MoveTour"
-                        aria-label="@T["Plan.Move.Label", Title]"><Icon Name="swap" /><span>@T["Plan.Move.Row"]</span></button>
+                        aria-label="@T["Plan.Move.Label", Title]"><Icon Name="calendar" /><span>@T["Plan.Move.Row"]</span></button>
             </li>
         }
         @if (CookFresh)
@@ -57,6 +67,9 @@
     /// <summary>Not past: the dish can still move.</summary>
     [Parameter] public bool CanMove { get; set; }
 
+    /// <summary>Another dish can take its place (<see cref="WeekSwap.CanSwap"/>).</summary>
+    [Parameter] public bool CanSwap { get; set; }
+
     /// <summary>Eaten from an earlier cooking: offers cooking it fresh instead.</summary>
     [Parameter] public bool CookFresh { get; set; }
 
@@ -68,6 +81,9 @@
 
     /// <summary>Id of the dish's remove form, which the swipe uses too.</summary>
     public static string RemoveFormOf(PlannedMeal meal) => $"plan-remove-{meal.Id}";
+
+    /// <summary>Id of the dish's swap form, which the swipe uses too.</summary>
+    public static string SwapFormOf(PlannedMeal meal) => $"plan-swap-{meal.Id}";
 
     private string SheetId => $"plan-more-{Meal.Id}";
 }

@@ -78,6 +78,9 @@
     padding: var(--space-12) var(--space-4);
     text-align: center;
 }
+/* Only the drawing, part of a page with other content: less air around it. */
+.empty--picture { gap: var(--space-4); padding-block: var(--space-4); }
+.empty--picture > .empty-art, .empty--picture > .empty__logo { margin-bottom: 0; }
 .empty__title { font: var(--type-headline); }
 .empty__text { color: var(--color-text-2); max-width: 22rem; display: grid; gap: var(--space-2); }
 .empty__detail { font: var(--type-footnote); }

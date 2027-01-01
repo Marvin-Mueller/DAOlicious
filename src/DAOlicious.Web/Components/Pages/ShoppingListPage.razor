@@ -48,6 +48,7 @@
                         <li><a href="@PantryEndpoints.PagePath" class="more-row" data-more-close><Icon Name="home" /><span>@T["Pantry.Title"]</span></a></li>
                     }
                     <ShopAbroad Menu />
+                    <ShopSlips Menu />
                     <li><a href="@MarketEndpoints.PagePath" class="more-row" data-more-close><Icon Name="locate" /><span>@T["Markets.Title"]</span></a></li>
                 </ul>
             </MoreSheet>
@@ -75,6 +76,7 @@
             @CountLine()
         }
         <ShopAbroad />
+        <ShopSlips />
         @if (_lines.Count > 0)
         {
             <div id="shop-together" class="shop-head__together" data-tour="shop-together">
@@ -83,6 +85,7 @@
         }
     </div>
 }
+<ShopSlips Sheet />
 
 @* What the list is for: one row, the recipes behind it. *@
 @if (_recipes.Count > 0)
@@ -363,7 +366,7 @@ else
         else
         {
             @* Swipe right to tick (prototype): CSS scroll snap moves the row over the "done" underlay, js/swipe-rows.js submits. *@
-            <div class="shop-swipe" data-swipe-tick data-tour="shop-swipe">
+            <div class="swipe-act" data-swipe-tick data-tour="shop-swipe">
             @* Only a line someone typed in can go by itself; the others belong to a recipe. *@
             <SwipeRemove Form="@(IsOwn(line) ? ShopMoveAisle.RemoveForm : null)" Name="key" Value="@line.Key" Text="@T["Plan.Remove.Row"]">
             <div class="shop-row">
@@ -378,7 +381,7 @@ else
                 </button>
             </div>
             </SwipeRemove>
-            <span class="shop-swipe__under" aria-hidden="true"><Icon Name="check-strong" />@T["Shopping.Swipe.Done"]</span>
+            <span class="swipe-act__under" aria-hidden="true"><Icon Name="check-strong" />@T["Shopping.Swipe.Done"]</span>
             </div>
         }
     };

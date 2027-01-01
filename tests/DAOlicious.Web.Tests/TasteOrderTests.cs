@@ -135,14 +135,14 @@ public sealed class TasteOrderTests
     [Fact]
     public void Fill_NeverPutsALikedYellowDishBeforeAGreenOne()
     {
-        RecipeListItem[] recipes = [.. Recipes.Select(r => MainOf(r) == "pilz" ? r with { Verdict = Verdict.Yellow } : r)];
+        RecipeListItem[] recipes = [.. Recipes.Where(r => MainOf(r) == "pilz").Select(r => r with { Verdict = Verdict.Yellow }), .. Recipes.Where(r => r.Id is "lachs-1" or "linse-1")];
         var extras = Praise(Kim, "pilz");
         var taste = Learn([Person(Kim)], extras, recipes);
 
-        var week = WeekFill.Fill(recipes, extras, [], Monday, Monday, mode: WeekFillMode.Liked(extras, [Person(Kim)]), taste: new WeekFillTaste(taste, extras, Monday)).Picks;
+        var week = WeekFill.Fill(recipes, extras, [], Monday, Monday, mode: WeekFillMode.For(extras, [Person(Kim)]), taste: new WeekFillTaste(taste, extras, Monday)).Picks;
 
-        // "Surprise me" keeps the three liked Yellow ones; a Green one would come first, and there is none.
-        Assert.Equal(3, week.Count);
+        // Of the Yellow ones only the three liked may come, and only after both Green ones.
+        Assert.Equal([Verdict.Green, Verdict.Green, Verdict.Yellow, Verdict.Yellow, Verdict.Yellow], week.Select(p => p.Recipe.Verdict));
         Assert.DoesNotContain(Fill(taste, extras, recipes), p => p.Recipe.Verdict != Verdict.Green);
     }
 

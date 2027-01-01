@@ -202,6 +202,28 @@ public sealed class MealPlanStore(HouseholdFolder household)
         return move;
     }
 
+    /// <summary>
+    /// Puts another dish in the place of a planned one: same day, meal and party, cooked fresh.
+    /// False when the entry is gone or the meal has that dish already.
+    /// </summary>
+    public bool Replace(string? id, string recipeId, string recipeTitle, DateOnly today)
+    {
+        ArgumentNullException.ThrowIfNull(recipeTitle);
+        var replaced = false;
+        Change(today, all =>
+        {
+            var index = all.FindIndex(e => e.Id == id);
+            if (index < 0 || all.Exists(e => e.Day == all[index].Day && e.Meal == all[index].Meal && e.RecipeId == recipeId))
+            {
+                return;
+            }
+
+            all[index] = MealPrep.CookFresh(all[index]) with { RecipeId = recipeId, RecipeTitle = recipeTitle.Trim() };
+            replaced = true;
+        });
+        return replaced;
+    }
+
     /// <summary>Removes one entry.</summary>
     public void Remove(string? id, DateOnly today) => Change(today, all => _removed.Remove(all, id ?? "", e => e.Id == id));
 

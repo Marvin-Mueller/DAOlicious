@@ -1,10 +1,10 @@
 import { test, expect, expectNoHorizontalScroll, afterInstant } from './fixtures';
 
-// The culinary journey (docs/features/journey.md): from the week plan to the map, a continent
+// The culinary journey (docs/features/journey.md): from the recipe list to the map, a continent
 // opens, and a dish nobody has taken yet opens like any recipe.
-test('Week plan leads to the journey, a continent opens its dishes', async ({ page }) => {
-  await page.goto('/week');
-  await page.getByTestId('journey-row').click();
+test('The recipe list leads to the journey, a continent opens its dishes', async ({ page }) => {
+  await page.goto('/recipes');
+  await page.getByTestId('journey-card').click();
   await expect(page).toHaveURL(/\/journey$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Weltreise');
   await expect(page.getByRole('img', { name: /von 52 Ländern gekocht/ })).toBeVisible();

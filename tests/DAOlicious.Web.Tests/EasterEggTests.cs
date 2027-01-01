@@ -111,7 +111,7 @@ public sealed class EasterEggTests : IDisposable
         ];
 
         var first = Enumerable.Range(0, 40)
-            .Select(roll => WeekFill.Suggest(recipes, new Dictionary<string, RecipeExtras>(), [], MealPlan.WeekStart(Today), Today, mode: WeekFillMode.Dice($"{roll}"))[0].Recipe.Id)
+            .Select(roll => WeekFill.Suggest(recipes, new Dictionary<string, RecipeExtras>(), [], MealPlan.WeekStart(Today), Today, mode: WeekFillMode.Plain.Rolled($"{roll}"))[0].Recipe.Id)
             .ToHashSet();
 
         Assert.True(first.Count > 3);

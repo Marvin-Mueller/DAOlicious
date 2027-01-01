@@ -116,7 +116,7 @@ public sealed partial class JourneyTests : IDisposable
         Assert.Contains("nicht probegekocht", await Get(client, "/recipe/journey-it"), StringComparison.Ordinal);
         Assert.False(Taken());
         Assert.DoesNotContain("journey-map__stop--cooked", await Get(client, "/journey"), StringComparison.Ordinal);
-        Assert.Contains("Italien · Gnocchi", WebUtility.HtmlDecode(await Get(client, "/week")), StringComparison.Ordinal);
+        Assert.Contains("Italien · Gnocchi", WebUtility.HtmlDecode(await Get(client, "/recipes")), StringComparison.Ordinal);
 
         var person = _factory.Services.GetRequiredService<ProfileStore>().GetAll()[0].Id;
         using var resp = await client.PostFormAsync(

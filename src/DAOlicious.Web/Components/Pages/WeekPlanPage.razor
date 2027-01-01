@@ -23,43 +23,20 @@
     <div class="page-header__row">
         <h1 class="page-title">@T["Nav.Plan"]</h1>
         <div class="plan-nav">
-            @* "Shop the week" belongs to its area (ADR 0078): one bag button, as in the redesign.
-               Always there, so it can be found before anything is planned;
-               only without readable recipes there is nothing it could send. *@
-            <AreaGate Area="DAOlicious.Web.Household.FeatureArea.Shopping">
-            @if (!_loadError)
-            {
-                <form method="post" data-enhance action="/week/shopping" class="plan-shop">
-                    <AntiforgeryToken />
-                    <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(_weekStart)" />
-                    <button data-day-bound type="submit" class="icon-btn plan-shop__btn" data-tour="plan-shop" aria-label="@T["Plan.ToShopping"]" title="@T["Plan.ToShopping"]"><Icon Name="bag" /></button>
-                </form>
-            }
-            </AreaGate>
-            <WeekMenuLink WeekStart="_weekStart" HasMeals="_meals.Count > 0" />
+            <PlanWeekMore WeekStart="_weekStart" HasMeals="_meals.Count > 0" Budget="@(!_loadError && Areas.Get().Offers(DAOlicious.Web.Household.FeatureArea.Budget))" />
         </div>
     </div>
     <PlanWeekNav WeekStart="_weekStart" Today="_today" Address="@($"{MealPlanEndpoints.PagePath}{HttpContext?.Request.QueryString}")" />
 </header>
 
-@if (AddedRecipes is 0)
+@if (NothingToShop)
 {
     <Notice Kind="info">@T["Plan.ShoppingNone"]</Notice>
-}
-else if (AddedRecipes is { } added)
-{
-    <Notice Kind="success">
-        <span>@T.Plural("Plan.ShoppingAdded", added) <a href="@ShoppingEndpoints.PagePath">@T["Recipe.ShoppingOpen"]</a></span>
-    </Notice>
 }
 
 @if (Filled is { } filled)
 {
-    @if (Surprised)
-    {
-        <PlanSurpriseNotice Filled="filled" Open="_openEvenings" />
-    }
-    else if (filled > 0)
+    @if (filled > 0)
     {
         <Notice Kind="success"><span>@(BudgetReached ? $"{T.Plural("Plan.Filled", filled)} {T["Plan.Filled.Budget"]}" : T.Plural("Plan.Filled", filled))</span></Notice>
     }
@@ -91,22 +68,35 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
 @if (_meals.Count == 0 && !_loadError)
 {
     <div class="plan-empty" data-testid="plan-empty" data-tour="plan-empty">
-        <EmptyState Title="@T["Plan.Empty.Title"]" IconName="calendar">@T["Plan.Empty.Text"]</EmptyState>
+        <EmptyPicture Label="@T["Plan.Empty.Title"]" IconName="calendar" />
+    </div>
+}
+
+@if (!_loadError)
+{
+    <div class="plan-actions">
+        @if (_openEvenings > 0)
+        {
+            @* Suggests, the household decides: every dish can be exchanged or removed. *@
+            <form method="post" data-enhance action="/week/fill" class="plan-fill" data-tour="plan-fill">
+                <AntiforgeryToken />
+                <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(_weekStart)" />
+                <button data-day-bound type="submit" class="btn btn--secondary btn--block"><Icon Name="sparkle" />@T["Plan.Fill"]</button>
+            </form>
+        }
+        @* Always there, so it can be found before anything is planned. *@
+        <AreaGate Area="DAOlicious.Web.Household.FeatureArea.Shopping">
+            <form method="post" data-enhance action="/week/shopping" class="plan-shop">
+                <AntiforgeryToken />
+                <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(_weekStart)" />
+                <button data-day-bound type="submit" class="btn btn--secondary btn--block plan-shop__btn" data-tour="plan-shop" title="@T["Plan.ToShopping"]"><Icon Name="bag" />@T["Plan.Shop"]</button>
+            </form>
+        </AreaGate>
     </div>
 }
 
 @if (_openEvenings > 0 && !_loadError)
 {
-    @* Suggests, the household decides: every dish can be removed with its x. *@
-    <form method="post" data-enhance action="/week/fill" class="plan-fill" data-tour="plan-fill">
-        <AntiforgeryToken />
-        <input type="hidden" name="@MealPlanEndpoints.WeekParam" value="@MealPlanEndpoints.Iso(_weekStart)" />
-        <button data-day-bound type="submit" class="btn btn--secondary"><Icon Name="sparkle" />@T["Plan.Fill"]</button>
-        @if (_canSurprise)
-        {
-            <button data-day-bound type="submit" name="@MealPlanEndpoints.ModeParam" value="@WeekFillMode.LikedValue" class="btn btn--secondary" data-tour="plan-surprise"><Icon Name="star" />@T["Plan.Surprise"]</button>
-        }
-    </form>
     @* Shaking the phone rolls a dice for the next free evening (js/eggs.js sends this form). *@
     <form method="post" data-enhance action="/week/fill" hidden data-dice>
         <AntiforgeryToken />
@@ -116,11 +106,6 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
     </form>
 }
 
-@if (_weekStart == MealPlan.WeekStart(_today) && !_loadError)
-{
-    <JourneyRow />
-}
-
 @* Budget and the week's cost from the household's own price notes belong to the budget area
    (ADR 0078); the cost also needs shopping (docs/features/budget.md). *@
 <AreaGate Area="DAOlicious.Web.Household.FeatureArea.Budget" WayIn>
@@ -128,14 +113,14 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
 {
     <Notice Kind="error">@T["Plan.Budget.Invalid"]</Notice>
 }
-@if (_budget is not null || _upcoming > 0)
+@if (!_loadError)
 {
     <PlanBudget Budget="_budget" Cost="_cost" ShowCost="@Areas.Shows(DAOlicious.Web.Household.FeatureArea.Shopping)" WeekStart="_weekStart" />
 }
 </AreaGate>
 
 @* The current week opens at today: the days already gone fold away (still one tap away, and printed). *@
-<div class="plan-week" data-skip-far>
+<div class="plan-week" data-skip-far data-moves="week">
     @if (_pastDays.Count > 0)
     {
         <details class="more plan-past" data-testid="plan-past" data-tour="plan-past" data-keep-open="plan-past" open="@PastOpen">
@@ -163,13 +148,13 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
         // Who eats shows once beside the day; a meal names its party only when the day's meals differ.
         var oneParty = meals.Select(m => m.Entry.AudienceKey).Distinct(StringComparer.Ordinal).Count() == 1;
         var eaters = oneParty && (Audiences.People.Count > 1 || meals[0].Eaters.Count > 1) ? meals[0].Eaters : [];
-        return @<section class="plan-day @(day == _today ? "plan-day--today" : "") @(past ? "plan-day--past" : "")" aria-labelledby="@PlanLinks.DayId(day)">
+        var openDinner = MealPlanEndpoints.CanPlan(day, _today) && meals.All(m => m.Entry.Meal != MealSlot.Dinner) && meals.Count < MealPlan.MaxPerDay;
+        return @<section class="plan-day @(day == _today ? "plan-day--today" : "") @(past ? "plan-day--past" : "")" aria-labelledby="@PlanLinks.DayId(day)" data-row-key="@PlanLinks.DayId(day)">
             <h2 id="@PlanLinks.DayId(day)" class="plan-day__title">@T["Plan.Day.Title", PlanDates.Weekday(day, T), day.Day]@if (eaters.Count > 0)
                 {<span class="visually-hidden">, @T.Text(meals[0].Party)</span><AvatarStack People="eaters" />}</h2>
             @if (MealPlanEndpoints.CanPlan(day, _today))
             {
-                @* One "⋯" per day: recipe, occasion and guests in its sheet. *@
-                <PlanDayAdd Day="day" Today="_today"
+                <PlanDayAdd Day="day" Today="_today" Button="!openDinner" Dishes="@(_picks.GetValueOrDefault(day) ?? [])" Meal="@DayPicks.MealFor([.. meals.Select(m => m.Entry)])"
                             RecipeHref="@(meals.Count < MealPlan.MaxPerDay ? PlanLinks.Choose(day, PlanLinks.NextMeal(meals.Select(m => m.Entry))) : null)"
                             OccasionSheet="@(_occasions.All(o => o.Occasion.Day != day) ? PlanOccasion.SheetIdOf(day) : null)"
                             GuestsSheet="@PlanGuests.SheetIdOf(day)" />
@@ -181,12 +166,15 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
                 <ul class="list plan-day__list">
                     @foreach (var meal in meals)
                     {
-                        <li>
+                        var swap = _swappable.Contains(meal.Entry.Id);
+                        @* A swapped dish keeps its entry, so the recipe is part of the key: it comes in as a new row. *@
+                        <li data-row-key="@($"{meal.Entry.Id} {meal.Entry.RecipeId}")">
+                            <PlanSwapRow Meal="meal.Entry" Enabled="swap">
                             <SwipeRemove Form="@PlanMealMore.RemoveFormOf(meal.Entry)" Value="@meal.Entry.Id" Text="@T["Plan.Remove.Row"]">
                                 <div class="plan-meal">
                                     <PlanMealLink Meal="meal" Today="_today" Slot="@CourseLabel(meal.Entry)" LoadError="_loadError" ShowParty="@(Audiences.People.Count > 1 && !oneParty)" />
                                     @{ var cookFresh = !past && meal.FromLeftovers; }
-                                    <PlanMealMore Meal="meal.Entry" Title="@meal.Title" WeekStart="_weekStart" Today="_today" CanMove="!past"
+                                    <PlanMealMore Meal="meal.Entry" Title="@meal.Title" WeekStart="_weekStart" Today="_today" CanMove="!past" CanSwap="swap"
                                                   CookFresh="cookFresh" Prep="@(!cookFresh && _batchDays.ContainsKey(meal.Entry.Id))"
                                                   MoveTour="@(meal.Entry.Id == _firstMovable ? "plan-move" : null)" />
                                     @if (!past)
@@ -199,13 +187,19 @@ else if (MealPlanEndpoints.ParseDay(MovedRaw) is { } moved)
                                     }
                                 </div>
                             </SwipeRemove>
+                            </PlanSwapRow>
+                            @* The address outlives the swap: a meal changed since then offers no way back. *@
+                            @if (SwappedId == meal.Entry.Id && (InsteadId is null || (swap && CameId == meal.Entry.RecipeId)))
+                            {
+                                <PlanSwapped Meal="meal.Entry" Instead="_instead" />
+                            }
                         </li>
                     }
                 </ul>
             }
-            @if (MealPlanEndpoints.CanPlan(day, _today) && meals.All(m => m.Entry.Meal != MealSlot.Dinner) && meals.Count < MealPlan.MaxPerDay)
+            @if (openDinner)
             {
-                <a href="@PlanLinks.Choose(day, MealSlot.Dinner)" class="plan-day__dinner" data-tour="plan-dinner"><Icon Name="plus" />@T["Plan.Meal.Dinner"]</a>
+                <button type="button" class="plan-day__dinner" popovertarget="@PlanDayAdd.SheetIdOf(day)" aria-haspopup="dialog" data-tour="plan-dinner"><Icon Name="plus" />@T["Plan.Meal.Dinner"]</button>
             }
             <div class="plan-day__actions">
                 @if (MealPlanEndpoints.CanPlan(day, _today) || _invites.Any(i => i.Day == day))

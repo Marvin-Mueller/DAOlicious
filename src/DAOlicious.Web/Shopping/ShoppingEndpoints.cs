@@ -290,6 +290,7 @@ public static class ShoppingEndpoints
         // The walk learnt from ticks, aisles written down (ADR 0079).
         _ = app.MapShoppingWalkEndpoints();
         _ = Abroad.BorderEndpoints.MapBorderEndpoints(app);
+        _ = Abroad.SlipEndpoints.MapSlipEndpoints(app);
         _ = app.MapShoppingArrivalEndpoints();
         return app.MapShoppingTogetherEndpoints();
     }

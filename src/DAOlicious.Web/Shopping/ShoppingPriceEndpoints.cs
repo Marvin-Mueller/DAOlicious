@@ -20,13 +20,16 @@ public static class ShoppingPriceEndpoints
     /// <summary>Query key of the confirmation on the list.</summary>
     public const string NotedParam = "prices";
 
+    /// <summary>Query key of the export slip the receipt earned.</summary>
+    public const string SlipParam = "slip";
+
     /// <summary>Maps <see cref="Path"/>.</summary>
     public static IEndpointRouteBuilder MapShoppingPriceEndpoints(this IEndpointRouteBuilder app)
     {
         _ = Receipts.ReceiptUploadEndpoints.MapReceiptUploadEndpoints(app);
 
         _ = app.MapPost(Path, (IFormCollection form, HttpContext ctx, ShoppingListStore list, MarketStore markets, ShoppingPriceStore prices,
-            Receipts.ReceiptAliasStore aliases, ShoppingProductStore products, BoughtProductStore boughtProducts, Import.DraftStore drafts, AudienceResolver audiences, TimeProvider time) =>
+            Receipts.ReceiptAliasStore aliases, ShoppingProductStore products, BoughtProductStore boughtProducts, Import.DraftStore drafts, AudienceResolver audiences, Localization.Texts texts, TimeProvider time) =>
         {
             var names = form["name"];
             var amounts = form["price"];
@@ -69,6 +72,7 @@ public static class ShoppingPriceEndpoints
             var noted = 0;
             var household = ctx.RequestServices.CurrentHousehold();
             IReadOnlyList<BoughtItem> bought = [];
+            Abroad.ExportSlip? slip = null;
             void Save()
             {
                 noted = prices.Note(typed, market, at, currency);
@@ -86,6 +90,8 @@ public static class ShoppingPriceEndpoints
                     {
                         TripPutAway.TickForgotten(household, paid, now);
                     }
+
+                    slip = Abroad.SlipEndpoints.Settle(form, household.ExportSlips, shop, day, Abroad.MarketCountry.Home(texts.Language, markets.Favourites()), now);
                 }
 
                 _ = aliases.Remember(learned, now);
@@ -105,7 +111,7 @@ public static class ShoppingPriceEndpoints
             }
 
             return Results.LocalRedirect(fromReceipt
-                ? $"{Receipts.ReceiptCheck.PagePath}?{NotedParam}={noted}"
+                ? $"{Receipts.ReceiptCheck.PagePath}?{NotedParam}={noted}{(slip is null ? "" : $"&{SlipParam}={slip.Id}")}"
                 : $"{ShoppingEndpoints.PagePath}?{NotedParam}={noted}");
         });
 

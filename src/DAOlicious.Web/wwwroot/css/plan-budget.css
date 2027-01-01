@@ -1,6 +1,6 @@
 /* The week's money: one box with "Rest der Woche" and the sum on the right, the budget or the
    sum's source below in muted text, never the traffic-light colours (docs/features/budget.md point 6).
-   Without a price or budget only the edit button stays, as one quiet line. */
+   Without a price or budget there is no box. */
 .plan-budget--box {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -24,10 +24,6 @@
   align-items: center;
   gap: 0 var(--space-2);
   margin: 0;
-}
-
-.plan-budget:not(.plan-budget--box) > .plan-budget__line {
-  margin-block: calc(-1 * var(--space-2)) var(--space-4);
 }
 
 .plan-budget__edit {
