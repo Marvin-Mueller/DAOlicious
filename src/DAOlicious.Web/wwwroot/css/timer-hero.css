@@ -162,18 +162,24 @@
 
 /* On its own step a running timer stands in the step: the digits large, a tap opens the view above;
    the rim of the oven's window (StepPicture.razor) empties like the ring. Its tray row steps back. */
-.step-timer { display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--space-3); }
+/* Wraps: with the largest text on a small phone the digits fill the line alone. */
+.step-timer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-3); }
+.step-timer .btn { min-height: var(--tap-min); }
 /* On the children: the slide of a step the person turned to holds the box itself (css/cooking.css). */
 .step-timer.is-new > * { animation: cook-timer-in var(--dur-slow) var(--ease-out); }
 .step-timer[hidden] { display: none; }
 .step-timer__left {
+    min-width: 0;
     min-height: var(--tap-min);
+    white-space: nowrap;
     padding: 0;
     border: 0;
     background: none;
     color: var(--color-text);
     cursor: pointer;
 }
+/* With hours the digits are seven long (js/timer-hero.js). */
+.step-timer__left.is-long { font-size: clamp(2rem, 11vw, 4rem); }
 .step-timer__left:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-small); }
 /* The share that is over; js/timer-hero.js sets it on the step. */
 .cook-step { --timer-gone: 0; }

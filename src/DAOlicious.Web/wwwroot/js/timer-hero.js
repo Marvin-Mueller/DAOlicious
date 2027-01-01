@@ -173,6 +173,14 @@
             && t.url?.split(/[?#]/)[0] === location.pathname && t.url.endsWith(`#${step.id}`));
     };
 
+    // Scrolled away, the digits say nothing: then the timer's tray row stays.
+    const inView = el => {
+        const box = el.getBoundingClientRect();
+        const middle = box.top + box.height / 2;
+        return box.height > 0 && middle > 0 && middle < window.innerHeight;
+    };
+    const watch = 'IntersectionObserver' in window ? new IntersectionObserver(() => renderStep(), { threshold: [0, 0.5, 1] }) : null;
+
     const renderStep = () => {
         if (!cook() || !$('[data-cook]')) return;
         const current = cook().currentStep();
@@ -185,11 +193,14 @@
             box.hidden = !t;
             step.classList.toggle('is-timed', Boolean(t));
             if (!t) continue;
-            if (step === current) here = t.id;
             const left = $('[data-timer-open]', box);
+            const time = cook().format(t.end - Date.now());
             left.dataset.timerOpen = t.id;
-            left.setAttribute('aria-label', `${cook().texts().textOpen ?? ''}: ${t.label}`);
-            setText(left, cook().format(t.end - Date.now()));
+            left.setAttribute('aria-label', `${time}, ${cook().texts().textOpen ?? ''}: ${t.label}`);
+            setText(left, time);
+            left.classList.toggle('is-long', time.length > 5);
+            watch?.observe(left);
+            if (step === current && inView(left)) here = t.id;
             $('[data-step-plus]', box).hidden = Boolean(t.clock);
             step.style.setProperty('--timer-gone', String(100 - cook().share(t, Date.now()) * 100));
         }

@@ -154,3 +154,34 @@ test('On its own step a running timer stands large in the step, elsewhere in the
   await expect(step.locator('.step-timer')).toBeHidden();
   await expect(row).toHaveCount(0);
 });
+
+test('The timer in its step holds on a small phone with the largest text, and its tray row is back once the digits are scrolled away', async ({ page, context, baseURL }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await context.addCookies([{ name: 'dao-text', value: 'sehr-gross', url: baseURL! }]);
+  await page.goto('/recipe/yellow-kartoffelgratin/cook');
+  const id = await page.locator('[data-step]:has([data-scene="oven"]):has(.timer-chip)').first().getAttribute('id');
+  await page.goto(`/recipe/yellow-kartoffelgratin/cook#${id}`);
+  const step = page.locator(`#${id}`);
+  const row = page.locator('[data-cook-timers] .cook-timer');
+
+  // Hours make the digits seven long.
+  await step.locator('.timer-chip').first().click();
+  await page.getByRole('slider', { name: 'Dauer' }).press('End');
+  await page.getByRole('button', { name: 'Timer starten' }).click();
+  await page.getByRole('button', { name: 'Zum Schritt' }).click();
+  const digits = step.locator('.step-timer__left');
+  await expect(digits).toHaveText(/^3:59:\d{2}$/);
+  await expect(digits).toHaveAccessibleName(/^3:59:\d{2}, Timer gross zeigen/);
+  await expectNoHorizontalScroll(page);
+  const plus = (await step.getByRole('button', { name: '+1 Min.' }).boundingBox())!;
+  expect(plus.height).toBeGreaterThanOrEqual(44);
+  expect(plus.x + plus.width).toBeLessThanOrEqual(320);
+
+  await digits.scrollIntoViewIfNeeded();
+  await expect(row).toBeHidden();
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(digits).not.toBeInViewport();
+  await expect(row).toBeVisible();
+  await digits.scrollIntoViewIfNeeded();
+  await expect(row).toBeHidden();
+});

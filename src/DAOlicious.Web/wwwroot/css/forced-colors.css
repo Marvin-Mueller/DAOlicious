@@ -158,7 +158,6 @@
         .timer-hero__track { stroke: GrayText; }
         .cook-timer__arc,
         .timer-hero__arc,
-        .step-picture__arc,
         .timer-hero__tick { stroke: Highlight; }
         .cook-timer--done :is(.cook-timer__label, .icon) { color: HighlightText; }
         .cook-timer--done :is(.cook-timer__track, .cook-timer__tick) { stroke: HighlightText; }
