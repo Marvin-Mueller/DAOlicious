@@ -49,7 +49,7 @@ public sealed partial class TraitMatcher
             result.Add(WithoutMeatOfSpiceMix((entry, end), text, joined));
         }
 
-        return WithPossibleDishes(result, text, joined, gaps);
+        return WithoutSwapsInSweets(WithPossibleDishes(result, text, joined, gaps), text);
     }
 
     /// <summary>True when a match ending at <paramref name="end"/> is the head of its word.</summary>
