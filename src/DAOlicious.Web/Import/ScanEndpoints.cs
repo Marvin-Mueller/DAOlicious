@@ -129,7 +129,7 @@ public static class ScanEndpoints
             if (wasWalk && !drafts.IsStock(id))
             {
                 // It showed no food stores, so nothing of it came home.
-                _ = history.UndoGroup(StockPutAway.GroupOf(id));
+                StockPutAway.TakeBack(id, drafts, history);
             }
 
             return Results.LocalRedirect(next);

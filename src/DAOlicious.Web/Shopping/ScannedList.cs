@@ -30,6 +30,6 @@ public static class ScannedList
                 household.ShoppingList.AddOwn([.. items.Where(i => !known.Contains(ListText.FoodKey(i.Name)))], by);
             },
             by,
-            group: scan is null ? null : () => Import.StockPutAway.GroupOf(scan));
+            group: scan is null ? null : () => "scan:" + scan);
     }
 }

@@ -78,7 +78,9 @@ Why there is no mode to choose: [ADR 0098](../adr/0098-the-camera-stays-open.md)
    the check.
 6. **What is certain goes home at once** (`StockPutAway`), after every photo read and every barcode looked
    up. The message of item 8 above counts along, and the whole walk is one entry of the history. Each food
-   goes in once: taken back, it stays out however often the walk is read again. An entry already at home
+   goes in once: taken back or used up meanwhile, it stays out however often the walk is read again. Opened
+   with nothing to ask, the walk leads to "At home" with that message; its undo then asks what the photo
+   shows. An entry already at home
    stays as it is, because the size on a package says nothing about what is left in it.
 7. **Only what is unsure is asked**, once, at the end. The button to it shows a tick, or a question mark
    when there is something to answer. The check waits until everything is read; guesses start unticked,

@@ -39,7 +39,11 @@ else
     }
     @if (_new.Count == 0 && (_atHome > 0 || _unknown.Count == 0))
     {
-        <p>@(_atHome > 0 ? T["Stock.AllHome"] : T["Stock.Nothing"])</p>
+        @* Something was taken back or used up: then neither is true. *@
+        @if (_atHome == _found.Count)
+        {
+            <p>@(_atHome > 0 ? T["Stock.AllHome"] : T["Stock.Nothing"])</p>
+        }
     }
     else if (_new.Count > 0)
     {
@@ -131,9 +135,8 @@ else
         _unknown = Stock.UnknownCodes(ScanId, Drafts);
         _unread = Drafts.StockUnread(ScanId);
         _photos = Drafts.StockPhotos(ScanId);
-        var lines = Stock.Of(ScanId, Drafts);
-        _found = [.. lines.Where(static l => l.IsOpen || l.Taken)];
-        _new = [.. lines.Where(static l => l.IsOpen)];
-        _atHome = lines.Count(static l => l.AtHome);
+        _found = [.. Stock.Of(ScanId, Drafts)];
+        _new = [.. _found.Where(static l => l.IsOpen)];
+        _atHome = _found.Count(static l => l.AtHome);
     }
 }
