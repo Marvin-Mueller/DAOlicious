@@ -250,7 +250,7 @@ lactose and tree nuts and doesn't like courgette.
 <td valign="top">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screens/diary-dark.png">
-  <img src="docs/assets/screens/diary-light.png" alt="Food and symptom diary: how are you today, add a meal, what else happened">
+  <img src="docs/assets/screens/diary-light.png" alt="Food and symptom diary: how are you today, add a meal, the rest in short rows">
 </picture>
 <br><b>Diary</b>: meals, complaints, hints for the doctor.
 </td>

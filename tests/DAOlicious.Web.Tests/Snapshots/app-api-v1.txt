@@ -368,6 +368,7 @@ PlannedMeal
   meal: MealSlot
   recipeId: string
   recipeTitle: string
+  swappedAway: string[]?
 
 PriorWord
   grams: int?

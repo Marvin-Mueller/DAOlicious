@@ -36,10 +36,10 @@ the principles apply: no flicker, nothing intrusive, multilingual.
   and spots of up to six unseen changes, new features first, grouped by page, with "All
   news" one tap away in every step. Spot steps are rendered only for the ids the page's
   `?tour=` asks for; `tour.js` keeps the running tour's steps in `sessionStorage`.
-- **Callable at any time:** the help page `/help` behind the "?" at the top right of
-  every page (news, every tour, the hint switch, short questions and answers, feedback).
-  Until 2026-12-07 this sat under Settings → "Help and tours"; the maintainer found it did not
-  belong there, so help became a place of its own outside the tabs.
+- **Callable at any time:** the help page `/help`, the first row of the settings (news, every
+  tour, the hint switch, short questions and answers, feedback).
+  It keeps a page of its own; the "?" it had at the top right of every page is gone, so the
+  headers hold one button less for something opened rarely.
 
 ## Consequences
 - Every user-relevant PR maintains three changelog files; new features need

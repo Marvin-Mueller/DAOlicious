@@ -21,6 +21,15 @@ test('Market chains: a chain chip narrows the list and "All" resets it', async (
 
   await afterPost(page, () => chips.getByRole('button', { name: 'Coop' }).click());
   await expect(rows).toHaveText(['Coop Musterstrasse']);
+
+  // A market is one line; a tap shows the rest.
+  const route = page.getByRole('link', { name: 'Weg zu Coop Musterstrasse in der Karten-App' });
+  await expect(route).toBeHidden();
+  await rows.click();
+  await expect(route).toBeVisible();
+  await rows.click();
+  await expect(route).toBeHidden();
+
   // The fold stays open between taps and names the choice.
   await expect(fold).toContainText('Coop');
   await expect(chips.getByRole('button', { name: 'Coop' })).toHaveAttribute('aria-pressed', 'true');

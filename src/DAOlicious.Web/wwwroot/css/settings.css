@@ -1,16 +1,7 @@
 /* ---------------------------------------------------------------------------
-   Settings (overview /profile, person, group and language pages), the
-   "?" help button and the round household button in the top bar. Tokens only (tokens.css).
+   Settings (overview /profile, person, group and language pages), help
+   and the round household button in the top bar. Tokens only (tokens.css).
 --------------------------------------------------------------------------- */
-
-/* Help: quiet round button at the far right of the top bar. */
-.topbar__help {
-    margin-left: auto;
-    color: var(--color-text);
-    background: var(--color-surface-2); /* round paper button, as "+" beside it (prototype) */
-}
-.topbar__help:hover { color: var(--color-text); background: var(--color-line); }
-.topbar__help[aria-current] { color: var(--color-accent); background: var(--color-accent-soft); }
 
 /* Household and settings: the person's photo, or their initial in a full-size grey circle, like the profile
    button of iOS apps. */
@@ -21,7 +12,7 @@
     flex-shrink: 0;
     width: var(--tap-min);
     height: var(--tap-min);
-    margin-left: calc(var(--space-2) - var(--space-4)); /* 8 px beside "?", as in the prototype */
+    margin-left: auto;
     border-radius: 50%;
     color: var(--color-accent);
 }
@@ -117,8 +108,8 @@
 /* A switch that shows a state but cannot change it (last person in the household). */
 .switch:disabled { opacity: 0.5; cursor: not-allowed; }
 
-/* Help page: search over everything (js/help-search.js) and the tours of the page the "?"
-   came from, each with a "Show me" button (HelpHere). */
+/* Help page: search over everything (js/help-search.js) and the tours of the page
+   the settings were opened from, each with a "Show me" button (HelpHere). */
 .help-search { margin-bottom: var(--space-5); }
 /* Hidden here and not by the script, so the page below does not jump down when the script runs. */
 @media (scripting: none) {

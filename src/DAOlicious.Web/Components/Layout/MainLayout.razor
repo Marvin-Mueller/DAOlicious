@@ -14,14 +14,9 @@
         @* Not on help itself: a sub-page with only its way back (prototype). *@
         @if (!OnHelpPage)
         {
-            var (help, settings) = (AppChrome.Help(T, HelpFrom), AppChrome.Settings(T));
-            @* Help and feedback: a place you visit rarely, so not a tab but the "?" every app has
-               at the top right. Active on its pages (help, news). *@
-            <a href="@PathOf(help)" class="icon-btn topbar__help" aria-label="@help.Label" aria-current="@(IsHelp ? "page" : null)" data-tour="help">
-                <Icon Name="@help.Icon" />
-            </a>
+            var settings = AppChrome.Settings(T);
             @* Household and settings: set up once, changed rarely, so the round button at the far
-               right that iOS apps use for the profile, not a tab. Shows the photo or initial of the person
+               right that iOS apps use for the profile, not a tab; help is its first row. Shows the photo or initial of the person
                signed in on this device, else of the household's first person; the people icon only
                for a household without people. *@
             <a href="@PathOf(settings)" class="topbar__me" aria-label="@settings.Label" aria-current="@(IsSettings ? "page" : null)" data-tour="nav-settings">
@@ -99,21 +94,17 @@
 @code {
     private bool OnHelpPage => Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0] == "help";
 
-    private bool IsHelp
+    private static string PathOf(ChromeItem item) => ((ChromeOpen)item.Action).Path;
+
+    // Also on the pages help leads to, since help is in the settings.
+    private bool IsSettings
     {
         get
         {
             var path = Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0];
-            return path is "help" or "roadmap" || path.StartsWith("news", StringComparison.Ordinal);
+            return path is "roadmap" || path.StartsWith("profile", StringComparison.Ordinal) || path.StartsWith("news", StringComparison.Ordinal);
         }
     }
-
-    // The "?" opens the help for the page you are on (context help, components/UI/HelpHere).
-    private string? HelpFrom => IsHelp ? null : "/" + Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0];
-
-    private static string PathOf(ChromeItem item) => ((ChromeOpen)item.Action).Path;
-
-    private bool IsSettings => Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].StartsWith("profile", StringComparison.Ordinal);
 
     // Whose photo or initial the profile button shows. A signed-in id that matches no one (the
     // person was deleted) shows the icon, never another person. A stranger on a page that is open

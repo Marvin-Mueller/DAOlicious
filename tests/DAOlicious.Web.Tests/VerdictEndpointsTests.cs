@@ -36,7 +36,7 @@ internal sealed class FakeRecipeQuery : IRecipeQuery
     /// <inheritdoc/>
     public RecipeDetail? GetOriginal(string id, ContentLanguage? language = null) => Originals.GetValueOrDefault(id) ?? GetById(id, language);
 
-    /// <summary>When set, GetById throws it (an unreadable recipe DB).</summary>
+    /// <summary>When set, GetById and Query throw it (an unreadable recipe DB).</summary>
     public Exception? Failure { get; set; }
 
     /// <summary>Language of the last GetById call (null = none given).</summary>
@@ -66,7 +66,7 @@ internal sealed class FakeRecipeQuery : IRecipeQuery
     public Dictionary<(string Id, string Language), string> TranslatedTitles { get; } = [];
 
     /// <inheritdoc/>
-    public IReadOnlyList<RecipeListItem> Query(RecipeFilter filter) => Items;
+    public IReadOnlyList<RecipeListItem> Query(RecipeFilter filter) => Failure is { } failure ? throw failure : Items;
 
     /// <summary>What <see cref="Query"/> returns, whatever the filter (empty by default).</summary>
     public List<RecipeListItem> Items { get; } = [];

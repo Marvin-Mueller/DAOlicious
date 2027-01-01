@@ -77,6 +77,7 @@ test('Live: the diary keeps following after a chip tap', async ({ page, browser 
   const other = await context.newPage();
   try {
     await page.goto(`/diary?person=${personId}`);
+    await page.locator('.diary__else summary').click();
     await afterInstant(page, () => page.locator('.diary__else button.chip', { hasText: 'Stress' }).click());
     await formPost(other)('/diary/meal', { personId, what: 'Apfelmus' });
     await expect(page.getByText('Apfelmus').first()).toBeVisible();
