@@ -34,7 +34,6 @@ from pathlib import Path
 
 REPO = "Marvin-Mueller/DAOlicious"
 DATA_REPO = "Marvin-Mueller/DAOlicious-data"
-LEDGER = 322
 ROOT = Path(__file__).resolve().parent.parent
 IDEAS = ROOT / "docs/automation/ideas.md"
 LIMITS = ROOT / "docs/automation/limits.md"
@@ -271,7 +270,11 @@ def recent_comments(issue: int, minutes: int) -> list[dict]:
 
 
 def ledger_comments(minutes: int) -> list[dict]:
-    return recent_comments(LEDGER, minutes)
+    """From every ledger that changed in that time: run-budget.sh opens a new one before the old
+    one is full."""
+    path = f"repos/{REPO}/issues?labels=auto:ledger&state=all&sort=created&direction=desc&per_page=100"
+    ledgers = [i["number"] for i in api(path) if age_min(i["updated_at"]) < minutes]
+    return [c for number in sorted(ledgers) for c in recent_comments(number, minutes)]
 
 
 # --- roles -----------------------------------------------------------------------------

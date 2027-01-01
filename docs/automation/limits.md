@@ -78,21 +78,23 @@ done either way, only sooner (decided 2026-12-09). The reserve keeps room for ma
   - from 90 % usage on: commit and push after every finished step, so nothing is lost if the
     session is cut off.
 - **Recalibrating by hand:** the maintainer (or the project coordinator) can post the percentage
-  from claude.ai, Settings, Usage as a comment in the run ledger issue #322, first line
-  `<!-- auto-usage pct=53 -->`. It counts like any reading; runs without a meter reading
+  from claude.ai, Settings, Usage as a comment in the newest run ledger (label `auto:ledger`), first
+  line `<!-- auto-usage pct=53 -->`. It counts like any reading; runs without a meter reading
   use it. To give the agents more or less room, change the reserve row in the throughput
   table.
 
 
 ## Start budget and run ledger
 
-Every session start counts against the maintainer's account limit of **500 starts per rolling
-24 hours**, shared with manual threads. Most starts used to be runs that found nothing
-("Nichts Wichtiges."): several review runs for the same PRs and fan-out runs whose entry a
-parallel run had already taken. So a run is only fired when the firing run has already
-checked that work is waiting for it, and every fire is written down in issue
-**#322 "Automation run ledger"** (label `auto:ledger`). Each entry is one comment whose
-first line is a marker:
+Every session start counts against the maintainer's account limit of **500 starts per rolling 24
+hours**, shared with manual threads. Most starts used to be runs that found nothing ("Nichts
+Wichtiges."): several review runs for the same PRs and fan-out runs whose entry a parallel run had
+already taken. So a run is only fired when the firing run has already checked that work is waiting
+for it, and every fire is written down in the **"Automation run ledger"**: the newest issue with the
+label `auto:ledger`, whose number `scripts/run-budget.sh` prints as `ledger=<n>`. GitHub takes at
+most 2,500 comments per issue, so the script opens the next one at 2,300. Older ledgers stay as they
+are: entries of the last 24 hours count there too. Each entry is one comment whose first line is a
+marker:
 
 | Marker | Written by | Meaning |
 |---|---|---|
@@ -104,7 +106,7 @@ Rules for **every** `fire_trigger` (developer, reviewer, idea agent):
 1. Check the budget with `scripts/run-budget.sh <dev|review|idea>` (from `origin/master`).
    It reads the ledger, compares it with both "Max fired runs" rows of the throughput
    table (boost or normal by date) and prints e.g.
-   `fired_60m=3/30 fired_24h=41/300 review_active=1/5 finish_only=no fire=yes`; exit code 1 means
+   `ledger=1300 … fired_60m=3/30 fired_24h=41/300 review_active=1/5 finish_only=no fire=yes`; exit code 1 means
    do **not** fire.
 2. If it says `fire=no`: do **not** fire and do not retry; the hourly run or a later run
    picks the work up. This is normal, not an error, and needs no message to the maintainer.
@@ -126,10 +128,11 @@ Rules for **every** `fire_trigger` (developer, reviewer, idea agent):
    no fan-out, no idea agent, and a successor only while a hand-back waits, until the count drops again. The file
    `.automation-finish-only` on `master` forces the same and also `new_work=no`, until it is
    deleted (README, "Pausing").
-6. Otherwise post the `auto-fire` comment, then fire. If the fire is refused, edit the
-   comment to `auto-fire refused …` (it no longer counts).
+6. Otherwise post the `auto-fire` comment in the issue `ledger=<n>`, then fire. **If the comment is
+   refused, do not fire:** a fire nobody wrote down does not count against the budget. If the fire is
+   refused, edit the comment to `auto-fire refused …` (it no longer counts).
 
 Hourly scheduled runs do not write `auto-fire` comments. The ledger is never cleaned by
-hand; only the last 60 minutes matter. If the ledger issue is missing or closed, fire
-nothing and say so in the final message.
+hand; only the last 24 hours matter. If the newest ledger is missing, closed or full, the
+script says `fire=no`: fire nothing and say so in the final message.
 
