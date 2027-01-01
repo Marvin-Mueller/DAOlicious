@@ -1,0 +1,47 @@
+@using DAOlicious.Web.Components.Pages
+@using DAOlicious.Web.Planning
+
+@* The way from the week to a printed menu (docs/features/menu-booklet.md), shown as that menu itself, small. *@
+<a href="@_href" class="btn btn--quiet btn--sm menu-tile" aria-label="@T["Booklet.Card.Label", View?.Occasion.Name ?? PlanDates.Weekday(Day, T)]" data-testid="menu-tile">
+    <span class="cover-tile @_design.Css" aria-hidden="true">
+        <MenuCover Preview="true" Booklet="_booklet" Title="@_title" Dates="@MenuText.Dates(_range, T)" Occasion="View?.Occasion" Art="@_design.Art" />
+    </span>
+    @T["Booklet.Card"]
+</a>
+
+@code {
+    /// <summary>The day.</summary>
+    [Parameter, EditorRequired] public DateOnly Day { get; set; }
+
+    /// <summary>The day's dishes.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<ShownMeal> Meals { get; set; } = [];
+
+    /// <summary>The occasion the menu is for; null for the whole day.</summary>
+    [Parameter] public OccasionView? View { get; set; }
+
+    private MenuBooklet _booklet = new([], [], []);
+    private MenuRange _range = new(default, default);
+    private MenuDesign _design = MenuDesign.Plain;
+    private string _title = "";
+    private string _href = "";
+
+    /// <summary>Whether a day is worth a menu: several dishes at one meal, not just lunch and dinner.</summary>
+    public static bool Fits(IEnumerable<ShownMeal> meals) => meals.GroupBy(m => m.Entry.Meal).Any(g => g.Count() > 1);
+
+    protected override void OnParametersSet()
+    {
+        _range = new MenuRange(Day, Day, View?.Occasion);
+        _title = View?.Occasion.Name ?? T["Booklet.Name.Default"];
+        // Only what the first sheet shows: the builder also prints every recipe and the shopping list.
+        var dishes = Meals
+            .Where(m => View?.Courses.ContainsKey(m.Entry.Id) ?? true)
+            .Select(m => new MenuDish(m.Entry, m.Title, null, View?.Courses[m.Entry.Id], null, false) { Image = m.Image })
+            .OrderBy(d => d.Meal.Meal).ThenBy(d => d.Course)
+            .ToList();
+        _booklet = new MenuBooklet([new MenuDay(Day, dishes)], [], []);
+        // A day without a photo would be an almost empty sheet, so it takes a drawing, here and on the page.
+        var drawn = View is null && _booklet.Photo is null;
+        _design = drawn ? MenuDesign.Festive : MenuDesign.Suggest(_title, View?.Occasion.Day);
+        _href = View is { } view ? MenuBookletPage.OccasionHref(view.Occasion.Id) : MenuBookletPage.Href(_range, null, design: drawn ? _design.Key : null);
+    }
+}

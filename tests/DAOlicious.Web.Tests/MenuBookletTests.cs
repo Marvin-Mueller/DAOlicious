@@ -119,6 +119,37 @@ public sealed partial class MealPlanEndpointsTests
         Assert.DoesNotContain("data-testid=\"menu-recipe\"", page, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task Week_ShowsTheMenuItself_OnlyWhereSeveralDishesMakeAMeal()
+    {
+        _ = _plan.Add(_today, MealSlot.Lunch, "other", "Mittagssuppe", _robin.Id, _today);
+        _ = _plan.Add(_today, MealSlot.Dinner, "gratin", "Kartoffelgratin", _robin.Id, _today);
+        Assert.DoesNotContain("data-testid=\"menu-tile\"", await WeekPage(), StringComparison.Ordinal);
+
+        _ = _plan.Add(_today, MealSlot.Dinner, "salat", "Gurkensalat", _robin.Id, _today);
+        var tile = MenuTile(await WeekPage());
+        Assert.Contains(Days(0, 0), tile, StringComparison.Ordinal);
+        Assert.Contains("Gurkensalat", tile, StringComparison.Ordinal);
+        Assert.Contains("Mittagssuppe", tile, StringComparison.Ordinal);
+
+        var occasion = new OccasionStore(new HouseholdFolder(_dir)).Set(_today, MealSlot.Dinner, "Geburtstag", new TimeOnly(18, 30), _today)!;
+        var week = await WeekPage();
+        tile = MenuTile(week);
+        Assert.Equal(1, Count(week, "data-testid=\"menu-tile\""));
+        Assert.Contains($"?occasion={occasion.Id}", tile, StringComparison.Ordinal);
+        Assert.Contains("Geburtstag", tile, StringComparison.Ordinal);
+        Assert.DoesNotContain("Mittagssuppe", tile, StringComparison.Ordinal);
+    }
+
+    private async Task<string> WeekPage() => WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/week", UriKind.Relative)));
+
+    private static string MenuTile(string page)
+    {
+        var end = page.IndexOf("data-testid=\"menu-tile\"", StringComparison.Ordinal);
+        var start = page.LastIndexOf("<a ", end, StringComparison.Ordinal);
+        return page[start..page.IndexOf("</a>", end, StringComparison.Ordinal)];
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("?from=x&to=y&occasion=nope")]

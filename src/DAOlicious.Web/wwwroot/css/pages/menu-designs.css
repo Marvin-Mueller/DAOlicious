@@ -1,20 +1,9 @@
-/* Looks of the printed menu (docs/features/menu-booklet.md point 8, MenuDesign.cs). A design only sets the
-   accent, the drawing and the face of the title: text, verdict and swaps keep their own
-   colours, so every look reads the same, also in black and white. */
+/* Choosing a look for the printed menu (docs/features/menu-booklet.md point 8). The looks themselves
+   are in menu-cover.css, which the small covers on other pages load too. */
 
-.menu-look--gold { --color-accent: var(--paper-gold); }
-.menu-look--fir { --color-accent: var(--paper-fir); }
-.menu-look--petrol { --color-accent: var(--paper-petrol); }
-.menu-look--leaf { --color-accent: var(--paper-leaf); }
-.menu-look--lavender { --color-accent: var(--paper-lavender); }
-.menu-look--rose { --color-accent: var(--paper-rose); }
-.menu-look--rust { --color-accent: var(--paper-rust); }
-.menu-look--night { --color-accent: var(--paper-night); }
-.menu-look--wine { --color-accent: var(--paper-wine); }
-.menu-look--slate { --color-accent: var(--paper-slate); }
-.menu-lettering--italic :is(.menu-cover__title, .menu-recipe__title) { font-style: italic; }
-/* The type roles are resolved at the root, so the face is set on the text itself. */
-.menu-lettering--modern :is(.menu-cover__title, .menu-recipe__title, .menu-item__title) { font-family: var(--font-body); }
+/* After menu-booklet.css, whose small sheets set the title's whole font. */
+.menu-lettering--italic .menu-recipe__title { font-style: italic; }
+.menu-lettering--modern .menu-recipe__title { font-family: var(--font-body); }
 
 /* The picker: the first sheet itself in every look, small, side by side. */
 .menu-designs { grid-column: 1 / -1; min-width: 0; margin: 0; padding: 0; border: 0; }

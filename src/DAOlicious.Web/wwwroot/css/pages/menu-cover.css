@@ -1,0 +1,117 @@
+/* A sheet of paper and the first sheets of the printed menu and cookbook. A file of its own, loaded before
+   menu-booklet.css, because the recipe list and the week show those sheets as tiles (.cover-tile). */
+
+.menu-paper {
+    color-scheme: light;
+    /* The width there is, as a share of the paper's: a plain number out of two lengths. */
+    zoom: min(1, tan(atan2(100cqw, 210mm)));
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    --menu-name: 0px;
+    --menu-lead: 0mm;
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto 8mm;
+    overflow-x: clip;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: var(--type-paper-body);
+    box-shadow: var(--shadow-card);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+}
+.menu-paper h2, .menu-paper h3, .menu-paper p, .menu-paper ul, .menu-paper ol { margin: 0; }
+.menu-paper ul, .menu-paper ol { padding: 0; list-style: none; }
+.menu-paper h3 { font: var(--type-paper-head); }
+/* On paper a swap is a strong, coloured word: no chip, arrow or line, so it reads like the text around it. */
+.menu-paper mark.adapted { padding: 0; background: none; font: inherit; font-weight: var(--weight-strong); color: var(--color-warn); text-decoration: none; white-space: normal; }
+.menu-paper .adapted__arrow { display: none; }
+
+/* Edge to edge at the top, taking the height the text leaves free: a sheet is always full. Its lower
+   part melts into the paper (js/menu-photos.js), so it reaches down to the text. */
+.menu-paper__photo { position: relative; flex: 1 1 0; margin: 0 -1px -8mm; min-height: 92mm; max-height: 172mm; overflow: hidden; }
+.menu-paper__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: bottom; }
+/* The drawing grows out of the top right corner. */
+.menu-paper__art { position: absolute; top: 0; right: 0; width: 128mm; height: auto; }
+/* Its padding comes back on every page a long sheet runs onto; the room for the drawing (the lead)
+   is a block of its own, or it would come back too. */
+.menu-paper__main { position: relative; padding: 11mm 18mm 24mm; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.menu-paper__main::before { content: ""; display: block; height: var(--menu-lead); }
+.menu-paper--art:not(.menu-paper--photo) { --menu-lead: 81mm; }
+.menu-paper__kicker { font: var(--type-paper-body); font-weight: var(--weight-medium); color: var(--color-accent); }
+.menu-paper__folio, .menu-paper__running { display: flex; align-items: baseline; justify-content: space-between; gap: 8mm; font: var(--type-paper-small); color: var(--color-text-2); }
+.menu-paper__folio { position: absolute; inset: auto 18mm 10mm; }
+.menu-paper__no { font: var(--type-paper-head); color: var(--color-accent); }
+
+/* Neither photo nor drawing: the number itself is the picture. */
+.menu-paper__numeral { position: absolute; top: 16mm; right: 18mm; font: var(--type-paper-numeral); font-variant-numeric: lining-nums; letter-spacing: var(--tracking-display); color: var(--color-accent); }
+.menu-paper--numeral { --menu-lead: 89mm; }
+.menu-paper--numeral .menu-paper__main::before { margin-bottom: 9mm; border-bottom: 1px solid var(--color-line-strong); }
+
+/* Overview: name, then a row per day. */
+.menu-cover__title { margin: 1mm 0 9mm; font: var(--type-paper-hero); letter-spacing: var(--tracking-display); text-wrap: balance; overflow-wrap: anywhere; hyphens: auto; hyphenate-limit-chars: 15 5 5; }
+.menu-cover__title:is(.menu-paper .menu-cover__title) { margin: 1mm 0 9mm; }
+.menu-day { display: grid; grid-template-columns: 44mm minmax(0, 1fr); padding: 3.4mm 0; border-top: 1px solid var(--color-line-strong); break-inside: avoid; }
+.menu-day__date, .menu-item__kept { font: var(--type-paper-small); color: var(--color-text-2); }
+.menu-day__occasion { margin-bottom: 1mm !important; font: var(--type-paper-small); font-weight: var(--weight-strong); color: var(--color-accent); }
+.menu-day__meals, .menu-day__dishes { display: grid; gap: 1.4mm; align-content: start; }
+.menu-item { display: grid; grid-template-columns: 24mm minmax(0, 1fr) auto; gap: 4mm; align-items: baseline; }
+.menu-item__label { grid-column: 1; font: var(--type-paper-small); color: var(--color-text-2); }
+.menu-item__title { grid-column: 2; font: var(--type-paper-lead); line-height: 1.35; overflow-wrap: anywhere; }
+.menu-item__kept { display: block; }
+.menu-item__no { grid-column: 3; font: var(--type-paper-head); color: var(--color-accent); font-variant-numeric: tabular-nums; }
+
+.menu-cover:not(.menu-cover--card, .menu-cover--many).menu-paper--art { --menu-lead: 107mm; }
+.menu-cover:not(.menu-cover--card, .menu-cover--many).menu-paper--art .menu-paper__main { margin-top: auto; }
+.menu-cover:not(.menu-cover--many) .menu-paper__art { width: 172mm; }
+/* One occasion: a card for the table. The name and its courses stand low, the drawing hangs above. */
+.menu-cover--card .menu-paper__main { margin-top: auto; padding-bottom: 28mm; }
+.menu-cover--card:is(.menu-paper--art, .menu-paper--numeral) { --menu-lead: 107mm; }
+.menu-cover--card .menu-cover__title { margin-bottom: 14mm !important; }
+.menu-cover--card .menu-day { display: block; padding: 0; border: 0; break-inside: auto; }
+.menu-cover--card .menu-day__dishes { display: block; }
+.menu-cover--card .menu-paper__kicker { font: var(--type-paper-lead); font-weight: var(--weight-medium); }
+.menu-cover--card .menu-item { display: block; break-inside: avoid; }
+.menu-cover--card .menu-item + .menu-item { margin-top: 8mm; }
+.menu-cover--card .menu-item__label { display: block; margin-bottom: 2.6mm; font: var(--type-paper-lead); font-weight: var(--weight-medium); color: var(--color-accent); }
+.menu-cover--card .menu-item__title { display: block; font: var(--type-paper-dish); text-wrap: balance; }
+.menu-cover--card .menu-item + .menu-item--same { margin-top: 3.5mm; }
+.menu-cover--card.menu-cover--many .menu-item__title { font: var(--type-paper-dish-s); }
+.menu-cover--card.menu-cover--many .menu-item + .menu-item { margin-top: 4.5mm; }
+.menu-cover--card.menu-cover--many .menu-item + .menu-item--same { margin-top: 2mm; }
+
+/* The cover carries the picture alone: larger than on a recipe, the name below it. */
+.cookbook-cover .menu-paper__photo { max-height: 224mm; }
+.cookbook-cover .menu-paper__main { margin-top: auto; }
+.cookbook-cover .menu-cover__title:is(.menu-paper .menu-cover__title) { margin-bottom: 0; }
+.cookbook-cover .cookbook-cover__dedication { margin-top: 5mm; font: var(--type-paper-lead); color: var(--color-text-2); text-wrap: balance; }
+
+/* The first sheet itself, small, as the picture of a way to it. */
+.cover-tile { display: block; flex: none; container-type: inline-size; width: 2.5rem; aspect-ratio: 210 / 297; border-radius: var(--radius-small); box-shadow: var(--shadow-card); outline: 1px solid var(--color-control-line); overflow: hidden; }
+.cover-tile .menu-paper { margin: 0; box-shadow: none; }
+.menu-tile { padding-block: var(--space-1); }
+/* Too small for the photo to be worked on (js/menu-photos.js): a mask lets it run out. */
+.cover-tile .menu-paper__photo { mask-image: linear-gradient(to bottom, var(--color-text) 70%, transparent); }
+
+@media (forced-colors: active) {
+    .cover-tile { forced-color-adjust: none; }
+}
+
+/* Looks of the printed menu (docs/features/menu-booklet.md point 8, MenuDesign.cs). A design only sets the
+   accent, the drawing and the face of the title: text, verdict and swaps keep their own
+   colours, so every look reads the same, also in black and white. */
+
+.menu-look--gold { --color-accent: var(--paper-gold); }
+.menu-look--fir { --color-accent: var(--paper-fir); }
+.menu-look--petrol { --color-accent: var(--paper-petrol); }
+.menu-look--leaf { --color-accent: var(--paper-leaf); }
+.menu-look--lavender { --color-accent: var(--paper-lavender); }
+.menu-look--rose { --color-accent: var(--paper-rose); }
+.menu-look--rust { --color-accent: var(--paper-rust); }
+.menu-look--night { --color-accent: var(--paper-night); }
+.menu-look--wine { --color-accent: var(--paper-wine); }
+.menu-look--slate { --color-accent: var(--paper-slate); }
+.menu-lettering--italic .menu-cover__title { font-style: italic; }
+/* The type roles are resolved at the root, so the face is set on the text itself. */
+.menu-lettering--modern :is(.menu-cover__title, .menu-item__title) { font-family: var(--font-body); }

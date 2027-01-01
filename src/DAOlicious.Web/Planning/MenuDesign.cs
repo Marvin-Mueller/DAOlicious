@@ -4,7 +4,7 @@ using System.Text;
 
 namespace DAOlicious.Web.Planning;
 
-/// <summary>Colours of a printed menu; each value has its readable set in <c>css/pages/menu-designs.css</c>.</summary>
+/// <summary>Colours of a printed menu; each value has its readable set in <c>css/pages/menu-cover.css</c>.</summary>
 public enum MenuPalette
 {
     /// <summary>The person's own accent colour.</summary>

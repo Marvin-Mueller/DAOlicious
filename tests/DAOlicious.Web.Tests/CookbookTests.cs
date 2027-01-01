@@ -98,6 +98,40 @@ public sealed class CookbookPageTests : IDisposable
         Assert.Equal(order.Order(), order);
     }
 
+    [Theory]
+    [InlineData(false, null, SourcePhoto)]
+    [InlineData(true, null, OwnPhoto)]
+    [InlineData(true, "suppe", SourcePhoto)]
+    public async Task CardInTheRecipeList_ShowsTheBooksOwnCover(bool ownPhoto, string? cover, string shown)
+    {
+        if (ownPhoto)
+        {
+            _extras.AddPhotos("gratin", [Path.GetFileName(OwnPhoto)]);
+        }
+
+        await SaveAsync(("purpose", "own"), ("title", "Bei uns"), ("cover", cover ?? ""));
+
+        var list = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/recipes", UriKind.Relative)));
+        var card = list[list.IndexOf("data-testid=\"cookbook-card\"", StringComparison.Ordinal)..];
+        card = card[..card.IndexOf("</a>", StringComparison.Ordinal)];
+        Assert.Contains($"src=\"{shown}\"", card, StringComparison.Ordinal);
+        Assert.Contains("Bei uns", card, StringComparison.Ordinal);
+
+        var book = await PageAsync();
+        var sheet = book[book.IndexOf("data-testid=\"cookbook-cover\"", StringComparison.Ordinal)..];
+        Assert.Contains($"src=\"{shown}\"", sheet[..sheet.IndexOf("</section>", StringComparison.Ordinal)], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void CoverPhoto_OfAGift_IsNeverSomeoneElsesPicture()
+    {
+        var source = new RecipeListSource(_query.Items, _extras.GetAll());
+
+        Assert.Equal(SourcePhoto, CookbookBuilder.CoverPhoto(new Cookbook(), source));
+        Assert.Null(CookbookBuilder.CoverPhoto(new Cookbook(Gift: true), source));
+        Assert.Null(CookbookBuilder.CoverPhoto(new Cookbook(LeftOut: ["suppe"], Cover: "suppe"), source));
+    }
+
     [Fact]
     public async Task ForUs_PrintsSubstituteVerdictNoteAndSource()
     {

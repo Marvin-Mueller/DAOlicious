@@ -50,7 +50,10 @@ test('Week plan: an occasion gets a name, a time and a timeline', async ({ page 
   await expect(timeline).toBeHidden();
 
   // The menu card opens with the occasion's name and the dish under its course.
-  await block.getByRole('link', { name: 'Menükarte für Geburtstag' }).click();
+  const tile = block.getByRole('link', { name: 'Menükarte für Geburtstag' });
+  await expect(tile.locator('.cover-tile')).toContainText('Geburtstag');
+  await expect(tile.locator('.cover-tile')).toBeVisible();
+  await tile.click();
   await expect(page).toHaveURL(/\/week\/menu\?occasion=/);
   const card = page.getByTestId('menu-cover');
   await expect(card.getByRole('heading', { name: 'Geburtstag' })).toBeVisible();

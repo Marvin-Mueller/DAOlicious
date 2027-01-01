@@ -16,7 +16,8 @@
     const originals = new WeakMap();
     const running = new Map();
     const shown = new Map();
-    const photos = () => document.querySelectorAll('.menu-paper__photo img');
+    // A tile is too small for the work to be seen.
+    const photos = () => document.querySelectorAll(':not(.cover-tile) > .menu-paper .menu-paper__photo img');
 
     // Eases in and out with no visible start or end.
     const ease = t => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x); };

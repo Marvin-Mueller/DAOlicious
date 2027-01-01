@@ -20,6 +20,7 @@
 @inject WeekFiller Filler
 
 <PageTitle>@T["Page.Title", T["Plan.Title"]]</PageTitle>
+<HeadContent><link rel="stylesheet" href="@Assets["css/pages/menu-cover.css"]" /></HeadContent>
 
 <header class="page-header">
     <div class="page-header__row">
@@ -169,7 +170,7 @@ else if (_meals.Count == 0 && !_loadError)
                             GuestsSheet="@PlanGuests.SheetIdOf(day)" />
             }
             <PlanOccasion Day="day" Today="_today" Occasions="@([.. _occasions.Where(o => o.Occasion.Day == day)])"
-                          CanPlan="@MealPlanEndpoints.CanPlan(day, _today)" Meal="@OccasionMeal(meals)" />
+                          CanPlan="@MealPlanEndpoints.CanPlan(day, _today)" Meal="@OccasionMeal(meals)" Dishes="meals" />
             @if (meals.Count > 0)
             {
                 <ul class="list plan-day__list">
@@ -211,6 +212,10 @@ else if (_meals.Count == 0 && !_loadError)
                 <button type="button" class="plan-day__dinner" popovertarget="@PlanDayAdd.SheetIdOf(day)" aria-haspopup="dialog" data-tour="plan-dinner"><Icon Name="plus" />@T["Plan.Meal.Dinner"]</button>
             }
             <div class="plan-day__actions">
+                @if (MenuTile.Fits(meals) && _occasions.All(o => o.Occasion.Day != day))
+                {
+                    <MenuTile Day="day" Meals="meals" />
+                }
                 @if (MealPlanEndpoints.CanPlan(day, _today) || _invites.Any(i => i.Day == day))
                 {
                     <PlanGuests Day="day" Today="_today" Invites="@([.. _invites.Where(i => i.Day == day)])" Guests="_guests" MenuOutcome="@MenuRaw"

@@ -1,7 +1,7 @@
 # Printed cookbook
 
 `/cookbook` turns the household's favourites into a book to print or keep as a PDF: a cover, the
-contents by chapter and one sheet per recipe. A card with the book's name (`CookbookCard`) leads there
+contents by chapter and one sheet per recipe. A card with the book's name and its real cover, small (`CookbookCard`), leads there
 from the top of the recipe list as soon as there is a favourite, and from the list with only the
 favourites filter; a search or another filter hides it.
 

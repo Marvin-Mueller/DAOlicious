@@ -7,7 +7,9 @@ by day, one sheet per recipe and the shopping list.
 1. **The menu is the plan.** Dishes come from the planned meals of the chosen days; there is no
    second list to keep. The printer button of `/week` opens the week, cut to the days that
    have dishes (from today on, while any are left). "Menu card" on an occasion
-   ([occasions.md](occasions.md)) opens only that meal as a card with its courses.
+   ([occasions.md](occasions.md)) opens only that meal as a card with its courses; the link shows that
+   card itself, small (`MenuTile`). A day with several dishes at one meal has the same tile for the
+   whole day, lunch and dinner alone do not.
 2. **The address holds the choice** (`from`, `to`, `occasion`, `title`, `show`, `design`, `tolerance`). A menu
    covers at most 14 days (`MenuRange`). When the two days cross or lie too far apart, the one
    just changed stays and the other moves along (`was` carries the first day shown before).
