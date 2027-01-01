@@ -25,6 +25,11 @@ internal static partial class BreadedDishes
         return Style().Replace(named, m => CutInFront().IsMatch(named[..m.Index]) ? Coating(m.Groups["city"].Value) : m.Value);
     }
 
+    /// <summary>Whether the style brings cheese, mustard or anchovies, whose histamine the name of the meat says nothing about.</summary>
+    public static bool LeavesHistamineOpen(string line) =>
+        line.Length > 0 && Respell(line) is var read
+        && (read.Contains("kaeseeipaniert", StringComparison.Ordinal) || read.Contains("senfeipaniert", StringComparison.Ordinal) || read.Contains("holsteingarnitur", StringComparison.Ordinal));
+
     private static string Coating(string city) => char.ToUpperInvariant(city[0]) switch
     {
         // Mustard and horseradish under the crumbs.
