@@ -173,13 +173,12 @@
             && t.url?.split(/[?#]/)[0] === location.pathname && t.url.endsWith(`#${step.id}`));
     };
 
-    // Scrolled away, the digits say nothing: then the timer's tray row stays.
+    // Scrolled away or under the bar at the top, the digits say nothing: then the timer's tray row stays.
     const inView = el => {
         const box = el.getBoundingClientRect();
         const middle = box.top + box.height / 2;
-        return box.height > 0 && middle > 0 && middle < window.innerHeight;
+        return box.height > 0 && middle > ($('.cook__top')?.getBoundingClientRect().bottom ?? 0) && middle < window.innerHeight;
     };
-    const watch = 'IntersectionObserver' in window ? new IntersectionObserver(() => renderStep(), { threshold: [0, 0.5, 1] }) : null;
 
     const renderStep = () => {
         if (!cook() || !$('[data-cook]')) return;
@@ -199,7 +198,6 @@
             left.setAttribute('aria-label', `${time}, ${cook().texts().textOpen ?? ''}: ${t.label}`);
             setText(left, time);
             left.classList.toggle('is-long', time.length > 5);
-            watch?.observe(left);
             if (step === current && inView(left)) here = t.id;
             $('[data-step-plus]', box).hidden = Boolean(t.clock);
             step.style.setProperty('--timer-gone', String(100 - cook().share(t, Date.now()) * 100));
@@ -307,5 +305,7 @@
     document.addEventListener('dao-cook-step', renderStep);
     document.addEventListener('animationend', e => e.target.closest?.('[data-step-timer]')?.classList.remove('is-new'));
     window.addEventListener('hashchange', renderStep);
+    let scrolled = 0;
+    document.addEventListener('scroll', () => { scrolled ||= requestAnimationFrame(() => { scrolled = 0; renderStep(); }); }, { passive: true, capture: true });
     renderStep();
 })();
