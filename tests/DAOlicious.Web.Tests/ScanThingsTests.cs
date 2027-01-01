@@ -205,7 +205,7 @@ public sealed class ScanThingsTests : IDisposable
         var extract = _importer.OnExtract!;
         _importer.OnExtract = folder =>
         {
-            go.Wait(TimeSpan.FromSeconds(20));
+            _ = go.Wait(TimeSpan.FromSeconds(20));
             extract(folder);
         };
         var job = Jobs.EnqueueRecognise(things[0]).Id;
