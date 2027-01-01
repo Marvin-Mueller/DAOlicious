@@ -115,6 +115,6 @@ public sealed class MenuBookletBuilder(
         List<PlannedMeal> shown, IReadOnlyList<PlannedMeal> all, IRecipeQuery recipes, ContentLanguage? language) =>
         ShoppingList.ByDepartment(ShoppingList.Merge(
             MealPlan.ShoppingEntries(
-                MealPlanEndpoints.Cookings(shown, all, recipes, language, audiences), StoreText.NewId, id => extras.Get(id).Servings)
+                MealPlanEndpoints.Cookings(shown.Where(m => !m.Cooked), all, recipes, language, audiences), StoreText.NewId, id => extras.Get(id).Servings)
             .Values.SelectMany(e => e)));
 }

@@ -29,7 +29,14 @@
             {
                 <span data-restocked>@T.Plural("Pantry.Cooked.Restocked", _restocked.Count, string.Join(", ", _restocked))</span>
             }
-            @if (_names.Count == 0 && !dish.ChangedPantry)
+            @if (dish.Left is { } left)
+            {
+                @foreach (var place in CookedLeftText.Places(left, Audiences.Today(), T))
+                {
+                    <span data-left>@place</span>
+                }
+            }
+            @if (_names.Count == 0 && !dish.ChangedPantry && dish.Left is null)
             {
                 <span>@T["Cook.Finish.Saved"]</span>
             }
