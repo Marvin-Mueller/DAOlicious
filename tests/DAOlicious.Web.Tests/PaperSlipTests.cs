@@ -210,7 +210,8 @@ public sealed class PaperSlipTests : IDisposable
         var id = System.Web.HttpUtility.ParseQueryString(address.Query)[ReceiptUploadEndpoints.ReceiptParam]!;
 
         using var saved = await _client.PostFormAsync(address.PathAndQuery, ShoppingPriceEndpoints.Path, [new(ReceiptCheck.Marker, id), new("market", market), new("date", Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)), new("total", "71.20")]);
-        Assert.Equal(address.PathAndQuery, saved.RequestMessage!.RequestUri!.PathAndQuery);
+        Assert.StartsWith($"{address.PathAndQuery}&{ShoppingPriceEndpoints.NoSlipParam}=", saved.RequestMessage!.RequestUri!.PathAndQuery, StringComparison.Ordinal);
+        Assert.Contains("Für diesen Einkauf gibt es keinen Ausfuhrschein.</", WebUtility.HtmlDecode(await saved.Content.ReadAsStringAsync()), StringComparison.Ordinal);
         Assert.NotNull(Drafts.ReceiptTextOf(id));
         Assert.Empty(Home.ExportSlips.All());
 
@@ -271,13 +272,18 @@ public sealed class PaperSlipTests : IDisposable
 
         // Without its shop it comes back, and nothing is lost or saved twice.
         using var back = await _client.PostFormAsync(address.PathAndQuery, ShoppingPriceEndpoints.Path, Fields(""));
-        Assert.Equal(address.PathAndQuery, back.RequestMessage!.RequestUri!.PathAndQuery);
+        Assert.StartsWith($"{address.PathAndQuery}&{ShoppingPriceEndpoints.NoSlipParam}=", back.RequestMessage!.RequestUri!.PathAndQuery, StringComparison.Ordinal);
         Assert.NotNull(Drafts.ReceiptTextOf(id));
         Assert.Empty(Home.Prices.ByItem());
 
         // An amount the shop's country gives no slip for comes back as well.
-        using var low = await _client.PostFormAsync(address.PathAndQuery, ShoppingPriceEndpoints.Path, Fields(Edeka.Id, "30.00"));
-        Assert.Equal(address.PathAndQuery, low.RequestMessage!.RequestUri!.PathAndQuery);
+        // The page says why and how to go on, and keeps the shop and the day chosen by hand.
+        using var low = await _client.PostFormAsync(address.PathAndQuery, ShoppingPriceEndpoints.Path, Fields(Lidl.Id, "30.00"));
+        var refused = WebUtility.HtmlDecode(await low.Content.ReadAsStringAsync());
+        Assert.Contains("Für diesen Einkauf gibt es keinen Ausfuhrschein. „Kein Markt“ speichert nur die Preise.", refused, StringComparison.Ordinal);
+        Assert.Contains($"value=\"{Lidl.Id}\" selected", refused, StringComparison.Ordinal);
+        Assert.Contains($"value=\"{Today.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}\"", refused, StringComparison.Ordinal);
+        Assert.DoesNotContain("keinen Ausfuhrschein", page, StringComparison.Ordinal);
         Assert.NotNull(Drafts.ReceiptTextOf(id));
         Assert.Empty(Home.Prices.ByItem());
         Assert.Empty(Home.ExportSlips.All());

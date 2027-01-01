@@ -1,5 +1,6 @@
 using System.Globalization;
 using DAOlicious.Web.Household;
+using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Shopping.Receipts;
 
 namespace DAOlicious.Web.Shopping.Abroad;
@@ -69,10 +70,10 @@ public static class SlipEndpoints
                 : ShoppingEndpoints.PagePath);
         });
 
-        _ = app.MapPost(PackPath, (IFormCollection form, BorderTripStore trips, ShoppingListStore list, TimeProvider time) =>
+        _ = app.MapPost(PackPath, (IFormCollection form, BorderTripStore trips, AudienceResolver audiences, TimeProvider time) =>
         {
             var packed = form.ContainsKey("pack");
-            trips.Pack(form[packed ? "pack" : "unpack"], packed, TakeAlong.Since(list.TripStartedAt(), time.GetUtcNow()), time.GetUtcNow());
+            trips.Pack(form[packed ? "pack" : "unpack"], packed, TakeAlong.Since(audiences), time.GetUtcNow());
             return Results.LocalRedirect(form.ContainsKey(TodayField) ? "/" : ShoppingEndpoints.PagePath);
         });
 

@@ -320,12 +320,12 @@ test('A scanned export slip: a new one is saved as its stamp says, a known one i
   const day = new Date(Date.now() - 12 * 86_400_000);
   const printed = `${String(day.getDate()).padStart(2, '0')}.${String(day.getMonth() + 1).padStart(2, '0')}.${day.getFullYear()}`;
   // What the ingest leaves behind for a photographed customs form, without a model.
-  const scanned = async (total: string, slip: string) => {
+  const scanned = async (total: string, slip: string, rows = '') => {
     const id = crypto.randomUUID().replaceAll('-', '');
     const folder = join(process.env.E2E_FRESH_DATA!, 'import-drafts', id);
     await mkdir(folder, { recursive: true });
     await writeFile(join(folder, 'kind.txt'), 'receipt');
-    await writeFile(join(folder, 'receipt.json'), JSON.stringify({ text: `${printed}\nTotal ${total}`, source: 'claude', slip }));
+    await writeFile(join(folder, 'receipt.json'), JSON.stringify({ text: `${printed}\n${rows}Total ${total}`, source: 'claude', slip }));
     await page.goto(`/shopping/receipt?file=${id}`);
     await expect(page.getByRole('heading', { level: 1, name: 'Ausfuhrschein' })).toBeVisible();
   };
@@ -406,6 +406,40 @@ test('A scanned export slip: a new one is saved as its stamp says, a known one i
   await afterPost(page, () => slip.getByRole('button', { name: 'Abgestempelt' }).click());
   await afterPost(page, () => slip.getByRole('button', { name: /^Kein Schein/ }).click());
   await expect(slip).toHaveCount(0);
+
+  // A form that also lists something of the list: the check of a receipt, and its shop decides about the slip.
+  const soap = 'Testseife';
+  await addOwnLine(page, soap);
+  const market = page.getByLabel('Markt', { exact: true });
+  const savePrices = page.getByRole('button', { name: 'Preise speichern' });
+  await scanned('64,30', 'open', `${soap} 20,10 A\n`);
+  await expect(page.getByLabel(soap, { exact: true })).toHaveValue('20.10');
+  await expectNoHorizontalScroll(page);
+  // Without a shop nothing is sent.
+  await market.selectOption('');
+  await savePrices.click();
+  await expect(market).toHaveJSProperty('validity.valueMissing', true);
+  // The form is from a shop that is not saved: the price is kept, and no slip.
+  await market.selectOption({ label: 'Kein Markt' });
+  await afterPost(page, () => savePrices.click());
+  await expect(page.getByText('1 Preis gespeichert.')).toBeVisible();
+  await expect(slip).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Zur Einkaufsliste' })).toBeVisible();
+  // From the saved shop: the price and the slip, which is on paper.
+  await scanned('64,30', 'open', `${soap} 20,10 A\n`);
+  await market.selectOption({ label: shop });
+  await afterPost(page, () => savePrices.click());
+  await expect(page.getByText('1 Preis gespeichert.')).toBeVisible();
+  await expect(slip).toContainText(/64\.30\s€/);
+  await expect(slip.getByRole('button', { name: 'Abgestempelt' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(slip.getByRole('button', { name: 'Digital' })).toHaveCount(0);
+  await expectNoHorizontalScroll(page);
+
+  await afterPost(page, () => slip.getByRole('button', { name: /^Kein Schein/ }).click());
+  await page.goto('/shopping');
+  await tickLine(page, soap);
+  await openDone(page);
+  await afterPost(page, () => page.locator('form[action="/shopping/remove-done"] button').click());
   await removeShop(page, shop);
 });
 

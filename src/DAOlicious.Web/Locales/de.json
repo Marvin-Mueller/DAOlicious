@@ -2239,6 +2239,8 @@
   "Receipt.Date": "Datum",
   "Receipt.Market": "Markt",
   "Receipt.Market.None": "Kein Markt",
+  "Receipt.NoSlip": "Für diesen Einkauf gibt es keinen Ausfuhrschein.",
+  "Receipt.NoSlip.Prices": "Für diesen Einkauf gibt es keinen Ausfuhrschein. „Kein Markt“ speichert nur die Preise.",
   "Receipt.Unmatched.one": "{0} Zeile ohne Artikel auf der Liste",
   "Receipt.Unmatched.other": "{0} Zeilen ohne Artikel auf der Liste",
   "Receipt.Again": "Anderen Text lesen",

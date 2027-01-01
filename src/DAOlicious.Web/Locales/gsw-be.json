@@ -2239,6 +2239,8 @@
   "Receipt.Date": "Datum",
   "Receipt.Market": "Märit",
   "Receipt.Market.None": "Ke Märit",
+  "Receipt.NoSlip": "Für dä Ychouf gits ke Usfuehrschyn.",
+  "Receipt.NoSlip.Prices": "Für dä Ychouf gits ke Usfuehrschyn. «Ke Märit» spycheret nume d Prise.",
   "Receipt.Unmatched.one": "{0} Zyle ohni Artikel uf dr Liste",
   "Receipt.Unmatched.other": "{0} Zyle ohni Artikel uf dr Liste",
   "Receipt.Again": "En andere Täxt läse",

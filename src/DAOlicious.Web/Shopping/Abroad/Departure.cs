@@ -10,7 +10,7 @@ namespace DAOlicious.Web.Shopping.Abroad;
 /// </summary>
 public sealed class Departure(
     ShoppingListStore list, MarketStore markets, MarketWalkOrderStore walks, ExportSlipStore slips, BorderTripStore trips,
-    AudienceResolver audiences, TimeProvider time)
+    AudienceResolver audiences)
 {
     /// <summary>What to take along today or tomorrow, whichever comes first; null when no such trip is near or all is packed.</summary>
     public TakeLine? Next()
@@ -32,7 +32,7 @@ public sealed class Departure(
         }
 
         var items = TakeAlong.For(list.GetAll());
-        var packed = TakeAlong.Packed(trips.Get(), TakeAlong.Since(list.TripStartedAt(), time.GetUtcNow()));
+        var packed = TakeAlong.Packed(trips.Get(), TakeAlong.Since(audiences));
         return items.All(packed.Contains) ? null : new TakeLine(day, items, packed);
     }
 
@@ -43,13 +43,16 @@ public sealed class Departure(
         {
             // The first line is in the basket there: too late to pack. Bread from the baker at home says nothing yet,
             // but a tick without a chosen market can be from there.
-            if (walks.TickTimesAt([.. shops, ""]).Any(at => audiences.LocalDate(at) == today))
+            var ticks = walks.TickTimesAt([.. shops, ""]);
+            if (ticks.Any(at => audiences.LocalDate(at) == today))
             {
                 return false;
             }
 
-            // A trip started today says where it goes.
-            if (list.TripStartedAt() is { } start && audiences.LocalDate(start) == today
+            // A trip started today says where it goes, and so does one chosen the evening before that nobody has
+            // shopped on yet; a market that simply stays chosen after yesterday's shopping says nothing.
+            if (list.TripStartedAt() is { } start
+                && (audiences.LocalDate(start) == today || (audiences.LocalDate(start) == today.AddDays(-1) && !ticks.Any(at => at >= start)))
                 && ShoppingMarketEndpoints.TripMarkets(list, markets.Favourites()) is { Count: > 0 } trip)
             {
                 return trip.Any(m => shops.Contains(m.Id));

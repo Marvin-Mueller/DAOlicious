@@ -2239,6 +2239,8 @@
   "Receipt.Date": "Datum",
   "Receipt.Market": "Märt",
   "Receipt.Market.None": "Kei Märt",
+  "Receipt.NoSlip": "Für dä Iichauf gits kei Usfuehrschii.",
+  "Receipt.NoSlip.Prices": "Für dä Iichauf gits kei Usfuehrschii. «Kei Märt» speicheret nur d Priise.",
   "Receipt.Unmatched.one": "{0} Ziile ohni Artikel uf de Liste",
   "Receipt.Unmatched.other": "{0} Ziile ohni Artikel uf de Liste",
   "Receipt.Again": "En andere Täxt lääse",

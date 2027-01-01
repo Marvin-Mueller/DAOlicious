@@ -26,6 +26,9 @@ public static class ShoppingPriceEndpoints
     /// <summary>Query key: that slip was saved from its scanned form, not from a receipt.</summary>
     public const string FormParam = "form";
 
+    /// <summary>Query key: the form came back because it gives no slip as it was sent.</summary>
+    public const string NoSlipParam = "noslip";
+
     /// <summary>Maps <see cref="Path"/>.</summary>
     public static IEndpointRouteBuilder MapShoppingPriceEndpoints(this IEndpointRouteBuilder app)
     {
@@ -53,7 +56,7 @@ public static class ShoppingPriceEndpoints
             var paper = fromReceipt && form.ContainsKey(Abroad.SlipEndpoints.PaperField) && form["market"] != Abroad.SlipEndpoints.NoSlipShop;
             if (paper && !Abroad.SlipEndpoints.Gives(form, shop, Receipts.ReceiptCheck.Day(form["date"], audiences.Today()), home))
             {
-                return Results.LocalRedirect(Back(file));
+                return Results.LocalRedirect(NoSlip(file, form));
             }
 
             IReadOnlyList<(string Item, string Product)> kept = [];
@@ -132,7 +135,7 @@ public static class ShoppingPriceEndpoints
 
             if (onlySlip && slip is null)
             {
-                return Results.LocalRedirect(Back(file));
+                return Results.LocalRedirect(NoSlip(file, form));
             }
 
             if (onlySlip)
@@ -147,6 +150,11 @@ public static class ShoppingPriceEndpoints
 
         return app;
     }
+
+    /// <summary>Back to the check with the reason and with what the person chose there, so nothing has to be chosen twice.</summary>
+    private static string NoSlip(string file, IFormCollection form) =>
+        $"{Back(file)}&{NoSlipParam}={(form.ContainsKey(Abroad.SlipEndpoints.StampedField) ? 1 : 0)}"
+        + $"&market={Uri.EscapeDataString(form["market"].ToString())}&date={Uri.EscapeDataString(form["date"].ToString())}";
 
     /// <summary>The check of a receipt that is still kept.</summary>
     private static string Back(string file) =>

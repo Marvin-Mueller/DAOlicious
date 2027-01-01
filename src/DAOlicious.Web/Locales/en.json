@@ -2239,6 +2239,8 @@
   "Receipt.Date": "Date",
   "Receipt.Market": "Market",
   "Receipt.Market.None": "No market",
+  "Receipt.NoSlip": "This purchase gets no export slip.",
+  "Receipt.NoSlip.Prices": "This purchase gets no export slip. “No market” saves the prices only.",
   "Receipt.Unmatched.one": "{0} line without an item on the list",
   "Receipt.Unmatched.other": "{0} lines without an item on the list",
   "Receipt.Again": "Read another text",

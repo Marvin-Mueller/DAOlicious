@@ -91,7 +91,7 @@ public sealed class BorderView(
     public IReadOnlyList<string> ToTake => SlipsOfTrip.Any(s => !s.Digital) && !Shopping ? TakeAlong.For(list.GetAll()) : [];
 
     /// <summary>What of it is packed.</summary>
-    public IReadOnlyList<string> Packed => TakeAlong.Packed(trips.Get(), TakeAlong.Since(list.TripStartedAt(), time.GetUtcNow()));
+    public IReadOnlyList<string> Packed => TakeAlong.Packed(trips.Get(), TakeAlong.Since(audiences));
 
     private bool Shopping
     {

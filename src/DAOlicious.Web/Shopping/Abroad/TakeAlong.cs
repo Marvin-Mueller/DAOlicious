@@ -1,5 +1,6 @@
 using DAOlicious.Data;
 using DAOlicious.Web.Localization;
+using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Shopping.Abroad;
 
@@ -44,16 +45,16 @@ public static class TakeAlong
         [.. All.Where(item => item != CoolBag || entries.Any(e => !e.Done && e.Department is { } d && Cold.Contains(d)))];
 
     /// <summary>
-    /// From when on a tick still counts: since the evening before the trip began, for a market that simply
-    /// stays chosen since the evening before today.
+    /// From when on a tick still counts: the start of the day before today. Packing on the morning before the trip
+    /// counts like packing in the evening, and nothing older is taken for a later trip.
     /// </summary>
-    public static DateTimeOffset Since(DateTimeOffset? tripStarted, DateTimeOffset now) =>
-        tripStarted is { } start && start.AddHours(-EveningBefore) > now.AddHours(-36) ? start.AddHours(-EveningBefore) : now.AddHours(-36);
+    public static DateTimeOffset Since(AudienceResolver audiences)
+    {
+        ArgumentNullException.ThrowIfNull(audiences);
+        return audiences.FromLocal(audiences.Today().AddDays(-1).ToDateTime(TimeOnly.MinValue));
+    }
 
-    /// <summary>Hours from packing in the evening to choosing the shop the next day.</summary>
-    private const int EveningBefore = 18;
-
-    /// <summary>What is packed for the running trip.</summary>
+    /// <summary>What is packed and still counts.</summary>
     public static IReadOnlyList<string> Packed(BorderTrip trip, DateTimeOffset? since)
     {
         ArgumentNullException.ThrowIfNull(trip);

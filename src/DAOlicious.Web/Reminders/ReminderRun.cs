@@ -56,8 +56,11 @@ public sealed partial class ReminderRun(HouseholdRegistry households, Accounts.A
                 var texts = Texts.For(UiLanguage.Find(subscription.Language) ?? UiLanguage.German);
                 var lines = (Lines(services, audiences, today, person, texts.Language.Content) with
                 {
-                    // In the morning for the same day, later for the next: then nobody has left yet.
-                    Take = services.GetRequiredService<Departure>().On(now.Hour < Noon ? today : today.AddDays(1)),
+                    // In the morning for the same day, later for the next: then nobody has left yet. A household
+                    // that switched shopping off sees no chips on the start page, so it hears nothing either.
+                    Take = services.GetRequiredService<FeatureAreaStore>().Shows(FeatureArea.Shopping)
+                        ? services.GetRequiredService<Departure>().On(now.Hour < Noon ? today : today.AddDays(1))
+                        : null,
                 }).Only(subscription.Kinds);
                 if (lines.IsEmpty)
                 {

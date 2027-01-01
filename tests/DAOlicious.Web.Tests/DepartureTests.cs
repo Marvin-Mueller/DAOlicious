@@ -121,6 +121,42 @@ public sealed class DepartureTests : IDisposable
     }
 
     [Fact]
+    public async Task PackedOnTheMorningBefore_IsNotAskedAgain_WhenTheShopIsChosenOnTheDay()
+    {
+        _ = StampedSlip();
+        ShopsOn(German, Today);
+        var morningBefore = new DateTimeOffset(Today.AddDays(-1), new TimeOnly(10, 0), TimeSpan.Zero);
+        foreach (var item in TakeAlong.All)
+        {
+            Home.BorderTrip.Pack(item, true, null, morningBefore);
+        }
+
+        _list.ChooseTrip(German.Id);
+        Assert.DoesNotContain(Chips, await Start(), StringComparison.Ordinal);
+
+        // Packed two days ago was for another trip.
+        Home.BorderTrip.Pack(TakeAlong.Id, true, null, morningBefore.AddDays(-1));
+        Assert.Contains(Chips, await Start(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ATripChosenTheEveningBefore_IsTheTripOfTheDay_UntilSomebodyShoppedOnIt()
+    {
+        _ = StampedSlip();
+        ShopsOn(German, Today.AddDays(3)); // not the usual day
+        Assert.DoesNotContain(Chips, await Start(), StringComparison.Ordinal);
+
+        var evening = new DateTimeOffset(Today.AddDays(-1), new TimeOnly(20, 0), TimeSpan.Zero);
+        File.WriteAllText(Path.Combine(_dir, ShoppingListStore.TripFileName),
+            System.Text.Json.JsonSerializer.Serialize(new[] { new ShoppingTrip(German.Id, StartedAt: evening) }, System.Text.Json.JsonSerializerOptions.Web));
+        Assert.Contains(">Mitnehmen</span>", await Start(), StringComparison.Ordinal);
+
+        // Shopped there yesterday already: the market simply stays chosen.
+        Home.WalkOrders.Record([new WalkTick(German.Id, "brot", "bakery", evening.AddMinutes(30))]);
+        Assert.DoesNotContain(Chips, await Start(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void TheReminder_NamesTheThingsFirst_AndOnlyForThoseWhoWantIt()
     {
         var lines = new ReminderLines(["Lachs"], []) { Take = new TakeLine(Today.AddDays(1), TakeAlong.All, [TakeAlong.CoolBag]) };

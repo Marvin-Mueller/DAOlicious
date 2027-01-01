@@ -45,6 +45,36 @@ public sealed class ReminderRunTests : IDisposable
     [InlineData(17, 0, true, null)] // too late for today
     public async Task OnlyTheHouseholdWithASlip_IsToldWhatIsStillToPack(int hour, int tripInDays, bool first, string? expected)
     {
+        var (sent, quiet) = await RunAsync(hour, tripInDays, first);
+        Assert.Equal(expected is null ? [] : [(first ? "/one" : "/two", expected)], sent);
+        Assert.Equal(expected is null ? 2 : 1, quiet);
+    }
+
+    [Fact]
+    public async Task AHouseholdThatSwitchedShoppingOff_HearsNothing_LikeItsStartPage()
+    {
+        var (sent, _) = await RunAsync(7, 0, first: true, (home, _) => home.Areas.Save(FeatureAreaChoice.With([FeatureArea.WeekPlan])));
+        Assert.Empty(sent);
+    }
+
+    [Theory]
+    [InlineData(21, null)] // at ten the morning before
+    [InlineData(45, "Mitnehmen: Scheine, Ausweis, Kühltasche")] // two days ago was for another trip
+    public async Task WhatWasPackedOnTheDayBefore_Counts_WheneverThatDay(int hoursAgo, string? expected)
+    {
+        var (sent, _) = await RunAsync(7, 0, first: true, (home, now) =>
+        {
+            foreach (var item in TakeAlong.All)
+            {
+                home.BorderTrip.Pack(item, true, null, now.AddHours(-hoursAgo));
+            }
+        });
+        Assert.Equal(expected is null ? [] : [("/one", expected)], sent);
+    }
+
+    private async Task<(IReadOnlyList<(string Device, string Body)> Sent, int Quiet)> RunAsync(
+        int hour, int tripInDays, bool first, Action<HouseholdStores, DateTimeOffset>? then = null)
+    {
         using var push = new PushService();
         await using var factory = new Factory(_dir, hour, push);
         using var client = factory.CreateClient();
@@ -67,13 +97,13 @@ public sealed class ReminderRunTests : IDisposable
         }
 
         PlanTrip(first ? registry.Home : second, Today.AddDays(tripInDays), factory.Now);
+        then?.Invoke(first ? registry.Home : second, factory.Now);
 
         using var run = await client.PostAsync(new Uri(ReminderEndpoints.RunPath, UriKind.Relative), null);
 
         Assert.Equal(HttpStatusCode.OK, run.StatusCode);
-        Assert.Equal(expected is null ? [] : [(first ? "/one" : "/two", expected)], push.Sent);
         using var result = JsonDocument.Parse(await run.Content.ReadAsStringAsync());
-        Assert.Equal(expected is null ? 2 : 1, result.RootElement.GetProperty("quiet").GetInt32());
+        return ([.. push.Sent], result.RootElement.GetProperty("quiet").GetInt32());
     }
 
     /// <summary>A stamped slip, its shop's usual day, something cold on the list, and the ID already packed.</summary>

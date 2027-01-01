@@ -2239,6 +2239,8 @@
   "Receipt.Date": "Fecha",
   "Receipt.Market": "Supermercado",
   "Receipt.Market.None": "Ningún supermercado",
+  "Receipt.NoSlip": "Esta compra no da formulario de exportación.",
+  "Receipt.NoSlip.Prices": "Esta compra no da formulario de exportación. «Ningún supermercado» guarda solo los precios.",
   "Receipt.Unmatched.one": "{0} línea sin artículo en la lista",
   "Receipt.Unmatched.other": "{0} líneas sin artículo en la lista",
   "Receipt.Again": "Leer otro texto",
