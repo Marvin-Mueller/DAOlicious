@@ -41,7 +41,7 @@ public static class MealPlanEndpoints
     /// <summary>"Fill the week" stopped at the weekly budget and left evenings open.</summary>
     public const string BudgetReachedParam = "budget-full";
 
-    /// <summary>Form field and query parameter of the fill mode ("Surprise me", docs/features/surprise-me.md).</summary>
+    /// <summary>Form field that makes the fill a roll of the dice (<see cref="WeekFillMode.DiceValue"/>).</summary>
     public const string ModeParam = "mode";
 
     /// <summary>How far ahead a recipe can be planned.</summary>
@@ -109,6 +109,7 @@ public static class MealPlanEndpoints
         _ = app.MapFreezerEndpoints();
         _ = app.MapPlanBudgetEndpoints();
         _ = app.MapOccasionEndpoints();
+        _ = app.MapWeekSwapEndpoints();
 
         // "+" on a day: remember day and meal, then choose the recipe from the list.
         _ = app.MapGet("/week/choose", (HttpContext ctx, string? day, string? meal, AudienceResolver audiences) =>
@@ -141,6 +142,12 @@ public static class MealPlanEndpoints
             }
 
             var added = host.Plan(day, meal, recipe.Id, recipe.Title, audiences.Resolve(ctx).Key, today);
+            // Planned from a day's own sheet: the week stays open.
+            if (form.ContainsKey(WeekParam))
+            {
+                return Results.LocalRedirect(added ? WeekUrl(day) : $"{WeekUrl(day)}&{MovedParam}=voll");
+            }
+
             if (!added)
             {
                 return Results.LocalRedirect($"{recipeUrl}?{DayFullParam}={Iso(day)}");
@@ -201,7 +208,7 @@ public static class MealPlanEndpoints
             });
         });
 
-        // "Fill the week": a green dinner for every open evening, for the party under "Today for".
+        // "Fill the week" (docs/features/week-fill.md): a fitting dinner for every open evening, for the party under "Today for".
         _ = app.MapPost("/week/fill", (
             IFormCollection form, HttpContext ctx, IRecipeQuery recipes, AudienceResolver audiences,
             MealPlanStore plan, Guests.GuestHost host, RecipeExtrasStore extras, Shopping.Currencies.PriceBook prices, HouseholdTaste taste) =>
@@ -214,10 +221,9 @@ public static class MealPlanEndpoints
             var (evaluated, planned) = PlanCandidates.For(
                 recipes, all, audience.Settings, LanguagePreference.Resolve(ctx).Content, meals, weekStart.AddDays(-1), weekStart.AddDays(7));
 
-            // "Surprise me" (docs/features/surprise-me.md): only dishes everyone of the party liked, same rules after that.
-            var liked = WeekFillMode.IsLiked(form[ModeParam]);
             var dice = WeekFillMode.IsDice(form[ModeParam]);
-            var mode = WeekFillMode.Of(form, all, audience.People);
+            var mode = WeekFillMode.For(all, audience.People);
+            mode = dice ? mode.Rolled(form[WeekFillMode.RollField]) : mode;
             // With a weekly budget, cheaper first within the same fit, up to the budget (docs/features/budget.md point 8).
             var language = LanguagePreference.Resolve(ctx).Content;
             var paid = prices.Counted();
@@ -229,9 +235,8 @@ public static class MealPlanEndpoints
             var wishes = new WeekFillTaste(taste.For(audience), all, weekStart, favourites: budget is null && !dice);
             var result = WeekFill.Fill(evaluated, all, meals, weekStart, today, planned, mode, budget, wishes);
             var filled = (dice ? result.Picks.Take(1) : result.Picks).Count(s => host.Plan(s.Day, MealSlot.Dinner, s.Recipe.Id, s.Recipe.Title, audience.Key, today));
-            var modeQuery = liked ? $"&{ModeParam}={WeekFillMode.LikedValue}" : string.Empty;
             var budgetQuery = result.StoppedAtBudget && !(dice && filled > 0) ? $"&{BudgetReachedParam}=1" : string.Empty;
-            return Results.LocalRedirect($"{WeekUrl(weekStart)}&{FilledParam}={filled}{modeQuery}{budgetQuery}");
+            return Results.LocalRedirect($"{WeekUrl(weekStart)}&{FilledParam}={filled}{budgetQuery}");
         });
 
         // The rest of the shown week (from today) onto the shopping list, each meal for its party.
@@ -255,7 +260,8 @@ public static class MealPlanEndpoints
                 },
                 Accounts.SignedIn.Account(ctx)?.Name);
 
-            return Results.LocalRedirect($"{WeekUrl(weekStart)}&shopping={byRecipe.Count}");
+            // The list itself shows what came; only when nothing did the week says so.
+            return Results.LocalRedirect(byRecipe.Count > 0 ? ShoppingEndpoints.PagePath : $"{WeekUrl(weekStart)}&shopping=0");
         });
 
         return app;

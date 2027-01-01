@@ -49,7 +49,10 @@
     };
 
     // Content of a closed <details> keeps its client rects in Chromium: checkVisibility knows better.
-    const visible = el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden'
+    // What leaves the bar while the page is scrolled (css/shell.css) comes back in render(); right
+    // after a page change it still counts as hidden although the new page is at its top.
+    const hidden = el => getComputedStyle(el).visibility === 'hidden';
+    const visible = el => el.getClientRects().length > 0 && (!hidden(el) || el.closest('.topbar') !== null)
         && (el.checkVisibility?.() ?? !el.closest('details:not([open]) > :not(summary)'));
     // A row inside a closed "⋯" sheet is shown through the button that opens the sheet.
     const opener = name => {
@@ -234,7 +237,9 @@
         actions.append(next);
         tip.append(head, title, text, actions);
 
-        if (!isFixed(target)) {
+        if (hidden(target)) {
+            window.scrollTo({ top: 0, behavior: 'instant' });
+        } else if (!isFixed(target)) {
             target.scrollIntoView({ block: 'center', behavior: reduced() ? 'instant' : 'smooth' });
         }
         place();

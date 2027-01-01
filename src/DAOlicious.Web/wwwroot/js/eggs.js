@@ -85,8 +85,8 @@
     });
 
     // iOS gives motion only after asking, and only from a tap. The question comes with "Woche
-    // füllen" or "Überrasch mich", where a random dish is what the person wants anyway; after a
-    // no it never comes again.
+    // füllen", where a dish picked by the app is what the person wants anyway; after a no it
+    // never comes again.
     const refused = 'dao-motion-refused';
     let asked = false;
     document.addEventListener('click', e => {

@@ -1,7 +1,7 @@
 import { test, expect, expectNoHorizontalScroll, afterPost, removeMeal } from './fixtures';
 
 // Weekly budget on the week plan (docs/features/budget.md point 7): with a dish planned from
-// today, "Budget festlegen" opens a sheet with one amount field; saving shows the budget under
+// today, "Budget für die Woche" in the week's "⋯" opens a sheet with one amount field; saving shows the budget under
 // the week's shopping, "Kein Budget" removes it again. Runs in the second household of
 // scripts/e2e.sh (project "handy-fresh"), so the shared week plan never shows a budget line.
 
@@ -20,7 +20,8 @@ test('Week plan: a weekly budget is set, shown and removed', async ({ page }) =>
   await page.goto(`/week?from=${day}`);
   const line = page.getByTestId('plan-budget');
   await afterPost(page, async () => {
-    await line.getByRole('button', { name: 'Budget festlegen' }).click();
+    await page.locator('.plan-nav').getByRole('button', { name: 'Mehr' }).click();
+    await page.locator('#plan-more').getByRole('button', { name: 'Budget für die Woche' }).click();
     const sheet = page.locator('#plan-budget-sheet');
     await expect(sheet).toBeVisible();
     await expectNoHorizontalScroll(page);
@@ -45,8 +46,8 @@ test('Week plan: a weekly budget is set, shown and removed', async ({ page }) =>
     await line.getByRole('button', { name: 'Budget ändern' }).click();
     await page.locator('#plan-budget-sheet').getByRole('button', { name: 'Kein Budget' }).click();
   });
-  await expect(line.getByRole('button', { name: 'Budget festlegen' })).toBeVisible();
-  await expect(line).not.toContainText('pro Woche');
+  // The box itself stays when a parallel spec has noted a price: then it shows what the week costs.
+  await expect(line.filter({ hasText: /120[.,]00/ })).toHaveCount(0);
 
   // Tidy up: the planned dish goes again.
   const meal = page.locator('.plan-meal', { has: page.locator(`a[href="${recipe}"]`) });

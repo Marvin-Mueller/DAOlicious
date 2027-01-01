@@ -286,9 +286,16 @@ test('First visit: setup, no other card, and the tour waits in the help', async 
   await page.locator('#rundgaenge a[href="/?tour=start"]').click();
   const tip = page.locator('.tour-tip');
   await expect(tip).toBeVisible();
-  for (let i = 0; i < 10 && (await tip.count()) > 0; i++) {
+  const counter = tip.locator('.tour-tip__count');
+  for (let i = 1; i < 5; i++) {
+    await expect(counter).toHaveText(`${i} von 5`);
+    // From a scrolled list back to the start page: the settings button had left with the title.
+    if (i === 4) await page.evaluate(() => window.scrollTo(0, 600));
     await tip.locator('.btn--primary').click();
   }
+  await expect(counter).toHaveText('5 von 5');
+  await expect(page.locator('.topbar__me')).toBeVisible();
+  await tip.locator('.btn--primary').click();
   await expect(tip).toHaveCount(0);
   await page.goto('/');
   await expect(page.locator('.news-hint')).toHaveCount(0);
