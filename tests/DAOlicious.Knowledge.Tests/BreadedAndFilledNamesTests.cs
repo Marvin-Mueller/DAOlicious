@@ -17,6 +17,18 @@ public sealed class BreadedAndFilledNamesTests
     [InlineData("Wiener Kalbsschnitzel", Breaded | FoodTraits.Egg | FoodTraits.Meat)]
     [InlineData("Schweineschnitzel nach Wiener Art", Breaded | FoodTraits.Egg | FoodTraits.Pork)]
     [InlineData("Pariser Schnitzel", Breaded | FoodTraits.Egg)]
+    [InlineData("Mailänder Schnitzel", Breaded | FoodTraits.Egg | FoodTraits.Milk)]
+    [InlineData("Münchner Schnitzel", Breaded | FoodTraits.Egg | FoodTraits.Mustard)]
+    [InlineData("Schweineschnitzel, Wiener Art", Breaded | FoodTraits.Egg | FoodTraits.Pork)]
+    [InlineData("Kalbsschnitzel (Wiener Art)", Breaded | FoodTraits.Egg)]
+    [InlineData("Kalbsschnitzel „Wiener Art“", Breaded | FoodTraits.Egg)]
+    [InlineData("4 Kalbsschnitzel à 150 g, Wiener Art", Breaded | FoodTraits.Egg)]
+    [InlineData("Wiener Schnitzel mit Naturreis", Breaded | FoodTraits.Egg)]
+    [InlineData("Wiener Schnitzel mit Naturjoghurt-Dip", Breaded | FoodTraits.Egg)]
+    [InlineData("Wiener Schnitzel vom Naturafarm Schwein", Breaded | FoodTraits.Egg)]
+    [InlineData("Forelle (Müllerin Art)", Breaded | FoodTraits.Fish | FoodTraits.Milk)]
+    [InlineData("Forelle, Müllerin Art", Breaded | FoodTraits.Fish | FoodTraits.Milk)]
+    [InlineData("Paprikaschnitzel", FoodTraits.Meat | FoodTraits.Nightshades)]
     [InlineData("Seezunge meunière", Breaded | FoodTraits.Fish | FoodTraits.Milk)]
     [InlineData("Scholle nach Müllerinnen Art", Breaded | FoodTraits.Fish | FoodTraits.Milk)]
     [InlineData("Egli-Chnusperli", Breaded)]
@@ -29,6 +41,11 @@ public sealed class BreadedAndFilledNamesTests
     [InlineData("Wiener Würstchen", FoodTraits.Egg)]
     [InlineData("Kalbsschnitzel", FoodTraits.Gluten)]
     [InlineData("Wiener Schnitzel unpaniert", FoodTraits.Gluten)]
+    [InlineData("unpanierte Wiener Schnitzel", FoodTraits.Gluten)]
+    [InlineData("Wiener Schnitzel natur", FoodTraits.Gluten)]
+    [InlineData("Kalbsschnitzel mit Würstchen Wiener Art", FoodTraits.Gluten)]
+    [InlineData("Kalbsschnitzel aus Holstein", FoodTraits.Egg)]
+    [InlineData("Schnitzel Holstein", FoodTraits.Gluten | FoodTraits.Fish)]
     [InlineData("vegane Wiener Schnitzel", FoodTraits.Egg | FoodTraits.Meat)]
     [InlineData("glutenfreie Wiener Schnitzel", FoodTraits.Gluten)]
     [InlineData("Backerbsen", FoodTraits.Pea)]
@@ -60,9 +77,22 @@ public sealed class BreadedAndFilledNamesTests
     public void RealButterAndMilkChocolate_KeepTheMilk(string line) =>
         Assert.True(Matcher.Match(line, line).Contains.HasFlag(FoodTraits.Milk));
 
+    /// <summary>The sweet comes ready-made: a milk-free butter or chocolate in its place fixes nothing.</summary>
+    [Theory]
+    [InlineData("Peanut Butter Cups")]
+    [InlineData("Peanut Butter Ice Cream")]
+    [InlineData("Peanut Butter Pretzels")]
+    public void ASweetWithNutButter_OffersNoSwapForItsMilk(string line) =>
+        Assert.DoesNotContain(Matcher.Match(line, line).Entries.SelectMany(e => e.Alternatives), a => a.FixesTraits.HasFlag(FoodTraits.Milk));
+
     [Theory]
     [InlineData("gefüllte Tomaten", KnowledgeGap.Allergens)]
     [InlineData("4 Tomaten, gefüllt", KnowledgeGap.Allergens)]
+    [InlineData("4 gefüllte Tomaten (mit Stiel)", KnowledgeGap.Allergens)]
+    [InlineData("gefüllte Tomaten, mit Haut", KnowledgeGap.Allergens)]
+    [InlineData("gefüllte Tomaten mit Tomatensauce", KnowledgeGap.Unknown)]
+    [InlineData("gefüllte Tomaten mit Reis", KnowledgeGap.Histamine)]
+    [InlineData("gefüllte Tomaten (mit Hackfleisch)", KnowledgeGap.Histamine)]
     [InlineData("mit Hackfleisch gefüllte Tomaten", KnowledgeGap.None)]
     [InlineData("Tomaten", KnowledgeGap.None)]
     [InlineData("1 Glas Tomaten, halb gefüllt", KnowledgeGap.None)]

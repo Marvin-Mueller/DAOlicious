@@ -1016,7 +1016,9 @@ Egg glutenfreies croissant
 Egg glutenfreies gipfeli
 Egg haselnussleckerli
 Egg hollandaise
+Egg holsteingarnitur
 Egg japonais
+Egg kaeseeipaniert
 Egg knoepfle
 Egg knoepfli
 Egg glutenfreie loeffelbiskuits
@@ -1037,6 +1039,7 @@ Egg remoulade
 Egg sauce hollandaise
 Egg schenkeli
 Egg semmelknoedel
+Egg senfeipaniert
 Egg spaetzle
 Egg spaetzli
 Egg tortellini
@@ -1152,6 +1155,7 @@ Fructans leckerli
 Fructans bratplaetzchen
 Fructans magenbrot
 Fructans maultasche
+Fructans naschwerkgebaeck
 Fructans oligofructose
 Fructans oligofruktose
 Fructans pirogge
@@ -1401,10 +1405,12 @@ Gluten leckerli
 Gluten bratplaetzchen
 Wheat bratplaetzchen
 Wheat leckerli
+Gluten naschwerkgebaeck
 Gluten pizokel
 Gluten sauerteig extrakt
 Gluten sauerteigextrakt
 Gluten torpedo garnelen
+Wheat naschwerkgebaeck
 Wheat torpedo garnelen
 Gluten vanille kipferl
 Gluten vanillekipferl
@@ -1833,6 +1839,8 @@ Lactose laktosepulver
 Lactose mandeleis
 Lactose milcheis
 Lactose milchschokolade
+Lactose naschwerkeis
+Lactose naschwerkschokolade
 Lactose nusseis
 Lactose ovomaltine
 Lactose paneer
@@ -2240,6 +2248,7 @@ Milk glutenfreies croissant
 Milk glutenfreies gipfeli
 Milk haselnusseis
 Milk hollandaise
+Milk kaeseeipaniert
 Milk kokoseis
 Milk lactose
 Milk laktose
@@ -2250,6 +2259,9 @@ Milk mandeleis
 Milk milcheis
 Milk milchschokolade
 Milk molke
+Milk naschwerkeis
+Milk naschwerkgebaeck
+Milk naschwerkschokolade
 Milk nussbutter
 Milk nusseis
 Milk nutella
@@ -2413,6 +2425,7 @@ Mustard graved lachs sauce
 Mustard piccalilli
 Mustard moutarde
 Mustard senf
+Mustard senfeipaniert
 
 ## open: No substitute fixes Nickel for these entries yet.
 Nickel amaretti
@@ -2454,6 +2467,7 @@ Nickel haferschrot
 Nickel hafervollkornflocke
 Nickel keniabohne
 Nickel kichererbse
+Nickel naschwerkschokolade
 Nickel pistaziendrink
 Nickel pistazienmilch
 Nickel cashewmus
@@ -2680,6 +2694,7 @@ Nightshades kirschtomate
 Nightshades ochsenherz
 Nightshades paprika
 Nightshades paprikapulver
+Nightshades paprikaschnitzel
 Nightshades peperonata
 Nightshades peperoncin
 Nightshades peperoni
@@ -2738,6 +2753,7 @@ Nightshades kartoffelgratingewuerz
 Nightshades kartoffelsalat
 Nightshades kartoffelsalat gewuerz
 Nightshades kartoffelsalatgewuerz
+Nightshades zigeunerschnitzel
 
 ## open: No substitute fixes Pea for these entries yet (another pulse would often do).
 Pea erbse

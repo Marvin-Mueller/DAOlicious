@@ -933,6 +933,12 @@
       "alternatives": [ { "toDisplay": "Glutenfrei Paniertes", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten", "Fructans"], "note": "Unpaniert kaufen und selbst panieren: glutenfreies Mehl, Ei und glutenfreies Paniermehl. In frischem Fett braten, in dem keine Weizenpanade war. Gekauft nur als glutenfrei gekennzeichnet." },
                         { "toDisplay": "Glutenfrei Paniertes ohne Weizenstärke", "toCanonical": "glutenfrei paniertes", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Unpaniert kaufen und selbst panieren: glutenfreies Mehl, Ei und glutenfreies Paniermehl. In frischem Fett braten, in dem keine Weizenpanade war. Gekauft nur als glutenfrei gekennzeichnet. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen." } ] },
     { "key": "eipaniert",    "match": "part",     "contains": ["Gluten", "Wheat", "Fructans", "Egg"], "grain": "Breading", "may": ["Rye", "Milk"], "coating": true, "bake": true, "note": "Turned in flour, egg and mostly crumbs, what a \"Wiener Schnitzel\" is read as [BRD]", "alternativesOf": "paniert" },
+    { "key": "kaeseeipaniert", "match": "part",   "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Milk"], "grain": "Breading", "may": ["Rye"], "coating": true, "bake": true, "note": "What a \"Mailänder Schnitzel\" is read as: Parmesan in the coating [BRD]", "alternativesOf": "paniert" },
+    { "key": "senfeipaniert", "match": "part",    "contains": ["Gluten", "Wheat", "Fructans", "Egg", "Mustard"], "grain": "Breading", "may": ["Rye", "Milk"], "coating": true, "bake": true, "note": "What a \"Münchner Schnitzel\" is read as: mustard and horseradish under the crumbs [BRD]",
+      // The mustard stays: it belongs to the dish, not to the crumbs.
+      "alternatives": [ { "toDisplay": "Glutenfrei Paniertes", "toCanonical": "glutenfrei paniertes mit senf", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten", "Fructans"], "note": "Unpaniert kaufen und selbst panieren: glutenfreies Mehl, Ei und glutenfreies Paniermehl. In frischem Fett braten, in dem keine Weizenpanade war. Gekauft nur als glutenfrei gekennzeichnet." },
+                        { "toDisplay": "Glutenfrei Paniertes ohne Weizenstärke", "toCanonical": "glutenfrei paniertes mit senf", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Unpaniert kaufen und selbst panieren: glutenfreies Mehl, Ei und glutenfreies Paniermehl. In frischem Fett braten, in dem keine Weizenpanade war. Gekauft nur als glutenfrei gekennzeichnet. Auch glutenfreie Ware kann Weizenstärke enthalten: Zutatenliste prüfen." } ] },
+    { "key": "holsteingarnitur", "match": "part", "contains": ["Egg"], "may": ["Fish", "Gluten", "Wheat", "Fructans", "Rye", "Milk"], "coating": true, "bake": true, "note": "What a \"Holsteiner Schnitzel\" is read as: fried egg and anchovies on top, the meat plain or breaded [BRD]" },
     { "key": "unpaniert",    "match": "part" },
     { "key": "nicht paniert", "match": "part" },
     { "key": "ungepaniert",  "match": "part" },
@@ -1039,13 +1045,13 @@
     { "key": "eierteigwaren", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Egg"], "alternativesOf": "teigwaren" },
     { "key": "nudel",       "match": "part",   "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg"],
       "alternatives": [ { "toDisplay": "Glutenfreie Nudeln", "context": "Any", "quality": "Acceptable", "fixes": ["Gluten", "Wheat", "Fructans"], "note": "Aus Mais, Reis oder Linsen; etwas kürzer kochen." } ] },
-    // Shell-shaped pasta (Conchiglie), not molluscs: longer than "muschel", so it wins.
     { "key": "schwarze nudeln", "match": "word", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg", "Molluscs"], "note": "Mostly coloured with squid ink", "alternativesOf": "nudel" },
     { "key": "schwarze bandnudeln", "match": "word", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg", "Molluscs"], "note": "Mostly coloured with squid ink", "alternativesOf": "nudel" },
     { "key": "schwarze pasta", "match": "word", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg", "Molluscs"], "note": "Mostly coloured with squid ink", "alternativesOf": "nudel" },
     { "key": "schwarze spaghetti", "match": "word", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg", "Molluscs"], "note": "Mostly coloured with squid ink", "alternativesOf": "nudel" },
     { "key": "schwarze linguine", "match": "word", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg", "Molluscs"], "note": "Mostly coloured with squid ink", "alternativesOf": "nudel" },
     { "key": "schwarze tagliatelle", "match": "word", "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg", "Molluscs"], "note": "Mostly coloured with squid ink", "alternativesOf": "nudel" },
+    // Shell-shaped pasta (Conchiglie), not molluscs: longer than "muschel", so it wins.
     { "key": "muschelnudel", "match": "part",  "contains": ["Gluten", "Wheat", "Fructans"], "may": ["Egg"], "alternativesOf": "nudel" },
     { "key": "glasnudel",   "match": "part",   "may": ["Legumes", "Pea", "Bean"], "note": "Mung bean or pea starch, or potato or sweet potato starch" },
     { "key": "zucchininudel","match": "part", "contains": ["RagweedPollenFoods"], "heatLabile": ["RagweedPollenFoods"] },
@@ -2697,6 +2703,10 @@
     { "key": "milcheis",    "match": "part",   "contains": ["Milk"], "may": ["Egg"], "lactose": "High" },
     { "key": "softeis",     "match": "part",   "contains": ["Milk"], "may": ["Egg"], "lactose": "High" },
     { "key": "eiscreme",    "match": "part",   "contains": ["Milk"], "may": ["Egg"], "lactose": "High" },
+    // What "Peanut Butter Cups", "… Ice Cream" and "… Cookies" are read as, without swaps: they come ready-made.
+    { "key": "naschwerkschokolade", "match": "part", "contains": ["Milk", "Nickel"], "may": ["Soy"], "lactose": "High" },
+    { "key": "naschwerkeis", "match": "part", "contains": ["Milk"], "may": ["Egg"], "lactose": "High" },
+    { "key": "naschwerkgebaeck", "match": "part", "contains": ["Gluten", "Wheat", "Fructans", "Milk"], "may": ["Egg", "Soy", "Rye", "TreeNuts"], "lactose": "Low", "bake": true },
     { "key": "speiseeis",   "match": "part",   "may": ["Milk", "Egg"], "lactose": "High", "note": "Also sorbet" },
     // Every flavour that names no milk ("Erdbeereis", "Zimt-Eis") is read as this one, see FlavouredIces.cs.
     { "key": "fruchteis",   "match": "part",   "may": ["Milk", "Egg", "LtpFoods"], "lactose": "High", "note": "Only the share of fruit is set, many are made with milk or cream [ICE]", "oneFruit": true },
@@ -3535,8 +3545,12 @@
     { "key": "t bone",      "match": "word",   "contains": ["Meat", "MammalMeat"], "species": true },
     { "key": "blumenkohlsteak","match": "part" },
     { "key": "jaegerschnitzel", "match": "part", "cut": true, "contains": ["Meat"], "may": ["Pork", "Gluten", "Wheat", "Fructans", "Egg", "Milk"], "note": "Floured or breaded in some kitchens, plain in others", "alternativesOf": "schnitzel" },
-    { "key": "zigeunerschnitzel", "match": "part", "cut": true, "contains": ["Meat"], "may": ["Pork", "Gluten", "Wheat", "Fructans", "Egg", "Milk"], "note": "Floured or breaded in some kitchens", "alternativesOf": "schnitzel" },
-    { "key": "paprikaschnitzel", "match": "part", "cut": true, "contains": ["Meat"], "may": ["Pork", "Gluten", "Wheat", "Fructans", "Egg", "Milk"], "note": "Floured or breaded in some kitchens", "alternativesOf": "schnitzel" },
+    { "key": "zigeunerschnitzel", "match": "part", "cut": true, "contains": ["Meat", "Nightshades"], "may": ["Pork", "Gluten", "Wheat", "Fructans", "Egg", "Milk"], "note": "Floured or breaded in some kitchens",
+      "alternatives": [
+        { "toDisplay": "Paniertes Tofuschnitzel", "toCanonical": "tofuschnitzel mit paprika", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Enthält Soja. Tofu in Scheiben, panieren und in Öl braten." } ] },
+    { "key": "paprikaschnitzel", "match": "part", "cut": true, "contains": ["Meat", "Nightshades"], "may": ["Pork", "Gluten", "Wheat", "Fructans", "Egg", "Milk"], "note": "Floured or breaded in some kitchens",
+      "alternatives": [
+        { "toDisplay": "Paniertes Tofuschnitzel", "toCanonical": "tofuschnitzel mit paprika", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Enthält Soja. Tofu in Scheiben, panieren und in Öl braten." } ] },
     { "key": "schnitzel",   "match": "part", "cut": true, "contains": ["Meat"], "may": ["Pork"],
       "alternatives": [
         { "toDisplay": "Paniertes Tofuschnitzel", "toCanonical": "tofuschnitzel", "context": "Any", "quality": "Noticeable", "fixes": ["Meat", "Pork"], "note": "Enthält Soja. Tofu in Scheiben, panieren und in Öl braten." } ] },

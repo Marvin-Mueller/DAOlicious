@@ -31,18 +31,20 @@ internal static partial class EnglishNutButters
     public static string Respell(string text) =>
         NutButter().Replace(text, m => German[m.Groups["nut"].Value] + Sweet(m.Groups["sweet"].Value.ToUpperInvariant()));
 
-    /// <summary>What a sweet made with the nut butter holds besides: the milk of the chocolate, the ice cream or the dough.</summary>
+    /// <summary>
+    /// What a sweet made with the nut butter holds besides: the milk of the chocolate, the ice cream or the dough. Words
+    /// of their own, because the swaps of a chocolate or a butter do not fix a bought sweet.
+    /// </summary>
     private static string Sweet(string name) => name switch
     {
         "" => string.Empty,
-        _ when name.StartsWith("ICE", StringComparison.Ordinal) => " eiscreme",
-        _ when name.StartsWith("PRETZEL", StringComparison.Ordinal) => " brezel butter",
-        _ when name.StartsWith("COOKIE", StringComparison.Ordinal) => " butter cookies",
-        _ => " milchschokolade",
+        _ when name.StartsWith("ICE", StringComparison.Ordinal) => " naschwerkeis",
+        _ when name.StartsWith("PRETZEL", StringComparison.Ordinal) || name.StartsWith("COOKIE", StringComparison.Ordinal) => " naschwerkgebaeck",
+        _ => " naschwerkschokolade",
     };
 
     [GeneratedRegex(
-        @"(?<!\p{L})(?<nut>peanut|almond|cashew|hazelnut|walnut|pistachio|macadamia|pecan|nut|sesame|tahini|sunflower|pumpkin|coconut|cocoa|shea)(?:[\s-]*seed)?[\s-]*butter(?:[\s-]*(?<sweet>cups?|chips?|bars?|cand(?:y|ies)|fudge|ice[\s-]*cream|pretzels?|cookies?))?(?!\p{L})",
+        @"(?<!\p{L})(?<nut>peanut|almond|cashew|hazelnut|walnut|pistachio|macadamia|pecan|nut|sesame|tahini|sunflower|pumpkin(?=[\s-]*seed)|coconut|cocoa|shea)(?:[\s-]*seed)?[\s-]*butter(?:[\s-]*(?<sweet>cups?|chips?|bars?|cand(?:y|ies)|fudge|ice[\s-]*cream|pretzels?|cookies?))?(?!\p{L})",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex NutButter();
 }
