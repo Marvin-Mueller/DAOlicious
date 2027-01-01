@@ -659,6 +659,11 @@
       "marmelade"
     ],
     "jar": [
+      "peanut butter",
+      "peanutbutter",
+      "almond butter",
+      "cashew butter",
+      "hazelnut butter",
       "erdnussbutter",
       "mandelbutter",
       "nussbutter",
@@ -1131,6 +1136,7 @@
       "oktopus",
       "krake",
       "pulpo",
+      "seppia",
       "sepia",
       "tintenfischring",
       "calamariring"
@@ -1228,6 +1234,8 @@
     "mausespeck",
     "maeuse speck",
     "mause speck",
+    "backerbse",
+    "backerbsli",
     "plaetzchen gewuerz",
     "leckerli gewuerz",
     "laeckerli gewuerz",
