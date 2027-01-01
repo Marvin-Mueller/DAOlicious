@@ -46,7 +46,7 @@ it ends and how a tie is broken, all without a new tab, a second plan or a backg
    after all others, then variety decides (no main ingredient twice), then main dishes come before
    soups and salads: a soup is offered before a main dish that repeats a main ingredient. Among equally good dishes each person's learned taste gets a
    candidate in turn and the last one is something new
-   ([learned taste](../plans/learned-taste.md)). The person who
+   ([learned taste](learned-taste.md)). The person who
    started the vote (anyone, when it was started without accounts) can swap any candidate
    while it runs ("Tauschen" on its row, `VoteSwap`): a pick mode like the week plan's
    (cookie `dao-wahl-tausch`, one hour; it ends the week's pick mode and the other way
@@ -78,7 +78,7 @@ it ends and how a tie is broken, all without a new tab, a second plan or a backg
    `{ id, day, meal, partyKey, candidates: [recipeId], ballots: { personId: recipeId },
    startedBy (account id or null), startedAt, endedAt, winner }`. A vote counts
    on its day only; past ones stay as long as the plan of that day (62 days) and only teach the
-   app what each person likes ([learned taste](../plans/learned-taste.md)); nothing about health.
+   app what each person likes ([learned taste](learned-taste.md)); nothing about health.
    Older ones go at start-up and when the week plan is shown, also when nobody votes any more.
    A ballot goes with its person: when a guest withdraws or is deleted after the meal, or a person
    is deleted, their picks leave every vote in the same step. Part of backup and export like the other

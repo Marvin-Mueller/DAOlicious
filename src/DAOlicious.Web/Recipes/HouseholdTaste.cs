@@ -8,7 +8,7 @@ namespace DAOlicious.Web.Recipes;
 
 /// <summary>
 /// Gathers what the household stored about its dishes and learns the party's taste from it
-/// (<see cref="LearnedTaste"/>, docs/plans/learned-taste.md). Stored rows only (ADR 0001).
+/// (<see cref="LearnedTaste"/>, docs/features/learned-taste.md). Stored rows only (ADR 0001).
 /// </summary>
 public sealed partial class HouseholdTaste(
     IRecipeQuery recipes, RecipeExtrasStore extras, MealPlanStore plan, DishVoteStore votes, AudienceResolver audiences, ILogger<HouseholdTaste> logger)
@@ -63,10 +63,13 @@ public sealed partial class HouseholdTaste(
         return [.. CookOnce.Cookings(past, past).Select(c => new EatenDish(c.Meal.RecipeId, c.Meal.Day, people[c.Meal.AudienceKey]))];
     }
 
+    /// <summary>Somebody who leafs through the whole list says little about each dish: only the latest count.</summary>
+    private const int MaxSwapped = 10;
+
     private List<SwappedDish> Swapped(List<PlannedMeal> past)
     {
         var people = Parties(past.Where(m => m.SwappedAway is not null));
-        return [.. past.SelectMany(m => (m.SwappedAway ?? []).Select(id => new SwappedDish(id, people[m.AudienceKey])))];
+        return [.. past.SelectMany(m => (m.SwappedAway ?? []).TakeLast(MaxSwapped).Select(id => new SwappedDish(id, people[m.AudienceKey])))];
     }
 
     private Dictionary<string, IReadOnlyCollection<string>> Parties(IEnumerable<PlannedMeal> meals) =>

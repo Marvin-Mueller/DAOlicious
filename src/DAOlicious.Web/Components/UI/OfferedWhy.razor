@@ -1,0 +1,29 @@
+@using DAOlicious.Data
+@* Why a dish is offered, as a sign at the end of its row (docs/features/learned-taste.md): a heart with the faces
+   of those who probably like it, or a sparkle when nobody had it yet. Nothing without a reason. *@
+@if (LikedBy.Count > 0)
+{
+    <span class="offered-why">
+        <Icon Name="heart" />
+        @if (Several)
+        {
+            <AvatarStack People="LikedBy" />
+        }
+        <span class="visually-hidden">@T["Plan.Dish.Likes", T.Text(TextRef.List([.. LikedBy.Select(p => p.Name)]))]</span>
+    </span>
+}
+else if (New)
+{
+    <span class="offered-why"><Icon Name="sparkle" /><span class="visually-hidden">@T["Plan.Dish.New"]</span></span>
+}
+
+@code {
+    /// <summary>Who probably likes it.</summary>
+    [Parameter] public IReadOnlyList<PersonProfile> LikedBy { get; set; } = [];
+
+    /// <summary>Whether it is offered because nobody had it yet.</summary>
+    [Parameter] public bool New { get; set; }
+
+    /// <summary>Whether several people eat: alone, your own face says nothing.</summary>
+    [Parameter] public bool Several { get; set; }
+}

@@ -10,7 +10,7 @@ namespace DAOlicious.Web.Planning;
 /// <see cref="WeekFill"/>. Green before Yellow, "Mit Anpassung" before "Ungeprüft", never Red; none planned from a week before to
 /// a week after; varied main ingredients against yesterday, today and tomorrow and among the
 /// candidates themselves, as long as enough varied ones are left. Among equally good ones each person's
-/// taste gets a candidate in turn, and the last one is something new (docs/plans/learned-taste.md).
+/// taste gets a candidate in turn, and the last one is something new (docs/features/learned-taste.md).
 /// Stable within a day.
 /// </summary>
 public static class VoteSuggest

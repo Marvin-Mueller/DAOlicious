@@ -5,7 +5,7 @@ namespace DAOlicious.Web.Planning;
 
 /// <summary>
 /// What an evening of "Fill the week" wishes among dishes that suit equally well
-/// (docs/plans/learned-taste.md): the people's turns go round the week, every third evening asks for a
+/// (docs/features/learned-taste.md): the people's turns go round the week, every third evening asks for a
 /// dish nobody had yet, and what somebody dislikes comes last on every evening. Pure: the evening
 /// decides, no clock and no random numbers.
 /// </summary>

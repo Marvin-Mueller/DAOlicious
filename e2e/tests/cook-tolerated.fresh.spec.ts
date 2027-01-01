@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { test, expect, savePerson } from './fixtures';
 import { deletePerson } from './diary-person';
 
@@ -31,6 +31,14 @@ async function onLastScreen(page: Page, run: (id: string) => Promise<void>) {
   }
 }
 
+// What just unfolds takes no focus in its first frame: the key would go to "Nicht ganz" and fold it again.
+async function focusOnceOpen(field: Locator) {
+  await expect(async () => {
+    await field.focus();
+    await expect(field).toBeFocused({ timeout: 200 });
+  }).toPass();
+}
+
 test('Cooking mode: "Nicht vertragen" on the last screen asks which ingredient it was', async ({ page }, info) => {
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');
 
@@ -39,12 +47,14 @@ test('Cooking mode: "Nicht vertragen" on the last screen asks which ingredient i
     await step.getByText('Nicht ganz').click();
     await expect(step.getByRole('button', { name: 'Alles gut' })).toBeHidden();
     const tick = step.locator(`input[name=notTolerated][value="${id}"]`);
+    await focusOnceOpen(tick);
     await tick.press('Space');
     await expect(tick).toBeChecked();
     // Folded away, a tick no longer counts.
     await step.getByText('Nicht ganz').click();
     await step.getByText('Nicht ganz').click();
     await expect(tick).not.toBeChecked();
+    await focusOnceOpen(tick);
     // Enter is "Fertig", not the hidden "Alles gut".
     await tick.press('Space');
     await tick.press('Enter');

@@ -163,7 +163,7 @@ else if (_meals.Count == 0 && !_loadError)
                 {<span class="visually-hidden">, @T.Text(meals[0].Party)</span><AvatarStack People="eaters" />}</h2>
             @if (MealPlanEndpoints.CanPlan(day, _today))
             {
-                <PlanDayAdd Day="day" Today="_today" Button="!openDinner" Dishes="@(_picks.GetValueOrDefault(day) ?? [])" Meal="@DayPicks.MealFor([.. meals.Select(m => m.Entry)])"
+                <PlanDayAdd Day="day" Today="_today" Button="!openDinner" Dishes="@(_picks.GetValueOrDefault(day) ?? [])" Taste="_taste" Meal="@DayPicks.MealFor([.. meals.Select(m => m.Entry)])"
                             RecipeHref="@(meals.Count < MealPlan.MaxPerDay ? PlanLinks.Choose(day, PlanLinks.NextMeal(meals.Select(m => m.Entry))) : null)"
                             OccasionSheet="@(_occasions.All(o => o.Occasion.Day != day) ? PlanOccasion.SheetIdOf(day) : null)"
                             GuestsSheet="@PlanGuests.SheetIdOf(day)" />
