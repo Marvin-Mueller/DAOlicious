@@ -1,4 +1,9 @@
 {
+  "About.Checked": "Was wir prüfen",
+  "About.Example.Green": "so, wie es ist",
+  "About.Example.Yellow": "Zutat getauscht",
+  "About.Example.Red": "tragende Zutat ohne Ersatz",
+  "About.Example.Unchecked": "Zutat fehlt auf der Liste",
   "About.Disclaimer": "Kein medizinisches Versprechen: „Passt“ heißt laut Liste verträglich. Deine Grenze testest du selbst.",
   "About.Disclaimer.Plain": "Das ist kein medizinisches Versprechen. „Passt“ heißt: laut Liste verträglich. Wie viel du verträgst, testest du selbst.",
   "About.Text": "Wir prüfen jede Zutat auf Histamin, Laktose, Fruktose, Sorbit und die anderen FODMAP-Gruppen, Salicylate, Nickel, Nachtschattengewächse, Hülsenfrüchte, Allergene, die Ernährung und alles Weitere, was bei einer Person eingestellt ist. Passt eine tragende Zutat nicht und gibt es keinen Ersatz, gilt das Rezept als „Passt nicht“. Zutaten, die auf einer unserer Listen fehlen, nennen wir unter „Warum?“: Ein solches Rezept heißt nie „Passt“, sondern „Ungeprüft“.",

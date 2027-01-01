@@ -34,6 +34,13 @@ public sealed class FoodOverviewTests
     public void HistamineClass_DecidesTheGroup(string histamine, bool fresh, FoodFit expected) =>
         Assert.Equal(expected, Assert.Single(For(Histamine, Flag("food", histamine, fresh))).Fit);
 
+    [Theory]
+    [InlineData("rice")]
+    [InlineData(null)]
+    public void Food_KeepsItsDrawing(string? icon) =>
+        Assert.Equal(icon, Assert.Single(FoodOverview.For(
+            IngredientCatalog.Build([([Flag("reis")], [Line("reis") with { Icon = icon }], false)]), Nothing)).Icon);
+
     [Fact]
     public void FreshFish_NamesFreshness_NotTheVaguerReason() =>
         Assert.Equal([FoodCondition.Fresh], Assert.Single(For(Histamine, Flag("lachs", "Uncertain", fresh: true))).Conditions);
