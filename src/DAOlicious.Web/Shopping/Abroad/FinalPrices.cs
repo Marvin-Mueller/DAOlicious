@@ -184,6 +184,23 @@ public sealed class BorderRoom(FinalPrices prices)
     private readonly Dictionary<string, decimal> _left = [with(StringComparer.Ordinal)];
     private decimal _spent;
 
+    /// <summary>The same room to try something in; the original stays as it is.</summary>
+    public BorderRoom Copy()
+    {
+        var copy = new BorderRoom(prices) { _spent = _spent };
+        foreach (var (key, kilos) in _used)
+        {
+            copy._used[key] = kilos;
+        }
+
+        foreach (var (id, sum) in _left)
+        {
+            copy._left[id] = sum;
+        }
+
+        return copy;
+    }
+
     /// <summary>Notes that a line is bought at <paramref name="to"/>; false (and nothing noted) when a limit speaks against it.</summary>
     /// <param name="line">The line.</param>
     /// <param name="to">The suggested market.</param>

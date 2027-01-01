@@ -428,6 +428,30 @@ public sealed class BorderCountTests : IDisposable
     }
 
     [Fact]
+    public void AReceipt_ReplacesTheEstimateOfItsShop_AndLeavesTheOtherItsOwnWay()
+    {
+        var other = German with { Id = "de2", Name = "Markt de2" };
+        var prices = Paid(100m, German);
+        prices["BUTTER"] = [new("BUTTER", "Butter", 40m, other.Name, Now)];
+        var bought = Line("Olivenöl") with { Done = true, DoneAt = Now, BoughtAt = German.Id };
+        BorderCount With(params ShoppingEntry[] entries) => BorderCount.Of(
+            entries, [other, German], [German, other, Swiss], "CH", Party(), prices, Today, receipts: [ExportSlip.Of(German, Today, 62m, "CH")!])!;
+
+        var count = With(bought, Line("Butter"));
+
+        Assert.Equal((102m, null), (count.Value!.Sum, count.Value.SlipOver));
+        Assert.Equal([("de2", 40m, false, false), ("de", 62m, true, true)], count.Shops.Select(s => (s.Market.Id, s.Sum, s.Reached, s.Paid)));
+        // Something forgotten is a receipt of its own.
+        count = With(bought, Line("Olivenöl", market: "de"));
+        Assert.Equal((162m, null), (count.Value!.Sum, count.Value.SlipOver));
+        Assert.Equal((100m, false), (count.Sums["de"], count.Shops.Single(s => s.Market.Id == "de").Paid));
+    }
+
+    [Fact]
+    public void ExactlyTheLimit_IsNotReached() =>
+        Assert.Equal((false, true), (new BorderShop(German, 50m, 50, false).Reached, new BorderShop(German, 50.01m, 50, false).Reached));
+
+    [Fact]
     public void WhoComesAlong_IsTheSplitInTheShop_UntilSomeoneChoosesLater()
     {
         PersonProfile[] people =

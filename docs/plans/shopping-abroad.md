@@ -1,6 +1,6 @@
 # Shopping abroad: allowances, export slips, stocking up
 
-> Stages 1, 2, 2a and 3a are built. The other stages are open.
+> Stages 1, 2, 2a, 2b and 3a are built. The other stages are open.
 
 ## Problem
 Households near a border often shop on the other side. What they may bring home free of duty, from which
@@ -40,7 +40,7 @@ same sheet at any time. No new page.
 | 2 | Currencies with a daily rate | built |
 | 2a | Where to buy what by the real final price (2-3) | built |
 | 2c | The same by kind of food (2-4) | open |
-| 2b | Several purchases in a day: one total, each receipt above the slip's limit | open |
+| 2b | Several purchases in a day: one total, each receipt above the slip's limit | built |
 | 3a | Export slips by themselves from a receipt, with deadline: open, stamped, redeemed; what to take along; the question at the next receipt | built |
 | 3b | Reading the stamped slip with the round button, the digital slip, the reminder before leaving | open |
 | 4 | What to stock up on, how much and when | open |
@@ -76,7 +76,7 @@ same sheet at any time. No new page.
   the whole value. The app compares with a dated ECB rate and the reduced German rate of 7 %: goods at 19 %
   are worth less net, so it warns early rather than late. A single item above CHF 150 is always taxed, that is not shown.
   The rate is the daily one (stage 2); the one in the rules file stands in until the first was read.
-- With several markets abroad the value counts together and the slip's mark goes, because each receipt stands alone (stage 2b).
+- With several markets abroad the value counts together and the slip's mark goes, because each receipt stands alone: every shop has a ring of its own (2b).
 
 ### 2. Currencies and the real final price
 **2-1 and 2-2 are built** (decision and reasons: [ADR 0102](../adr/0102-prices-in-two-currencies.md)).
@@ -108,13 +108,19 @@ same sheet at any time. No new page.
 No shop prices from the internet (`docs/product/rejected.md`).
 
 ### 2b. Several purchases in a day
-- **One total for the day** over all shops: value and quantities. Receipts scanned that day count with their real
-  amounts, the open list with estimates. It starts again the next day.
-- **Each shop its own small bar** towards the slip's limit, on the existing shopping round.
-- When one shop stays just below and another has plenty, one suggestion which open items could move, taken over
-  with one tap: only items the other shop is known to have, never against a usual market or a product
-  chosen by hand.
-- When both limits cannot be met, say what is cheaper only if the numbers are known well enough, else show both.
+Built: `BorderCount.Shops`, `MarketSuggestions` (reason `Slip`); tests in `BorderCountTests`, `FinalPricesTests`.
+- **One total for the day** over all shops. A receipt saved that day counts with its real amount and replaces the estimate
+  for what was ticked off at its shop; open lines count with estimates. It starts again the next day. Quantities still come from the
+  lines, a receipt does not say them reliably.
+- Every receipt from abroad is kept in `export-slips.json`, also one without a slip (`Earns` is false): undoing
+  the receipt takes it along, and it is dropped with the next receipt two days later.
+- **Each shop its own way to the slip:** as soon as there is more than one receipt, a ring per shop beside the price, and
+  a bar with its name in the sheet. What is still open at a shop with a receipt is a new receipt.
+- **One suggestion:** when a later stop of the round is at most 15 euros short, the fewest open lines (up to three) that lift it
+  over the limit, among the other suggestions of the round and taken over the same way. Only what was bought there before, is not
+  cheaper at the current stop and is nobody's usual buy elsewhere; never when the current stop would lose its own slip, an
+  allowance or the value limit speaks against it, and never only a part that would not be enough.
+- When both limits cannot be met, both are shown; what is cheaper then is not calculated.
 
 ### 3. Export slips
 The app cannot learn from customs what became of a slip.

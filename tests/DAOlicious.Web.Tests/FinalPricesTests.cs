@@ -228,6 +228,40 @@ public sealed class FinalPricesTests
         Assert.Equal((coop, 20), (suggestion.Market, suggestion.Gap?.Percent));
     }
 
+    [Theory]
+    [InlineData(45, "Nudeln")] // the one that is enough and costs least
+    [InlineData(41, "Reis")]
+    [InlineData(38, "Reis,Nudeln")] // only together
+    [InlineData(20, "")] // no "almost"
+    [InlineData(60, "")] // high enough already
+    public void WhereALittleIsMissingForTheSlip_TheFewestLinesMove(int euros, string names) =>
+        Assert.Equal(names, string.Join(',', SuggestForTheSlip(On(euros), 10m, 7m)));
+
+    [Fact]
+    public void ForTheSlip_NothingMovesThatIsCheaperHere_OrBoughtElsewhereAsARule()
+    {
+        Assert.Empty(SuggestForTheSlip(On(45), 10m, 7m, here: 6m));
+        Assert.Empty(SuggestForTheSlip(On(36), 7m, 7m)); // not even together is it enough
+        Assert.Equal(["Reis"], SuggestForTheSlip(On(45), 10m, 7m, usual: "Nudeln"));
+    }
+
+    private static IEnumerable<string> SuggestForTheSlip(FinalPrices final, decimal rice, decimal noodles, decimal? here = null, string? usual = null)
+    {
+        ShoppingLine[] lines = [Line("Reis", ""), Line("Nudeln", "")];
+        var products = new Dictionary<string, ItemProduct>();
+        if (usual is not null)
+        {
+            products[ShoppingList.KeyOf(usual)] = new ItemProduct(ShoppingList.KeyOf(usual), "Hausmarke", "Bioladen", At);
+        }
+
+        IReadOnlyList<PaidPrice> Offers(decimal there) => here is { } amount ? [Paid(there, German), Paid(amount, Swiss)] : [Paid(there, German)];
+        var suggestions = MarketSuggestions.For(
+            lines, [Swiss, German], products,
+            new Dictionary<string, IReadOnlyList<PaidPrice>> { [ShoppingPriceStore.Key("Reis")] = Offers(rice), [ShoppingPriceStore.Key("Nudeln")] = Offers(noodles) }, final);
+        Assert.All(suggestions, s => Assert.Equal((MarketSuggestionReason.Slip, German, 50m), (s.Reason, s.Market, s.Over)));
+        return suggestions.Select(s => s.Name);
+    }
+
     [Fact]
     public void TwoShopsOfOneName_KeepTheirOwnPrices()
     {

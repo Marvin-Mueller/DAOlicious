@@ -30,7 +30,7 @@ public sealed class ExportSlipTests : IDisposable
     [InlineData("50.00", false)] // the limit itself is not enough
     [InlineData("50.01", true)]
     public void OnlyAReceiptAboveTheLimit_EarnsASlip(string total, bool earns) =>
-        Assert.Equal(earns, ExportSlip.Of(German, Day, decimal.Parse(total, System.Globalization.CultureInfo.InvariantCulture), "CH") is not null);
+        Assert.Equal(earns, ExportSlip.Of(German, Day, decimal.Parse(total, System.Globalization.CultureInfo.InvariantCulture), "CH")!.Earns);
 
     [Fact]
     public void NoSlip_AtHome_WithoutAHome_OrWithoutAMarket()
@@ -71,7 +71,9 @@ public sealed class ExportSlipTests : IDisposable
         _store.Stamp(id, false, Now);
         Assert.Null(_store.All()[0].StampedAt);
         _store.Remove(id);
-        Assert.Empty(_store.All());
+        Assert.False(_store.All()[0].Earns); // what was paid still counts that day
+        _ = _store.Add(ExportSlip.Of(German, Day.AddDays(3), 20m, "CH")!);
+        Assert.Equal([20m], _store.All().Select(s => s.Amount));
     }
 
     [Fact]
