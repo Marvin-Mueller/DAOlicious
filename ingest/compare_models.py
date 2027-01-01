@@ -81,7 +81,8 @@ _LABEL = [
     "Weizenmehl", "Zucker", "Palmfett", "Haselnüsse 13%", "Magermilchpulver", "Kakaopulver",
     "Sojalecithin", "Volleipulver", "Speisesalz", "Backtriebmittel", "Vanillin",
 ]  # fmt: skip
-_TRACES = ["Mandeln", "Erdnüssen", "Sesam"]
+# As printed, and as the reader names them.
+_TRACES = {"Mandeln": "TreeNuts", "Erdnüssen": "Peanut", "Sesam": "Sesame"}
 _MENU = {
     "Tomatensuppe mit Rahm": "8.50",
     "Nüsslisalat mit Ei und Speck": "13.50",
@@ -112,9 +113,9 @@ PAGES = [
             "Zutaten: " + ", ".join(_LABEL[:4]) + ",",
             ", ".join(_LABEL[4:8]) + ",",
             ", ".join(_LABEL[8:]) + ".",
-            "Kann Spuren von " + ", ".join(_TRACES[:2]) + f" und {_TRACES[2]} enthalten.",
+            "Kann Spuren von " + " und ".join(_TRACES) + " enthalten.",
         ],
-        [*_LABEL, *_TRACES],
+        [*_LABEL, *_TRACES.values()],
     ),
     Page(
         "menu",

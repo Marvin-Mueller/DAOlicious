@@ -68,6 +68,7 @@ DISH_TYPES = (
     "risotto", "pasta", "cream-soup", "soup", "sauce-dish", "vegetables", "mashed", "gratin",
     "fried", "salad", "fish", "dessert", "asian-stir-fry", "pizza",
 )  # fmt: skip
+NO_TYPE = "none"
 
 _SYSTEM_PROMPT = """\
 You transcribe restaurant menus from photos into a structured list of dishes. A household \
@@ -88,7 +89,7 @@ Never add ingredients the menu does not name. Per line:
 ("Steinpilz", "Rahm"); for a German menu the same food without adjectives.
   - main: true when the dish is built on it (the tomato of a tomato soup, the porcini of \
 a porcini risotto), else false.
-- type: the kind of dish from the given list when it clearly is one, else null.
+- type: the kind of dish from the given list when it clearly is one, else "none".
 - If the material is not a menu, return no dishes."""
 
 
@@ -98,7 +99,8 @@ def dish_schema(line: dict[str, Any]) -> dict[str, Any]:
         "type": "object",
         "properties": {
             "name": {"type": "string"},
-            "type": {"type": ["string", "null"], "enum": [*DISH_TYPES, None]},
+            # A word for "none of them": the API refuses an enum beside a list of types.
+            "type": {"type": "string", "enum": [*DISH_TYPES, NO_TYPE]},
             "lines": {"type": "array", "items": line},
         },
         "required": ["name", "type", "lines"],
