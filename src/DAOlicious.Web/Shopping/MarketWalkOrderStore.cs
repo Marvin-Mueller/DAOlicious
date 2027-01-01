@@ -103,6 +103,18 @@ public sealed class MarketWalkOrderStore(string filePath, Lock? gate = null, Hou
         }
     }
 
+    /// <summary>On how many days the household ticked lines off at each market (market id), as far as ticks are kept.</summary>
+    public IReadOnlyDictionary<string, int> TripDays()
+    {
+        lock (_gate)
+        {
+            return LoadWalks()
+                .Where(t => t.MarketId.Length > 0)
+                .GroupBy(t => t.MarketId, StringComparer.Ordinal)
+                .ToDictionary(g => g.Key, g => g.Select(t => DateOnly.FromDateTime(t.At.UtcDateTime)).Distinct().Count(), StringComparer.Ordinal);
+        }
+    }
+
     /// <summary>How lines are ordered inside a department at a market: learnt positions and aisles.</summary>
     public WalkSort Within(string? marketId) => WalkLearning.Sort(Learned(marketId), Aisles(marketId));
 

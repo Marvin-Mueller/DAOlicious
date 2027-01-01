@@ -54,26 +54,27 @@ public sealed class RecipeFactChipTests : IDisposable
     }
 
     [Fact]
-    public async Task WithTheNutritionLabel_TheChipLeadsToIt()
+    public async Task WithTheNutritionLabel_TheChipAndTheEnergyOpenIt()
     {
         var html = await Page("labelled");
 
-        Assert.Matches("<a class=\"recipe__meta nutri-chip\" href=\"[^\"]*/recipe/labelled#nutrition-heading\"", html);
-        Assert.Contains("id=\"nutrition-heading\"", html, StringComparison.Ordinal);
+        Assert.Contains("<button type=\"button\" class=\"recipe__meta nutri-chip\" popovertarget=\"nutrition-sheet\"", html, StringComparison.Ordinal);
+        Assert.Contains("<button type=\"button\" class=\"fact-strip__cell\" popovertarget=\"nutrition-sheet\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"nutrition-sheet\"", html, StringComparison.Ordinal);
     }
 
     [Fact]
-    public async Task TooFewLinesCounted_TheSectionNamesThem()
+    public async Task TooFewLinesCounted_TheSheetNamesThem()
     {
         var html = await Page("uncounted");
 
-        Assert.Contains("id=\"nutrition-heading\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"nutrition-sheet\"", html, StringComparison.Ordinal);
         Assert.Contains("zu wenig Angaben", html, StringComparison.Ordinal);
         Assert.Contains("Menge oder Nährwerte fehlen bei: Reis.", html, StringComparison.Ordinal);
     }
 
     [Fact]
-    public async Task WithoutServings_TheSectionSaysSo() =>
+    public async Task WithoutServings_TheSheetSaysSo() =>
         Assert.Contains("Die Anzahl Portionen fehlt.", await Page("no-servings"), StringComparison.Ordinal);
 
     [Fact]
@@ -81,6 +82,6 @@ public sealed class RecipeFactChipTests : IDisposable
         Assert.Contains("Die Anzahl Portionen fehlt. Menge oder Nährwerte fehlen bei: Reis.", await Page("nothing-known"), StringComparison.Ordinal);
 
     [Fact]
-    public async Task NeverComputed_NoSection() =>
-        Assert.DoesNotContain("id=\"nutrition-heading\"", await Page("plain"), StringComparison.Ordinal);
+    public async Task NeverComputed_NoSheet() =>
+        Assert.DoesNotContain("id=\"nutrition-sheet\"", await Page("plain"), StringComparison.Ordinal);
 }

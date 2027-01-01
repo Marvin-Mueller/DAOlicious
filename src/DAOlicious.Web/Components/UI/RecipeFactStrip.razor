@@ -1,0 +1,65 @@
+@inherits RecipeFactsBase
+@using DAOlicious.Data
+@using DAOlicious.Domain
+@using DAOlicious.Web.Localization
+@inject DAOlicious.Web.Household.FeatureAreaStore Areas
+
+@* What people ask first, right under the title: how long, for how many, how much energy. The
+   people open "Heute für", the energy opens the nutrition label (RecipeNutrition); a value the
+   recipe does not have leaves no empty cell. A symbol or the unit says what a number is, screen readers hear the word. The wrapper always renders: the version switch swaps it. *@
+<div @attributes="Attributes">
+    @if (Minutes is not null || Servings is not null || _energy is not null || _gap)
+    {
+        <ul class="fact-strip" aria-label="@T["Recipe.Facts"]">
+            @if (Minutes is { } minutes)
+            {
+                <li class="fact-strip__cell"><Icon Name="clock" /><strong class="fact-strip__value">@T.Minutes(minutes)</strong><span class="visually-hidden">@T["Recipe.Facts.Time"]</span></li>
+            }
+            @if (Servings is not null)
+            {
+                <li class="fact-strip__tap">
+                    <button type="button" class="fact-strip__cell" popovertarget="@AudiencePicker.SheetIdFor()" aria-haspopup="dialog">
+                        <Icon Name="users" /><strong class="fact-strip__value">@Headcount</strong><span class="visually-hidden">@T.Plural("Recipe.Facts.People", Headcount)</span>
+                    </button>
+                </li>
+            }
+            @if (_energy is not null || _gap)
+            {
+                <li class="@(_gap ? "fact-strip__tap" : null)">
+                    <button type="button" class="fact-strip__cell" popovertarget="@RecipeNutrition.SheetId" aria-haspopup="dialog" data-tour="nutrition">
+                        <strong class="fact-strip__value">
+                            @if (_energy is not null)
+                            {
+                                @_energy
+                            }
+                            else
+                            {
+                                <span aria-hidden="true">@T["Nutrition.Kcal", "?"]</span><span class="visually-hidden">@T["Nutrition.Missing"]</span>
+                            }
+                        </strong><span class="visually-hidden">@T["Nutrition.Title"]</span>
+                    </button>
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    /// <summary>People and guests at the table.</summary>
+    [Parameter, EditorRequired] public int Headcount { get; set; }
+
+    private string? _energy;
+
+    /// <summary>The recipe lacks something the values need; the sheet names it.</summary>
+    private bool _gap;
+
+    private int? Minutes => Recipe.TotalTimeMinutes;
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        var shows = Areas.Shows(DAOlicious.Web.Household.FeatureArea.Nutrition) && Recipe.Nutrition is not null;
+        _energy = shows && Recipe.NutritionPerServing(Servings) is { Certainty: not NutritionCertainty.None } s ? NutritionText.Energy(s, T) : null;
+        _gap = shows && _energy is null && RecipeNutrition.Missing(Recipe, Servings, T) is not null;
+    }
+}

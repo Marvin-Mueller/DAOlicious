@@ -100,17 +100,18 @@ public sealed partial class TraitMatcher
             _ = content.Append(text, position, aside.Index - position);
             position = aside.Index + aside.Length;
             var leftOut = aside.Groups["without"].Value;
+            var newFood = false;
             if (aside.Groups["without"].Success)
             {
                 excludedAt ??= content.Length;
             }
             else
             {
-                position = Purposes.EndOf(text, aside.Index, position);
+                (position, newFood) = Purposes.EndOf(text, aside.Index, position);
             }
 
             asides.Add(text[aside.Index..position]);
-            _ = content.Append(' ');
+            _ = content.Append(newFood ? " und " : " ");
             if (aside.Groups["prepared"] is { Success: true } part)
             {
                 // "in Öl ohne Zucker mariniert" has an aside of its own, which ends at the "mariniert".

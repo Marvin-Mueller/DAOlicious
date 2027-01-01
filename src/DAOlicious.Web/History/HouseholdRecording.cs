@@ -34,7 +34,8 @@ public static class HouseholdRecording
         lock (household.Folder.Gate)
         {
             var changes = household.Changed(now, write, only);
-            return changes.Count == 0
+            // Something learned alone is nothing a person could look up.
+            return changes.All(c => household.HistoryRows.Any(r => r.Name == c.Store && r.IsQuiet))
                 ? null
                 : household.History.Add(new HistoryEntry(StoreText.NewId(), now, source, changes, by, title, recipeId, Group: group?.Invoke(), Bought: bought?.Invoke()), now);
         }

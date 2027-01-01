@@ -55,8 +55,10 @@ test('Long diary: far days are skipped; back, reload and delete keep the entry i
 
     const day = days.nth(DAYS - 4); // three meals: still there after two deletes
     const meal = day.locator('a.diary-item__title').first();
-    const before = await scrollTo(page, meal);
-    const inPlace = () => expect.poll(async () => Math.abs(await topOf(meal) - before)).toBeLessThanOrEqual(2);
+    // People other specs add meanwhile wrap the row of people above: that much the rows below may move.
+    const people = () => page.locator('.diary__people').evaluate(el => Math.round(el.getBoundingClientRect().height));
+    const before = await scrollTo(page, meal) - await people();
+    const inPlace = () => expect.poll(async () => Math.abs(await topOf(meal) - await people() - before)).toBeLessThanOrEqual(2);
 
     await meal.click();
     await expect(page.locator('h1.recipe__title')).toBeVisible();

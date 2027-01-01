@@ -21,9 +21,9 @@
 
     /* Navigation, overlays and everything that only works on a screen. */
     .skip-link, .topbar, .tabbar, .scan-btn, .offline-bar, #blazor-error-ui, .notice, .sheet,
-    .back-link, .recipe-hero, .recipe__bar, .recipe-tags, .recipe__categories, .recipe__photos,
+    .back-link, .recipe-hero, .recipe__bar, .recipe-extras,
     .verdict-panel__info, .verdict-panel__why, .audience, .shop-cta, .plan-cta, .actions,
-    .portions__set, .portions__stepper .stepper__btn, .recipe-note, .tried, .media,
+    .portions__set, .portions__stepper .stepper__btn,
     .tour-spot, .tour-tip {
         display: none !important;
     }
@@ -41,6 +41,10 @@
     }
     .section { margin-top: var(--space-6); }
     .recipe__header { padding-top: 0; }
+
+    /* The number of people prints with the ingredients, and "? kcal" says nothing without its sheet. */
+    .fact-strip__tap, .fact-strip:not(:has(> li:not(.fact-strip__tap))) { display: none; }
+    .fact-strip > li { border: 0 !important; }
 
     /* The rating stays a box, but as an outline: no ink-heavy tint. */
     .verdict-panel {
