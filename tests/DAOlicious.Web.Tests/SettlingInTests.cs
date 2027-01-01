@@ -1,9 +1,11 @@
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Diary;
+using DAOlicious.Web.History;
 using DAOlicious.Web.Household;
 using DAOlicious.Web.News;
 using DAOlicious.Web.Operations;
+using DAOlicious.Web.Shopping;
 
 namespace DAOlicious.Web.Tests;
 
@@ -53,6 +55,76 @@ public sealed class SettlingInTests : IDisposable
         Assert.Null(SettlingRule.Of(FeatureArea.Shopping));
         Assert.Null(SettlingRule.Of(FeatureArea.EatingOut));
         Assert.Equal(Enum.GetValues<SettlingPart>(), SettlingRule.All.Select(r => r.Part).Order());
+    }
+
+    private HistoryEntry? AfterShopping(string item)
+    {
+        Assert.True(Home().ShoppingList.AddOwn(item));
+        Home().ShoppingList.Toggle(ShoppingList.KeyOf(item));
+        _clock.Now += TripDone.AllBought;
+        return LookAtTheTrip();
+    }
+
+    /// <summary>The round in the background; nobody opens the app.</summary>
+    private HistoryEntry? LookAtTheTrip() => TripPutAway.Run(Home(), _clock.Now, DateOnly.FromDateTime(_clock.Now.Date));
+
+    [Fact]
+    public void FirstShopping_GoesHomeByItself_AndBringsThePantry()
+    {
+        OpenAppOnDay(0);
+        Assert.False(Home().Areas.Get().Shows(SettlingPart.Pantry));
+
+        Assert.NotNull(AfterShopping("Milch"));
+
+        Assert.Equal("Milch", Assert.Single(Home().Pantry.All()).Name);
+        Assert.True(Home().Areas.Get().Shows(SettlingPart.Pantry));
+    }
+
+    [Fact]
+    public void FirstShopping_TakenBack_NeverGoesHomeByItselfAgain()
+    {
+        OpenAppOnDay(0);
+        var entry = Assert.IsType<HistoryEntry>(AfterShopping("Milch"));
+        _ = Home().Move(entry.Id, _clock.Now);
+        Assert.Empty(Home().Pantry.All());
+        _clock.Now += TripDone.AllBought;
+        Assert.Null(LookAtTheTrip());
+        Assert.True(Assert.Single(Home().ShoppingList.Stored()).Done);
+
+        OpenAppOnDay(40);
+
+        Assert.Null(AfterShopping("Brot"));
+        Assert.Empty(Home().Pantry.All());
+        Assert.False(TripPutAway.GoesByItself(Home(), _clock.Now));
+    }
+
+    [Fact]
+    public void LookingWhetherATripIsOver_BringsNoPartUnseen()
+    {
+        OpenAppOnDay(0);
+        foreach (var day in new[] { 7, 14, 28 })
+        {
+            _clock.Now = new(Start.AddDays(day), new(12, 0), TimeSpan.Zero);
+            Assert.Null(LookAtTheTrip());
+        }
+
+        OpenAppOnDay(30);
+
+        var settling = Assert.IsType<SettlingIn>(Home().Areas.Get().Settling);
+        Assert.Equal(SettlingPart.Diary, settling.NewOn(Start.AddDays(30)));
+        _ = Assert.Single(settling.Joined);
+    }
+
+    [Fact]
+    public void FirstShopping_BringsNothingElseThatIsReady()
+    {
+        OpenAppOnDay(0);
+        _clock.Now = new(Start.AddDays(8), new(12, 0), TimeSpan.Zero);
+        Assert.NotNull(AfterShopping("Milch"));
+
+        OpenAppOnDay(9);
+
+        Assert.Equal(SettlingPart.Diary, Home().Areas.Get().Settling!.NewOn(Start.AddDays(9)));
     }
 
     [Fact]

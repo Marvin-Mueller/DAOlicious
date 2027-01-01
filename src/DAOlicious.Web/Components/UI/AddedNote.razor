@@ -3,8 +3,9 @@
 
 @* What was just added, in one message however many things it was (docs/features/scan.md): a symbol and
    a count per kind, each leads there and has its undo. js/pages/added-note.js lets it grow while the
-   camera stays open; without a script it says what the address names. *@
-<div class="notice notice--success notice--toast added-note" role="status" data-added-note data-page-script="@Assets["js/pages/added-note.js"]" hidden="@(_part is null)">
+   camera stays open; without a script it says what the address names. data-permanent: a refresh of the
+   page behind it leaves what the script put in; another entry in the address is another message. *@
+<div class="notice notice--success notice--toast added-note" role="status" data-added-note data-permanent="added-@Entry" data-page-script="@Assets["js/pages/added-note.js"]" hidden="@(_part is null)">
     <ul class="added-note__parts" data-added-parts>
         @if (_part is { } part)
         {

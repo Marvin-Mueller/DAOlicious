@@ -234,6 +234,7 @@ ErrorResponse
   error: string
 
 FlaggedIngredientDto
+  alsoNamed: string[]?
   alternatives: SubstitutionDto[]?
   canonicalName: string?
   contains: string[]?
@@ -250,6 +251,7 @@ FlaggedIngredientDto
   lactose: string
   mayContain: string[]?
   mechanisms: string[]
+  namedIn: string?
   role: string
   suggestedSubstitution: SubstitutionDto?
   via: string?
@@ -355,6 +357,7 @@ PersonProfile
 
 PlannedMeal
   audienceKey: string
+  cooked: bool
   cookedIn: string?
   day: date
   freezerDone: bool

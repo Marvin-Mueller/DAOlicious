@@ -444,9 +444,9 @@ def test_the_role_classifier_reaches_the_variant(db, monkeypatch):
     real = write_variant_module.build_recipe_dict
 
     def spy(url: str, recipe_id: str, raw: dict[str, Any], classifier: Any,
-            kept: Any = None) -> dict[str, Any]:  # fmt: skip
+            kept: Any = None, **more: Any) -> dict[str, Any]:  # fmt: skip
         seen.append(classifier)
-        return real(url, recipe_id, raw, classifier, kept)
+        return real(url, recipe_id, raw, classifier, kept, **more)
 
     monkeypatch.setattr(write_variant_module, "build_recipe_dict", spy)
     result = write_variant(

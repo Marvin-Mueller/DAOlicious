@@ -143,6 +143,11 @@ public sealed partial class ImportJobWorker(
                 extras?.SetBook(recipeId, book);
             }
 
+            if (job is { Kind: ImportJobKind.SaveDraft, DraftId: { } told } && extras is not null)
+            {
+                HandOverVoice(scope, job, told, recipeId, extras);
+            }
+
             // A second save of the same draft (two quick taps) must not count its version twice.
             if (job is { Kind: ImportJobKind.SaveDraft, DraftId: { } version }
                 && DraftsOf(scope, job) is var versions && !versions.IsSaved(version) && versions.Comeback(version) is { } comeback)

@@ -52,7 +52,8 @@ nobody has to watch for one.
     the message on the recipe page strikes the history's row through. Putting a cooking back uses the
     food again and lets the same cooking count again, so a second "Done" takes nothing out twice. Of
     two dishes it is then the later one: the other may have used the same food meanwhile. The answers
-    do not return, "How was it?" is open again. It cannot be put back once the same recipe was
+    do not return, "How was it?" is open again, and so is what is left of the dish: where that went is no
+    part of the entry, the today card has its own undo for it. It cannot be put back once the same recipe was
     finished anew within those six hours.
 11. **Kept** in `history.json` for 30 days, at most 150 entries and 2,000 changed rows. The limits
     are a choice, not measured.

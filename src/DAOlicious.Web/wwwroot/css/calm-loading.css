@@ -73,11 +73,12 @@ main:has(form[data-live-search][aria-busy="true"], form[data-live-search] [aria-
 
 /* A toast holds still while someone is on it: touching, pointing or focused (its action
    button). Lifting the finger lets it run out as before. After the
-   action toast above, so its animation shorthand does not reset the pause. */
+   action toast above, so its animation shorthand does not reset the pause. Only the leaving
+   waits: a toast that comes under a resting pointer would else stay unseen. */
 .notice--toast:active,
-.notice--toast:focus-within { animation-play-state: paused; }
+.notice--toast:focus-within { animation-play-state: running, paused; }
 @media (hover: hover) {
-    .notice--toast:hover { animation-play-state: paused; }
+    .notice--toast:hover { animation-play-state: running, paused; }
 }
 
 @media (prefers-reduced-motion: reduce) {

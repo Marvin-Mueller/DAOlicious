@@ -83,6 +83,30 @@ public sealed partial class FeatureAreaStore(HouseholdFolder household)
         }
     }
 
+    /// <summary>
+    /// True while the household settles in and the part has never joined. Only looks at what is stored:
+    /// unlike <see cref="Get"/> it notes nothing, so a round in the background brings no part unseen.
+    /// </summary>
+    public bool NeverJoined(SettlingPart part)
+    {
+        lock (_gate)
+        {
+            return Noted()?.Settling?.Waits(part) == true;
+        }
+    }
+
+    /// <summary>
+    /// Notes that the part joins today, without anything else that is ready. False when the household
+    /// does not settle in or it could not be stored.
+    /// </summary>
+    public bool TryJoin(SettlingPart part)
+    {
+        lock (_gate)
+        {
+            return Noted() is { Settling: { } settling } choice && Note(choice with { Settling = settling.With([part], Today()) });
+        }
+    }
+
     /// <summary>Ends settling in: everything shows, except what the household switched off itself.</summary>
     public void ShowEverything()
     {
@@ -93,6 +117,15 @@ public sealed partial class FeatureAreaStore(HouseholdFolder household)
     }
 
     private void Write(FeatureAreaChoice choice) => _file.Save([choice with { Off = [.. choice.Off] }]);
+
+    /// <summary>What is stored, without the gaps an older or hand-made file may have; null = nothing.</summary>
+    private FeatureAreaChoice? Noted() => _file.Load(c => c is not null)?.FirstOrDefault() is { } stored ? Whole(stored) : null;
+
+    private static FeatureAreaChoice Whole(FeatureAreaChoice stored) => stored with
+    {
+        Off = stored.Off ?? [],
+        Settling = stored.Settling is { } settling ? settling with { Joined = settling.Joined ?? [] } : null,
+    };
 
     /// <summary>The last answer while settling in and what it was made from: every part of a page asks, the stores are read once per change and day.</summary>
     private (FeatureAreaChoice Stored, string Version, DateOnly Day, FeatureAreaChoice Now)? _known;
@@ -105,8 +138,8 @@ public sealed partial class FeatureAreaStore(HouseholdFolder household)
             return FeatureAreaChoice.AllOn;
         }
 
-        var choice = stored with { Off = stored.Off ?? [] };
-        if (choice.Settling is not { } noted)
+        var choice = Whole(stored);
+        if (choice.Settling is not { } before)
         {
             return choice;
         }
@@ -117,7 +150,6 @@ public sealed partial class FeatureAreaStore(HouseholdFolder household)
             return known.Now;
         }
 
-        var before = noted with { Joined = noted.Joined ?? [] };
         var after = before.Advance(Traces(), today);
         var now = choice with { Settling = after };
         _known = (ReferenceEquals(before, after) || !Note(now) ? stored : now, version, today, now);

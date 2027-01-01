@@ -64,6 +64,10 @@
             {
                 <button type="button" class="btn scan-any__more" data-scan-type aria-label="@T["Recognise.More"]"><Icon Name="pencil" /></button>
                 <OwnRecipeButton />
+                @if (Reading.Enabled)
+                {
+                    <a class="btn btn--secondary btn--block" href="@TellEndpoints.Page" data-tour="import-tell"><Icon Name="mic" />@T["Tell.Way"]</a>
+                }
             }
         </div>
         <p class="hint" role="status" data-page-script="@Assets["js/pages/clipboard.js"]" data-scan-nothing data-text="@T["Recognise.Nothing"]"></p>

@@ -2,6 +2,7 @@
 @using DAOlicious.Web.Import
 @inject DraftStore Drafts
 @inject DAOlicious.Web.Recipes.RecipeExtrasStore Extras
+@inject DAOlicious.Web.Recipes.RecipeVoiceStore Voices
 @inject IImportJobScheduler Jobs
 @inject NavigationManager Nav
 @inject DAOlicious.Data.IRecipeQuery Recipes
@@ -109,7 +110,7 @@ else
         </div>
     }
 
-    <form id="draft-form" data-live-hold method="post" data-enhance @formname="draft-form" @onsubmit="HandleSubmit" class="@(OnlyUnclear ? "form form--unclear" : "form")">
+    <form id="draft-form" data-live-hold method="post" data-enhance enctype="@(_told is null ? null : "multipart/form-data")" data-busy-timeout="@(_told is null ? null : "600000")" @formname="draft-form" @onsubmit="HandleSubmit" class="@(OnlyUnclear ? "form form--unclear" : "form")">
         <AntiforgeryToken />
         <RecipeDraftFields Prefix="Form." Title="@(Form?.Title)" Ingredients="@(Form?.IngredientLines ?? [])" Steps="@(Form?.StepLines ?? [])" Doubts="@(_error is null ? _draft.Doubts : [])">
             <AfterIngredients>
@@ -138,6 +139,11 @@ else
         <RecipeTimesFields Prefix="Form." Prep="@(Form?.Prep)" Cook="@(Form?.Cook)" Total="@(Form?.Total)"
                            ShowServings="true" Servings="@(Form?.Servings)" />
         <RecipeBookFields Prefix="Form." Form="Form" Titles="Extras.BookTitles()" ShowLink="OwnSource" />
+
+        @if (_told is { } told)
+        {
+            <ToldVoice Recording="told" By="@Form?.By" Keep="@(Form is null || Form.KeepVoice)" Stored="Drafts.HasVoice(DraftId)" Names="Extras.VoiceNames()" />
+        }
 
         @if (!OwnSource && _draft.SourceUrl is { } source && source.StartsWith("http", StringComparison.Ordinal))
         {
@@ -168,8 +174,12 @@ else
     private bool OwnSource => _draft?.SourceKind is "photo" or "text";
     private TextRef? _error;
 
-    // Only the unclear lines, the rest one tap away. Not when something else needs a look too.
-    private bool OnlyUnclear => _error is null && _savedAt is null && (_draft is { Doubts.Count: > 0 } or { LeftOut.Count: > 0 })
+    // The recording's number on the device, for a recipe somebody told (docs/features/family-voices.md).
+    private long? _told;
+
+    // Only the unclear lines, the rest one tap away. Not when something else needs a look too, and not
+    // for a told recipe: a device heard its text, so every line is read.
+    private bool OnlyUnclear => _error is null && _savedAt is null && _told is null && (_draft is { Doubts.Count: > 0 } or { LeftOut.Count: > 0 })
         && _draft is { Title.Length: > 0, Instructions.Count: > 0, TranslatedFrom: null, WholeUnclear: false } && OtherUncertain.Count == 0;
 
     private IEnumerable<string> DoubtLines => _draft is null ? []
@@ -189,6 +199,7 @@ else
     {
         Form ??= new();
         _draft = DraftStore.IsValidId(DraftId) ? Drafts.Read(DraftId) : null;
+        _told = _draft is null ? null : Drafts.ToldRecording(DraftId);
         if (_draft is not null && Form.Action is null)
         {
             ImportActivity.SeeDraft(Jobs, DraftId, HttpContext);
@@ -219,6 +230,9 @@ else
             Form.Cook = RecipeFormNumbers.Format(_draft.Numbers?.CookTimeMinutes);
             Form.Total = RecipeFormNumbers.Format(_draft.Numbers?.TotalTimeMinutes);
             Form.Servings = RecipeFormNumbers.Format(_draft.Numbers?.Servings);
+            var teller = Drafts.Teller(DraftId);
+            Form.By = teller?.By;
+            Form.KeepVoice = teller?.Keep ?? true;
             Form.SetBook(Drafts.Book(DraftId));
             Form.SourceLink = _draft.SourceUrl is { } url && url.StartsWith("http", StringComparison.Ordinal) ? url : null;
         }
@@ -267,8 +281,15 @@ else
         if (Form.Check(out var numbers) is { } problem)
         {
             // Keep what was typed so far: the draft shows it again from the import page.
-            Drafts.KeepTyped(DraftId, Form);
+            KeepTyped(Form);
             _error = problem;
+            return;
+        }
+
+        if (_told is not null && KeepVoice(Form) is { } refused)
+        {
+            KeepTyped(Form);
+            _error = refused;
             return;
         }
 
@@ -295,6 +316,41 @@ else
         var job = Jobs.RunInBackground(Jobs.EnqueueSaveDraft(DraftId));
         Jobs.Sketch(job, new ImportSketch(Form.Title, Steps: Form.StepLines));
         Nav.NavigateTo(ImportActivity.StatusHref(job));
+    }
+
+    // Only what the person keeps leaves their device: without the switch the form brings no recording.
+    private TextRef? KeepVoice(DraftForm form)
+    {
+        var audio = form.KeepVoice ? HttpContext?.Request.Form.Files.GetFile("audio") : null;
+        if (audio is not { Length: > 0 })
+        {
+            Drafts.KeepVoice(DraftId, TellerOf(form), null);
+            return null;
+        }
+
+        using (var start = audio.OpenReadStream())
+        {
+            if (RecipeVoices.Refusal(Voices.Check(start, audio.Length)) is { } refusal)
+            {
+                return refusal;
+            }
+        }
+
+        using var recording = audio.OpenReadStream();
+        Drafts.KeepVoice(DraftId, TellerOf(form), recording);
+        return null;
+    }
+
+    private ToldBy TellerOf(DraftForm form) =>
+        new(DAOlicious.Web.Recipes.VoiceRecording.CleanName(form.By), Audiences.Today(), form.KeepVoice);
+
+    private void KeepTyped(DraftForm form)
+    {
+        Drafts.KeepTyped(DraftId, form);
+        if (_told is not null)
+        {
+            Drafts.KeepTeller(DraftId, TellerOf(form));
+        }
     }
 
     // The next version of a missed dish replaces the recipe as it stands now; one deleted meanwhile starts anew.
@@ -334,7 +390,7 @@ else
             return;
         }
 
-        Drafts.KeepTyped(DraftId, Form);
+        KeepTyped(Form);
         Drafts.SaveBook(DraftId, Form.Book);
         if (Drafts.RequestUnits(DraftId, Form.Units))
         {
@@ -362,6 +418,12 @@ else
         public string? Action { get; set; }
 
         public string? Units { get; set; }
+
+        /// <summary>Who told the recipe.</summary>
+        public string? By { get; set; }
+
+        /// <summary>The recording stays with the recipe.</summary>
+        public bool KeepVoice { get; set; }
 
         /// <summary>Lines of the source the person added to the draft, by their place in the list.</summary>
         public IReadOnlyDictionary<int, string>? Missed { get; set; }

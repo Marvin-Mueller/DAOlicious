@@ -37,6 +37,7 @@
    symbol and a count per kind, each leads there and has its undo. More of the same adds to the count and lets it
    stay longer. It goes after ten seconds, holds while touched, and a swipe or the cross takes it away; the camera
    stays open meanwhile. On a phone it lies above the shutter, on a wide screen top right.
+   A change by somebody else renders the page anew and leaves the message as it is.
    What an undo had to leave, because somebody used or changed it since, stays in the message with the reason. It reads
    the [history](history.md), so nothing is lost with it. After an undo the photo asks what it is. A question (does
    this product suit, what is on this menu) still opens its answer. Other features join with

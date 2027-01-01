@@ -326,6 +326,7 @@ public sealed class ScanKeepTests : IDisposable
         Assert.Empty(Drafts.OpenStocks());
 
         _ = await _client.PostFormAsync($"/scan/{id}?choose=1", $"/scan/{id}", [new("kind", nameof(ScanKind.Stock))]);
+        _ = await Jobs.WaitForCompletionAsync(Drafts.StockJob(id)!.Value, CancellationToken.None);
         Assert.Equal([id], Drafts.OpenStocks());
         Assert.Equal(["2000000000015"], Drafts.StockCodes(id));
         Assert.Equal(["Reis"], Drafts.StockFoods(id).Select(static f => f.German));

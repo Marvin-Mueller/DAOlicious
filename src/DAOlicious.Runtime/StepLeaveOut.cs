@@ -52,6 +52,9 @@ public static partial class StepLeaveOut
     private static readonly HashSet<string> Verbs = new(
         ["salzen", "salze", "pfeffern", "zuckern", "buttern", "fetten", "mehlen", "würzen"], StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Whether <paramref name="word"/> is one of these verbs, not the food it is named after.</summary>
+    internal static bool IsVerb(string word) => Verbs.Contains(word);
+
     /// <summary>What ties the next word to a mention without a join.</summary>
     private static readonly string[] BoundTo = [" & ", "/"];
 

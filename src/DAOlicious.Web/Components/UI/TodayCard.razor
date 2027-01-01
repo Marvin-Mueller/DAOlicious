@@ -13,6 +13,9 @@
 @inject ILoggerFactory Logs
 @inject DAOlicious.Web.Household.FeatureAreaStore Areas
 @inject RecipeExtrasStore Extras
+@inject CookedStore CookedDishes
+@inject TimeProvider Time
+@inject IServiceProvider Services
 
 @* "Today at a glance" on the start page (TodayGlance): today's planned dishes with their party's
    traffic light, the next one large with "Cook", frozen fish, meat or dishes for tomorrow that
@@ -23,8 +26,9 @@
    party of two or more the vote on tonight's dish (TodayVote, docs/features/dish-vote.md).
    "Cooked" logs a dish in the diary of its party (DiaryCooked, feature map, diary row).
    The morning after eating out it asks "Tolerated it?" for the party's open orders (TodayRestaurantAsk).
+   For some hours it asks what is left of a cooked dish and says where that went (TodayLeftovers), under the dish itself when it is planned today.
    Each part belongs to its area and is left out when the household switched it off (ADR 0078). *@
-@if (_planOn || _owed.Count > 0 || _openTooLong.Count > 0)
+@if (_planOn || _owed.Count > 0 || _openTooLong.Count > 0 || _cooked.Count > 0)
 {
     <section id="today-card" class="today-card" aria-label="@T["Today.Card"]" data-testid="today-card" data-tour="today-card">
         @if (Lead is { } lead)
@@ -56,13 +60,14 @@
                     @MealLink(lead)
                 }
                 <div class="today-card__actions">
-                    @if (lead.Cookable && lead.Cooked != CookedState.Logged)
+                    @if (lead.Cookable && lead.Cooked != CookedState.Logged && !_onTheTable.Contains(lead.Entry.Id))
                     {
-                        @* Straight into the steps: the start page is where cooking begins. *@
+                        @* Straight into the steps: the start page is where cooking begins. Not for a dish that is cooked already. *@
                         <a href="@($"{RecipeHref(lead)}/cook")" class="btn btn--primary" data-testid="today-cook" aria-label="@T["Today.Cook.Label", lead.Title]"><Icon Name="play" />@T["Recipe.Dock.Cook"]</a>
                     }
                     @CookedPart(lead)
                 </div>
+                @LeftPart(lead)
             </div>
         }
         @if (_today.Count > 1)
@@ -73,11 +78,12 @@
                     <li class="today-card__row">
                         @MealLink(meal)
                         @CookedPart(meal)
+                        @LeftPart(meal)
                     </li>
                 }
             </ul>
         }
-        @if (_today.Count == 0 && _planOn && !_offerVote && _vote is not { IsOpen: true })
+        @if (_today.Count == 0 && _planOn && !_offerVote && _vote is not { IsOpen: true } && _cooked.Count == 0)
         {
             @* The button to pick a dish shows it by itself; without that button the words are needed. *@
             <p class="@(_pick ? "visually-hidden" : "today-card__none")">@T["Today.Nothing"]</p>
@@ -88,6 +94,7 @@
         }
         <TodayVote Vote="_vote" Offer="_offerVote" Beside="@(_pick ? Choose : null)" />
         <TodayRestaurantAsk Owed="_owed" />
+        <TodayLeftovers Dishes="[.. _cooked.Except(_today.SelectMany(LeftOf))]" />
         @foreach (var thaw in _thaw)
         {
             <p class="plan-hint today-card__fresh" data-testid="today-thaw">
@@ -162,6 +169,14 @@
         }
     };
 
+    private RenderFragment LeftPart(TodayMeal meal) => __builder =>
+    {
+        if (LeftOf(meal) is { Count: > 0 } left)
+        {
+            <TodayLeftovers Dishes="left" UnderDish />
+        }
+    };
+
     private TodayMeal Rated(PlannedMeal entry, RecipeDetail recipe, ActiveAudience party, CookedState cooked, bool showParty)
     {
         var rated = recipe.EvaluatedFor(party.Settings);
@@ -187,10 +202,16 @@
     private TimeOnly _now;
     private List<TodayMeal> _today = [];
     private IReadOnlyList<DAOlicious.Web.EatingOut.OwedAnswer> _owed = [];
+    private IReadOnlyList<CookedDish> _cooked = [];
+    /// <summary>Today's meals nobody has to cook any more: finished in the cooking mode, a rest, or from the freezer.</summary>
+    private HashSet<string> _onTheTable = [];
     private List<string> _fresh = [];
     private List<string> _thaw = [];
     private List<string> _openTooLong = [];
     private bool _loadError;
+
+    private List<CookedDish> LeftOf(TodayMeal meal) =>
+        [.. _cooked.Where(d => CookLeftovers.RowOf(d, [.. _today.Select(m => m.Entry)], Audiences)?.Id == meal.Entry.Id)];
 
     // At most three names, longest open first; the rest as "and N more", so the line stays short.
     private const int OpenTooLongShown = 3;
@@ -217,6 +238,8 @@
         _owed = _areas.Shows(DAOlicious.Web.Household.FeatureArea.EatingOut)
             ? DAOlicious.Web.EatingOut.RestaurantMemory.AskToday(Restaurants.All(), Audiences.Resolve(HttpContext).People, today)
             : [];
+        _cooked = [.. CookedDishes.Recent(Time.GetUtcNow())
+            .Where(d => Time.GetUtcNow() - d.At < CookedStore.Lifetime && (d.Left is not null || CookLeftovers.HasPlace(Services, d.RecipeId, d.At, CookLeftovers.Eaters(d, Audiences, Audiences.Resolve(HttpContext)))))];
         IReadOnlyList<DAOlicious.Data.PantryItem> pantry = _areas.Shows(DAOlicious.Web.Household.FeatureArea.Shopping) ? Pantry.All() : [];
         // Opened too long by the stored rules; the rules are read only when something is open.
         _openTooLong = pantry.Any(i => i.Opened is not null)
@@ -253,6 +276,11 @@
                 ? new TodayMeal(entry, entry.RecipeTitle, null, party.Label, cooked, showParty)
                 : Rated(entry, recipe, party, cooked, showParty);
         })];
+
+        var entries = _today.ConvertAll(m => m.Entry);
+        var cookedIn = CookOnce.CookedIn(plan);
+        _onTheTable = [.. entries.Where(m => m.Cooked || m.FromFreezer || cookedIn.ContainsKey(m.Id)).Select(m => m.Id),
+            .. CookedDishes.All(Time.GetUtcNow()).Select(d => CookLeftovers.RowOf(d, entries, Audiences)?.Id).OfType<string>()];
 
         // Same rule as the week plan's "buy it fresh" hint, only for a party with someone histamine-sensitive;
         // the daily reminder says the same lines (ReminderDigest).

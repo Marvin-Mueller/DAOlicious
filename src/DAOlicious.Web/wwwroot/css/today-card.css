@@ -30,8 +30,8 @@
 .today-card__none { margin: 0; font: var(--type-footnote); color: var(--color-text-2); }
 /* The card's buttons side by side, equally wide (prototype). */
 .today-card__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
-/* The button alone in the card: as much room above as below. */
-.today-card > .visually-hidden + .today-card__actions { margin-top: var(--space-1); }
+/* The buttons first in the card: as much room above as below. */
+.today-card > .today-card__actions:first-child, .today-card > .visually-hidden + .today-card__actions { margin-top: var(--space-1); }
 .today-card__actions > *, .today-card__lead .today-card__cooked, .today-card__lead .today-card__logged, .today-card__actions .vote__actions .btn { flex: 1 1 10rem; }
 .today-card__actions .vote__actions { display: flex; flex: 1 1 10rem; }
 .today-card__fresh { margin: 0; }
@@ -43,6 +43,7 @@
    quiet "In the diary" state follows it on the same line (DiaryCooked). */
 .today-card__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .today-card__row > .today-card__meal { flex: 1 1 9rem; min-width: 0; }
+.today-card__row > .today-left { flex: 1 0 100%; min-width: 0; padding-top: 0; }
 .today-card__cooked { margin: 0; flex: none; }
 .today-card__logged { flex: none; gap: var(--space-1); color: var(--color-text-2); text-decoration: none; }
 .today-card__logged svg { width: 1rem; height: 1rem; color: var(--color-accent); }

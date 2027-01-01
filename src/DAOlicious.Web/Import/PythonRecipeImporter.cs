@@ -83,7 +83,7 @@ public sealed partial class PythonRecipeImporter : IRecipeImporter
     public async Task<ImportOutcome> TranslateAsync(CancellationToken ct)
     {
         var (pythonPath, workingDir, dbPath) = ResolvePaths(_options);
-        return await RunPipelineAsync(
+        return await RunAloneAsync(
             pythonPath,
             workingDir,
             ["-m", "daolicious_ingest.translate_recipes", "--db", dbPath],

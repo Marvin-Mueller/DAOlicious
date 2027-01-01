@@ -33,6 +33,26 @@ public sealed class FreezerTests
         Assert.Equal(Thursday, item.Added);
     }
 
+    [Theory]
+    [InlineData(5, 2, true)]
+    [InlineData(7, 4, false)]
+    [InlineData(4, 1, true)]
+    public void TakeBack_OnTheDayTheyWentIn_LeavesTheOthers_WithTheirDayUnlessMoreCameIn(int there, int left, bool since)
+    {
+        var item = Assert.Single(Freezer.TakeBack(Freezer.PutIn([], "gratin", "Kartoffelgratin", there, Thursday), "gratin", 3, new FreezerPut(Thursday, 2, Monday)));
+
+        Assert.Equal((left, since ? Monday : Thursday), (Freezer.Portions(item), item.Added));
+    }
+
+    [Fact]
+    public void TakeBack_AfterTheRowWasFilledAgain_OrIsGone_ChangesNothing()
+    {
+        var pantry = Freezer.PutIn([], "gratin", "Kartoffelgratin", 3, Thursday);
+
+        Assert.Same(pantry, Freezer.TakeBack(pantry, "gratin", 3, new FreezerPut(Monday)));
+        Assert.Empty(Freezer.TakeBack([], "gratin", 3, new FreezerPut(Monday)));
+    }
+
     [Fact]
     public void PutIn_NoPortions_ChangesNothing()
     {

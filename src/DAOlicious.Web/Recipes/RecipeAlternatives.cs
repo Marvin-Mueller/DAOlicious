@@ -65,5 +65,5 @@ public static class RecipeAlternatives
         other.Count(t => RecipeTags.Has(tags, t));
 
     private static bool NotTolerated(RecipeExtras? extras, HashSet<string> table) =>
-        extras?.Tried is { Count: > 0 } tried && tried.Any(t => !t.Tolerated && table.Contains(t.PersonId));
+        extras?.Tried is { Count: > 0 } tried && tried.Any(t => t.Doubtful && table.Contains(t.PersonId));
 }
