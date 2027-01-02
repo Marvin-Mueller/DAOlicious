@@ -19,9 +19,9 @@
             {
                 var label = mode == OvenMode.Fan ? setting.Fan : setting.Conventional;
                 <button type="submit" name="@KitchenEndpoints.OvenField" value="@KitchenEndpoints.ValueOf(mode)" class="oven-tile"
-                        aria-pressed="@(Chosen == mode ? "true" : "false")" aria-label="@($"{T[Name(mode)]}, {label}")">
+                        aria-pressed="@(Chosen == mode ? "true" : "false")" aria-label="@($"{Name(mode)}, {label}")">
                     <StepPicture Scene="StepScene.Oven" Temperature="@Degrees(label)" Heat="mode" Empty />
-                    <span class="oven-tile__name"><Icon Name="@StepText.OvenIcon(mode)" />@T[Name(mode)]</span>
+                    <span class="oven-tile__name"><Icon Name="@StepText.OvenIcon(mode)" />@Name(mode)</span>
                     @if ((setting.Named ?? mode) == mode)
                     {
                         <span class="oven-tile__recipe">@T["Kitchen.Oven.Recipe"]</span>
@@ -44,7 +44,7 @@
     /// <summary>The page to come back to; js/kitchen.js adds the step that is open.</summary>
     [Parameter, EditorRequired] public string ReturnUrl { get; set; } = "";
 
-    private static string Name(OvenMode mode) => mode == OvenMode.Fan ? "Kitchen.Oven.Fan" : "Kitchen.Oven.Conventional";
+    private string Name(OvenMode mode) => mode == OvenMode.Fan ? T["Kitchen.Oven.Fan"] : T["Kitchen.Oven.Conventional"];
 
     /// <summary>The number as an oven's display shows it: "180 °C" is "180°".</summary>
     internal static string Degrees(string label)

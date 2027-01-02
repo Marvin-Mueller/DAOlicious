@@ -145,7 +145,8 @@ html body:has(.cook, .cook-away) .fsearch { display: none; }
 .oven-tile:active { transform: scale(0.97); }
 .oven-tile[aria-pressed="true"] { border-color: var(--color-accent); }
 .oven-tile:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.oven-tile .step-picture { width: 100%; height: auto; margin: 0; padding: var(--space-3); }
+/* Also on a short screen, where the steps give up their pictures: here the picture is the choice. */
+.oven-tile .step-picture { display: block; width: 100%; height: auto; margin: 0; padding: var(--space-3); }
 .oven-tile__name { display: inline-flex; align-items: center; gap: var(--space-1); font-weight: var(--weight-strong); }
 .oven-tile__name .icon { width: 1.1em; height: 1.1em; }
 .oven-tile__recipe {

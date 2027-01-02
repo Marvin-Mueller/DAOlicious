@@ -8,10 +8,10 @@ namespace DAOlicious.Web.Recipes;
 public enum OvenMode
 {
     /// <summary>Top and bottom heat.</summary>
-    Conventional,
+    Conventional = 0,
 
     /// <summary>A fan moves the hot air.</summary>
-    Fan,
+    Fan = 1,
 }
 
 /// <summary>One oven temperature of a step whose mode the recipe names, as the household cooks it.</summary>
@@ -170,7 +170,6 @@ public static partial class StepOven
                 ? (First.Mode == OvenMode.Conventional ? First : null, First.Mode == OvenMode.Fan ? First : null)
                 : (First, Fan);
             var named = Fan is null ? First.Mode : null;
-            var any = (conventional ?? fan)!;
             var labels = (Conventional: conventional?.Label(step, 0) ?? fan!.Label(step, Difference), Fan: fan?.Label(step, 0) ?? conventional!.Label(step, -Difference));
             var written = step[Start..End];
             if (labels.Conventional is null || labels.Fan is null)
@@ -195,7 +194,10 @@ public static partial class StepOven
     {
         private readonly Match _match;
 
-        private Heat(Match match, int low, int? high) => (_match, Low, High, Start, End) = (match, low, high, match.Index, match.Index + match.Length);
+        private Heat(Match match, int low, int? high)
+        {
+            (_match, Low, High, Start, End) = (match, low, high, match.Index, match.Index + match.Length);
+        }
 
         internal int Low { get; }
 
@@ -225,7 +227,12 @@ public static partial class StepOven
         internal void Take(Match word, OvenMode mode, bool opened)
         {
             (Mode, Word, Opened) = (mode, word.Value, opened);
-            Language = word.Groups["en"].Success ? "en" : word.Groups["es"].Success ? "es" : "de";
+            Language = (word.Groups["en"].Success, word.Groups["es"].Success) switch
+            {
+                (true, _) => "en",
+                (_, true) => "es",
+                _ => "de",
+            };
             (Start, End) = (Math.Min(Start, word.Index), Math.Max(End, word.Index + word.Length));
         }
 

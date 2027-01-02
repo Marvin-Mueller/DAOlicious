@@ -12,8 +12,8 @@ public sealed class KitchenPageTests : IDisposable
     private readonly FakeRecipeQuery _query = new();
     private readonly ProfileTestFactory _factory;
 
-    private static readonly string Cook = $"/recipe/{TestData.ValidId}/cook";
-    private static readonly string Recipe = $"/recipe/{TestData.ValidId}";
+    private const string Cook = $"/recipe/{TestData.ValidId}/cook";
+    private const string Recipe = $"/recipe/{TestData.ValidId}";
 
     public KitchenPageTests()
     {

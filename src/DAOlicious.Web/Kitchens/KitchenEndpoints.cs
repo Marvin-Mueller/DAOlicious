@@ -33,19 +33,16 @@ public static class KitchenEndpoints
         // Back to where the temperature stands: its changed number is the answer.
         _ = app.MapPost(OvenPath, (IFormCollection form, KitchenStore kitchen) =>
         {
-            switch (form[OvenField].ToString())
+            (bool Known, OvenMode? Oven) said = form[OvenField].ToString() switch
             {
-                case Fan:
-                    kitchen.SetOven(OvenMode.Fan);
-                    break;
-                case Conventional:
-                    kitchen.SetOven(OvenMode.Conventional);
-                    break;
-                case Forget:
-                    kitchen.SetOven(null);
-                    break;
-                default:
-                    break;
+                Fan => (true, OvenMode.Fan),
+                Conventional => (true, OvenMode.Conventional),
+                Forget => (true, null),
+                _ => (false, null),
+            };
+            if (said.Known)
+            {
+                kitchen.SetOven(said.Oven);
             }
 
             return Results.LocalRedirect(ProfileEndpoints.SafeReturnUrl(form["returnUrl"].ToString()));

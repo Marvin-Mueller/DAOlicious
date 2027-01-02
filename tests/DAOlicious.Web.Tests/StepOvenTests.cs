@@ -1,3 +1,4 @@
+using DAOlicious.Data;
 using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Tests;
@@ -106,6 +107,18 @@ public sealed class StepOvenTests
         const string step = "Bei 200 °C Ober-/Unterhitze, später 150 °C, backen.";
 
         Assert.Equal("Bei 180 °C Umluft, später 150 °C, backen.", StepOven.Apply(step, OvenMode.Fan).Step);
+    }
+
+    [Fact]
+    public void In_US_measures_the_changed_temperature_is_still_found_in_the_step()
+    {
+        var device = new DeviceMeasures(MeasureSystem.Us, new("cup", "cups", "tbsp", "tsp", "oz", "lb"));
+
+        var (step, oven) = device.Step("Backofen auf 200 °C Ober-/Unterhitze vorheizen.", new Kitchen(OvenMode.Fan));
+
+        var setting = Assert.Single(oven);
+        Assert.Equal("Backofen auf 350 °F Umluft vorheizen.", step);
+        Assert.Equal(("350 °F Umluft", "350 °F", "400 °F", "350 °F", "oven-200-180"), (setting.Text, setting.Label, setting.Conventional, setting.Fan, setting.SheetId));
     }
 
     [Fact]

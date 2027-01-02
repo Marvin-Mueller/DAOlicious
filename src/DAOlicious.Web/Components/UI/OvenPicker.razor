@@ -15,7 +15,7 @@
             @foreach (var mode in Enum.GetValues<OvenMode>())
             {
                 <button type="submit" name="@KitchenEndpoints.OvenField" value="@KitchenEndpoints.ValueOf(mode)" class="segmented__item"
-                        aria-pressed="@Pressed(mode)" data-testid="oven-@KitchenEndpoints.ValueOf(mode)">@T[mode == OvenMode.Fan ? "Kitchen.Oven.Fan" : "Kitchen.Oven.Conventional"]</button>
+                        aria-pressed="@Pressed(mode)" data-testid="oven-@KitchenEndpoints.ValueOf(mode)">@(mode == OvenMode.Fan ? T["Kitchen.Oven.Fan"] : T["Kitchen.Oven.Conventional"])</button>
             }
         </div>
     </form>
