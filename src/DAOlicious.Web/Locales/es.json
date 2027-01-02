@@ -3424,5 +3424,11 @@
   "Help.Host.Q": "¿Qué envío cuando alguien nos invita?",
   "Help.Host.A": "En «Fuera», toca «Para quien te invita» bajo la tarjeta de alergias, elige el día y comparte el enlace.\nQuien cocine para vosotros comprueba allí, sin cuenta, un ingrediente, un plato o una receta entera, escrita, como enlace o en foto, y ve si es adecuado y qué cambiar. Debajo están vuestra lista, platos adecuados y palabras para la compra, pero ningún nombre.\nEs válida hasta el final del día de la comida; puedes cerrar el enlace antes en el mismo lugar.",
   "Privacy.Stored.Hosts.Title": "Enlaces para anfitriones",
-  "Privacy.Stored.Hosts": "Si en «Fuera» creas un enlace para quien cocina para vosotros, cualquiera que lo tenga ve, sin iniciar sesión, lo que las personas elegidas en conjunto no toleran y no les gusta, sin nombres. Es válido hasta el final del día de la comida o hasta que lo cierres. Lo que alguien compruebe allí se borra a las pocas horas, como muy tarde al siguiente inicio de la aplicación. Para ello, las fotos, los enlaces y las recetas enteras pueden ir a Claude. Solo recibís una receta si esa persona la comparte con vosotros. Lo que alguien ya haya visto o copiado no se puede recuperar."
+  "Privacy.Stored.Hosts": "Si en «Fuera» creas un enlace para quien cocina para vosotros, cualquiera que lo tenga ve, sin iniciar sesión, lo que las personas elegidas en conjunto no toleran y no les gusta, sin nombres. Es válido hasta el final del día de la comida o hasta que lo cierres. Lo que alguien compruebe allí se borra a las pocas horas, como muy tarde al siguiente inicio de la aplicación. Para ello, las fotos, los enlaces y las recetas enteras pueden ir a Claude. Solo recibís una receta si esa persona la comparte con vosotros. Lo que alguien ya haya visto o copiado no se puede recuperar.",
+  "Kitchen.Title": "Vuestra cocina",
+  "Kitchen.Oven.Title": "Vuestro horno",
+  "Kitchen.Oven.Fan": "Ventilador",
+  "Kitchen.Oven.Conventional": "Calor arriba y abajo",
+  "Kitchen.Oven.Recipe": "Receta",
+  "Kitchen.Oven.AsWritten": "Como en la receta"
 }

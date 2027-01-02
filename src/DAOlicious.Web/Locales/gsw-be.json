@@ -3424,5 +3424,11 @@
   "Help.Host.Q": "Was schicken i, we üs öpper yladt?",
   "Help.Host.A": "Tipp under „Uswärts“ bim Allergiechärtli uf „Für Gaschtgeber“, wähl dr Tag u teil dr Link.\nWär für öich chochet, prüeft dert ohni Konto e Zuetat, es Gricht oder es ganzes Rezäpt, tippt, als Link oder als Foti, u gseht, öb's passt u was z ändere isch. Drunger stöh öiji Lischte, passendi Gricht u Wörter für en Ychouf, aber kener Näme.\nSi gilt bis am Änd vom Ässenstag; am gliiche Ort beändisch se früecher.",
   "Privacy.Stored.Hosts.Title": "Links für Gaschtgeber",
-  "Privacy.Stored.Hosts": "Machsch under „Uswärts“ e Link für öpper, wo für öich chochet, gseht jede mit däm Link ohni Aamäldig, was di gwählte Persone zäme nid vertrage u nid gärn hei, ohni Näme. Er gilt bis am Änd vom Ässenstag oder bis de ne beändisch. Was dert öpper prüeft, lösche mir nach es paar Stung, spätischtens bim nächschte Start vo dr App dernah. Fotene, Links u ganzi Rezäpt chöi derfür a Claude gah. Es Rezäpt überchömet dir nume, we die Person’s mit öich teilt. Was öpper scho gseh oder kopiert het, cha me nid zrügghole."
+  "Privacy.Stored.Hosts": "Machsch under „Uswärts“ e Link für öpper, wo für öich chochet, gseht jede mit däm Link ohni Aamäldig, was di gwählte Persone zäme nid vertrage u nid gärn hei, ohni Näme. Er gilt bis am Änd vom Ässenstag oder bis de ne beändisch. Was dert öpper prüeft, lösche mir nach es paar Stung, spätischtens bim nächschte Start vo dr App dernah. Fotene, Links u ganzi Rezäpt chöi derfür a Claude gah. Es Rezäpt überchömet dir nume, we die Person’s mit öich teilt. Was öpper scho gseh oder kopiert het, cha me nid zrügghole.",
+  "Kitchen.Title": "Öii Chuchi",
+  "Kitchen.Oven.Title": "Öie Ofe",
+  "Kitchen.Oven.Fan": "Umluft",
+  "Kitchen.Oven.Conventional": "Ober-/Underhitz",
+  "Kitchen.Oven.Recipe": "Rezäpt",
+  "Kitchen.Oven.AsWritten": "Wi im Rezäpt"
 }

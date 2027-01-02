@@ -7,6 +7,10 @@
 {
     <svg class="step-picture" data-scene="@Scene.Id()" viewBox="0 0 320 220" aria-hidden="true" focusable="false">
         <use href="@Part("back")" />
+        @if (Scene == StepScene.Oven && Heat is { } heat)
+        {
+            <use href="@($"{Assets["img/cook-scenes.svg"]}#oven-{(heat == OvenMode.Fan ? "fan" : "bars")}")" />
+        }
         @if (Scene == StepScene.Oven && Temperature is not null)
         {
             <g class="step-picture__degrees" transform="translate(160 31)">@((MarkupString)DegreesText)</g>
@@ -39,6 +43,9 @@
 
     /// <summary>The oven's temperature ("180°"); null = none named.</summary>
     [Parameter] public string? Temperature { get; set; }
+
+    /// <summary>How the oven heats, drawn into it; null = not said.</summary>
+    [Parameter] public OvenMode? Heat { get; set; }
 
     /// <summary>Only getting hot, with nothing in it yet.</summary>
     [Parameter] public bool Empty { get; set; }

@@ -305,6 +305,18 @@ public partial class RecipeDetail
 
     [Inject] private FeatureAreaStore Areas { get; set; } = null!;
 
+    [Inject] private DAOlicious.Web.Kitchens.KitchenStore KitchenStore { get; set; } = null!;
+
+    [Inject] private DeviceMeasures Device { get; set; } = null!;
+
+    /// <summary>How the household's kitchen cooks (docs/plans/kitchen-fit.md); a text as written stays as written.</summary>
+    private Kitchen? KitchenFor(string? version) => Recipes.RecipeVersion.AsWritten(version) ? null : KitchenStore.Get();
+
+    /// <summary>The oven temperatures to set in the text shown and in the one that can be swapped in.</summary>
+    private IEnumerable<OvenSetting> OvenSettings =>
+        new[] { Version }.Concat(Alternative is (true, var other) ? [other] : [])
+            .SelectMany(version => ShownRecipeFor(version).Instructions.SelectMany(step => Device.Step(step, KitchenFor(version)).Oven));
+
     /// <summary>The page's bars, declared once for the web and the native app (ADR 0088).</summary>
     private PageChrome Chrome(string? version)
     {

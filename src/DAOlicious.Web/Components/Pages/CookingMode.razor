@@ -11,6 +11,8 @@
 @inject CookTogetherStore Together
 @inject CookNowStore CookNow
 @inject TimeProvider Time
+@inject DAOlicious.Web.Kitchens.KitchenStore KitchenStore
+@inject DeviceMeasures Device
 
 @* Cooking mode (docs/features/cooking-mode.md): the steps come from <CookingContent>, shared with the native
    app; this page adds what needs the household. Static page: without JavaScript all steps are listed below each other and the arrows
@@ -58,7 +60,7 @@ else
     @* Steps kids can help with (docs/features/kids.md point 5): only when a child is in today's party. *@
     var firstKids = _screens.FirstOrDefault(KidsCanHelp)?.Number;
 
-    <CookingContent Recipe="_recipe" Factor="_factor" Adapted="_adapted" LeftOut="_leftOut" LeftOutLines="_leftOutLines"
+    <CookingContent Recipe="_recipe" Factor="_factor" Kitchen="_kitchen" Adapted="_adapted" LeftOut="_leftOut" LeftOutLines="_leftOutLines"
                     Splits="_splits" TasteSplits="_tasteSplits"
                     Screens="_screens" Shared="@(_together is not null)" RecipeUrl="@recipeUrl" CookUrl="@cookUrl" SwapSheet="CookSwapSheets.Id" ClockHref="@TimerGuide.Address(cookUrl)"
                     EndServes="@(endPictured || dish is not null)">
@@ -150,6 +152,7 @@ else
                 </div>
             }
             <CookHowToSheets Articles="howTos" ReturnUrl="@cookUrl" />
+            <OvenSheets Settings="_screens.SelectMany(screen => Device.Step(screen.Text, _kitchen).Oven)" Chosen="_kitchen?.Oven" ReturnUrl="@cookUrl" />
             <CookSwapSheets Flags="SwapFlags" People="_cooking" />
         </Sheets>
     </CookingContent>
@@ -236,6 +239,9 @@ else
     // The household's extras of this recipe: own step pictures and the photo limit.
     private RecipeExtras _extras = new("");
     private bool _ownPhotos = true;
+
+    // How the household's kitchen cooks (docs/plans/kitchen-fit.md); null = the text as written.
+    private Kitchen? _kitchen;
 
     // Amounts for everyone at the table, guests included, as on the recipe page.
     private double _factor = 1.0;
@@ -340,6 +346,7 @@ else
         // Verdict and substitutes for the chosen people, as on the recipe page (no scoring).
         _recipe = stored?.EvaluatedFor(audience.Settings);
         var extras = _extras = Extras.Get(Id);
+        _kitchen = AsWritten ? null : KitchenStore.Get();
         _ownPhotos = true;
         _factor = Portions.Factor(extras.Servings ?? _recipe?.Servings, audience.Portions);
         var view = _recipe is null || AsWritten ? AdaptedView.None : AdaptedView.For(_recipe, audience.People, _factor, audience.Guests);

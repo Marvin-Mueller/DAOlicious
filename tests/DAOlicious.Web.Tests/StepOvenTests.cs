@@ -46,6 +46,18 @@ public sealed class StepOvenTests
     {
         Assert.Equal(step, StepOven.Apply(step, OvenMode.Fan).Step);
         Assert.Equal(step, StepOven.Apply(step, OvenMode.Conventional).Step);
+        Assert.Empty(StepOven.Apply(step, null).Settings);
+    }
+
+    [Fact]
+    public void Steps_with_the_same_two_temperatures_share_a_sheet_in_any_measures()
+    {
+        var first = Assert.Single(StepOven.Apply("Bei 200 °C Ober-/Unterhitze backen.", OvenMode.Fan).Settings);
+        var second = Assert.Single(StepOven.Apply("Ofen auf 180 °C Umluft vorheizen.", null).Settings);
+
+        Assert.Equal("oven-200-180", first.SheetId);
+        Assert.Equal(first.SheetId, second.SheetId);
+        Assert.Equal(("350 F", "oven-200-180"), (first.In(text => text.Replace("180 °C", "350 F", StringComparison.Ordinal)).Label, first.In(text => text + "!").SheetId));
     }
 
     [Fact]

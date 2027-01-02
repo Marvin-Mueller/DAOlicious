@@ -124,6 +124,41 @@ html body:has(.cook, .cook-away) .fsearch { display: none; }
 .timer-chip:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .timer-chip .icon { width: 1em; height: 1em; align-self: center; }
 
+/* An oven temperature the household can set for its own oven (docs/plans/kitchen-fit.md): the chip opens the two
+   ways to heat as pictures; the chosen one is kept for every recipe. */
+.oven-sheet__modes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.oven-tile {
+    position: relative;
+    display: grid;
+    gap: var(--space-2);
+    justify-items: center;
+    padding: 0 0 var(--space-3);
+    overflow: hidden;
+    border: 2px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    cursor: pointer;
+    transition: transform var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.oven-tile:active { transform: scale(0.97); }
+.oven-tile[aria-pressed="true"] { border-color: var(--color-accent); }
+.oven-tile:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.oven-tile .step-picture { width: 100%; height: auto; margin: 0; padding: var(--space-3); }
+.oven-tile__name { display: inline-flex; align-items: center; gap: var(--space-1); font-weight: var(--weight-strong); }
+.oven-tile__name .icon { width: 1.1em; height: 1.1em; }
+.oven-tile__recipe {
+    position: absolute;
+    inset-block-start: var(--space-2);
+    inset-inline-start: var(--space-2);
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--color-text-2);
+    font: var(--type-footnote);
+}
+
 /* Back/next: after the step without JS, fixed at the thumb with JS. */
 .cook-step__nav { display: flex; gap: var(--space-3); margin-top: var(--space-8); }
 .cook-step__nav .btn { flex: 1; min-height: 3.25rem; }

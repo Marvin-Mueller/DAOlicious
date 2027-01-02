@@ -114,6 +114,7 @@ public sealed class HouseholdStores
         SubstituteExperience = new SubstituteExperienceStore(folder.PathOf(SubstituteExperienceStore.FileName), gate, stamp);
         SubstitutePicks = new SubstitutePickStore(folder.PathOf(SubstitutePickStore.FileName), gate, stamp);
         CookNow = new CookNowStore(folder);
+        Kitchen = new Kitchens.KitchenStore(folder);
         Reminders = new Reminders.ReminderStore(folder);
         CookTogether = new CookTogetherStore(folder);
         History = new HistoryStore(folder);
@@ -267,6 +268,9 @@ public sealed class HouseholdStores
 
     /// <summary>What the devices are cooking, to go on with on another one (docs/features/cooking-on-another-device.md).</summary>
     public CookNowStore CookNow { get; }
+
+    /// <summary>What the household has said about its kitchen (docs/plans/kitchen-fit.md).</summary>
+    public Kitchens.KitchenStore Kitchen { get; }
 
     /// <summary>What was cooked in the last hours, to undo it (docs/features/after-cooking.md).</summary>
     public CookedStore Cooked { get; }

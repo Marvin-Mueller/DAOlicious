@@ -4,10 +4,15 @@
 @* A step's text on the recipe page and in the cooking mode. Substitutes follow their original; a left-out
    line goes from the step where it reads cleanly and is struck through where it must stay, until a written
    version replaces the text. Marked on the whole text first, so leaving out still sees every sentence;
-   then times become chips. *@
-@foreach (var (time, words) in _pieces)
+   then times become chips, and so do oven temperatures that can be set in two ways (docs/plans/kitchen-fit.md). *@
+@foreach (var (time, words, oven) in _pieces)
 {
-    @if (time is not null)
+    @if (oven is not null)
+    {
+        <button type="button" class="timer-chip oven-chip @(oven.Changed ? "oven-chip--own" : null)" popovertarget="@oven.SheetId" aria-haspopup="dialog"
+                aria-label="@oven.Text"><Icon Name="@OvenIcon(oven.Mode)" />@(oven.Mode is null ? oven.Text : oven.Label)</button>
+    }
+    else if (time is not null)
     {
         <button type="button" class="timer-chip" data-timer="@time.Seconds" data-label="@T["Cook.Timer.Label", Number, time.Text]"
                 data-step-no="@Number" aria-label="@TimerLabel(time.Text)"><Icon Name="clock" />@time.Text</button>
@@ -40,12 +45,24 @@
     /// <summary>Amounts to put at their ingredient's word (<see cref="StepAmounts"/>); empty on the recipe page.</summary>
     [Parameter] public IReadOnlyList<StepAmount> Amounts { get; set; } = [];
 
-    /// <summary>A time to tap, or the words up to the next one: together, so a comma can stay with the substitute before it.</summary>
-    private List<(StepPart? Time, List<AdaptedSegment> Words)> _pieces = [];
+    /// <summary>The oven temperatures of <see cref="Text"/> with a sheet to open, in reading order (<see cref="StepKitchen"/>); empty = none.</summary>
+    [Parameter] public IReadOnlyList<OvenSetting> Oven { get; set; } = [];
+
+    /// <summary>A time or a temperature to tap, or the words up to the next one: together, so a comma can stay with the substitute before it.</summary>
+    private List<(StepPart? Time, List<AdaptedSegment> Words, OvenSetting? Oven)> _pieces = [];
+
+    /// <summary>The symbol of an oven mode; the oven itself while the step names both and the household neither.</summary>
+    internal static string OvenIcon(OvenMode? mode) => mode switch
+    {
+        OvenMode.Fan => "oven-fan",
+        OvenMode.Conventional => "oven-both",
+        _ => "oven",
+    };
 
     protected override void OnParametersSet()
     {
         _pieces = [];
+        var next = 0;
         foreach (var segment in Mark(Text, Adapted, LeftOut, LineNames))
         {
             if (segment.Substitute is not null || segment.LeftOut)
@@ -54,25 +71,39 @@
                 continue;
             }
 
-            foreach (var part in StepTimers.Split(segment.Text))
+            var rest = segment.Text;
+            // In reading order, so the same words twice go to their own setting each.
+            while (next < Oven.Count && rest.IndexOf(Oven[next].Text, StringComparison.Ordinal) is >= 0 and var at)
             {
-                if (part.Seconds is not null)
-                {
-                    _pieces.Add((part, []));
-                }
-                else
-                {
-                    Words().Add(new AdaptedSegment(part.Text));
-                }
+                Timed(rest[..at]);
+                _pieces.Add((null, [], Oven[next]));
+                rest = rest[(at + Oven[next++].Text.Length)..];
+            }
+
+            Timed(rest);
+        }
+    }
+
+    private void Timed(string text)
+    {
+        foreach (var part in StepTimers.Split(text))
+        {
+            if (part.Seconds is not null)
+            {
+                _pieces.Add((part, [], null));
+            }
+            else
+            {
+                Words().Add(new AdaptedSegment(part.Text));
             }
         }
     }
 
     private List<AdaptedSegment> Words()
     {
-        if (_pieces is not [.., { Time: null }])
+        if (_pieces is not [.., { Time: null, Oven: null }])
         {
-            _pieces.Add((null, []));
+            _pieces.Add((null, [], null));
         }
 
         return _pieces[^1].Words;

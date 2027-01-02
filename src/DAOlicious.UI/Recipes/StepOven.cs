@@ -22,7 +22,21 @@ public enum OvenMode
 /// <param name="Fan">The temperature with fan ("180 °C").</param>
 /// <param name="Named">The one mode the recipe names; null when it names both.</param>
 /// <param name="Changed">Whether <paramref name="Text"/> differs from the recipe's words.</param>
-public sealed record OvenSetting(string Text, string Label, OvenMode? Mode, string Conventional, string Fan, OvenMode? Named, bool Changed);
+public sealed record OvenSetting(string Text, string Label, OvenMode? Mode, string Conventional, string Fan, OvenMode? Named, bool Changed)
+{
+    /// <summary>Element id of the sheet that offers both temperatures; steps with the same two share it.</summary>
+    public string SheetId { get; init; } = $"oven-{Digits(Conventional)}-{Digits(Fan)}";
+
+    /// <summary>The setting with its words changed, as for the device's measures; it keeps its sheet.</summary>
+    /// <param name="shown">What the device makes of a piece of step text.</param>
+    public OvenSetting In(Func<string, string> shown)
+    {
+        ArgumentNullException.ThrowIfNull(shown);
+        return this with { Text = shown(Text), Label = shown(Label), Conventional = shown(Conventional), Fan = shown(Fan), SheetId = SheetId };
+    }
+
+    private static string Digits(string label) => string.Concat(label.Where(c => char.IsAsciiDigit(c) || c == '-'));
+}
 
 /// <summary>
 /// Oven temperatures in the household's own mode (docs/plans/kitchen-fit.md, A1). Only a temperature
@@ -54,7 +68,11 @@ public static partial class StepOven
         var at = 0;
         foreach (var span in found)
         {
-            var setting = span.For(step, oven);
+            if (span.For(step, oven) is not { } setting)
+            {
+                continue;
+            }
+
             _ = shown.Append(step, at, span.Start - at).Append(setting.Text);
             settings.Add(setting);
             at = span.End;
@@ -145,7 +163,8 @@ public static partial class StepOven
     /// <param name="Fan">The one for fan when the step names two.</param>
     private sealed record Span(int Start, int End, Heat First, Heat? Fan)
     {
-        internal OvenSetting For(string step, OvenMode? oven)
+        /// <returns>Null when the other mode would be hotter or colder than an oven goes: nothing to offer.</returns>
+        internal OvenSetting? For(string step, OvenMode? oven)
         {
             var (conventional, fan) = Fan is null
                 ? (First.Mode == OvenMode.Conventional ? First : null, First.Mode == OvenMode.Fan ? First : null)
@@ -156,8 +175,7 @@ public static partial class StepOven
             var written = step[Start..End];
             if (labels.Conventional is null || labels.Fan is null)
             {
-                // Hotter or colder than an oven goes: nothing to offer.
-                return new(written, any.Label(step, 0)!, named, "", "", named, false);
+                return null;
             }
 
             if (oven is not { } mode || mode == named)

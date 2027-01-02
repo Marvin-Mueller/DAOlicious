@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using System.Text.Unicode;
 using DAOlicious.Web.Appearance;
 using DAOlicious.Web.Household;
+using DAOlicious.Web.Kitchens;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.News;
 using DAOlicious.Web.Pwa;
@@ -43,6 +44,7 @@ public static class WebUiSetup
         _ = app.MapAppManifest();
         _ = app.MapNewsEndpoints();
         _ = app.MapFeatureAreaEndpoints();
+        _ = app.MapKitchenEndpoints();
         _ = app.MapLiveEndpoints();
         return app;
     }

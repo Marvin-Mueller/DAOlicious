@@ -27,6 +27,8 @@
   "leaf": { "icon": "leaf" },
   "history": { "icon": "clock-counter-clockwise" },
   "clock": { "icon": "clock", "bar": true },
+  "oven": { "icon": "oven" },
+  "oven-fan": { "icon": "fan" },
   "user": { "icon": "user", "fill": true },
   "users": { "icon": "users", "bar": true },
   "pencil": { "icon": "pencil-simple", "bar": true },
