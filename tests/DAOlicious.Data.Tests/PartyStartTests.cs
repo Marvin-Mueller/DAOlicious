@@ -20,8 +20,8 @@ public sealed class PartyStartTests
     /// <summary>A dinner on each of the last Fridays, the latest first.</summary>
     private static List<PlannedMeal> Fridays(params string[] parties) => [.. parties.Select((p, i) => Meal(Friday.AddDays(-7 * (i + 1)), p))];
 
-    private static PartyStart Start(IReadOnlyList<PlannedMeal> plan, string? me = "luca", IReadOnlyList<CookedFor>? cooked = null, CookingGroup[]? groups = null) =>
-        PartyStart.For(Friday, me, People, groups ?? [Home], plan, cooked ?? []);
+    private static PartyStart Start(IReadOnlyList<PlannedMeal> plan, string? me = "luca", IReadOnlyList<CookedFor>? cooked = null, CookingGroup[]? groups = null, DateOnly? today = null) =>
+        PartyStart.For(Friday, today ?? Friday, me, People, groups ?? [Home], plan, cooked ?? []);
 
     private static IEnumerable<string> Ids(IEnumerable<PersonProfile> people) => people.Select(p => p.Id);
 
@@ -70,6 +70,23 @@ public sealed class PartyStartTests
 
         Assert.Equal(joins, start.Party.People.Contains(Mia));
         Assert.Equal(joins ? [new PartyJoin(Mia, PartyReason.Usual)] : [], start.Joined);
+    }
+
+    [Fact]
+    public void VisitsLongAgo_AreNoHabit()
+    {
+        PlannedMeal[] plan = [.. Enumerable.Range(5, 4).Select(n => Meal(Friday.AddDays(-7 * n), "g-home,mia")), .. Enumerable.Range(7, 6).Select(n => Meal(Friday.AddDays(-n), "g-home,mia"))];
+
+        Assert.Empty(Start(plan).Joined);
+    }
+
+    [Fact]
+    public void DaysStillPlanned_AreNoHabitOfALaterDay()
+    {
+        List<PlannedMeal> plan = [.. Enumerable.Range(1, 6).Select(n => Meal(Friday.AddDays(-n), "g-home,mia"))];
+
+        Assert.Empty(Start(plan, today: Friday.AddDays(-6)).Joined);
+        Assert.Equal(["mia"], Start(plan).Joined.Select(j => j.Person.Id));
     }
 
     [Fact]

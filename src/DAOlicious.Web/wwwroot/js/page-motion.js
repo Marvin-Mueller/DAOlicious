@@ -26,7 +26,8 @@
     // from/to: paths; popped: back/forward button or swipe; inBars: the tap was in the tab bar or
     // the top bar (places, not steps); inTabs: the tap was a tab (a cross-fade while the tab
     // pill slides over, prototype); inSeg: the tap was a segment of a segmented control on the
-    // page (a cross-fade while its knob glides, also between two views of one page); inSheet: the
+    // page (a cross-fade while its knob glides, also between two views of one page) or a choice on it
+    // that leads back to this page; inSheet: the
     // tap was a choice in an open sheet that leads back to this page; inTheme: the tap chose light
     // or dark (the new look spreads from the finger); inFilter: the tap changed what the recipe list
     // shows (its cards glide to their new places); inBack: the tap was a page's back button;
@@ -78,7 +79,12 @@
     // Enter in its field names the same button: neither moves the list.
     document.addEventListener('submit', e => {
         const shows = e.submitter?.matches('[data-filter-apply]') && e.submitter.closest(':popover-open');
-        tap = shows ? { inFilter: true, fromSheet: true, at: Date.now() } : null;
+        // A choice stored by an address of its own (returnUrl) comes back to this page: in a sheet
+        // nothing moves, on the page what it changed fades over.
+        const back = e.target.method === 'get' ? e.target.querySelector('input[name=returnUrl]')?.value : null;
+        const stays = back && new URL(back, location.href).pathname === location.pathname;
+        tap = shows ? { inFilter: true, fromSheet: true, at: Date.now() }
+            : stays ? { [e.target.closest('[popover]') ? 'inSheet' : 'inSeg']: true, at: Date.now() } : null;
     }, true);
 
     const inView = el => {

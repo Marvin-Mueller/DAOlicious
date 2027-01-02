@@ -58,8 +58,9 @@ public static class DataStamp
         var audiences = services.GetRequiredService<AudienceResolver>();
         var cookies = context.Request.Cookies;
         var party = $"{cookies[AudienceResolver.CookieName]}|{cookies[AudienceResolver.GuestCookieName]}|{SignedIn.PersonId(context)}";
+        // Both days: the plan turns at midnight, "Today for" at ResetHour.
         return () => Opaque(string.Create(
-            CultureInfo.InvariantCulture, $"{stamp.Version}|{RecipeDbFileStamp.Of(recipes)}|{audiences.Today():yyyy-MM-dd}|{party}"));
+            CultureInfo.InvariantCulture, $"{stamp.Version}|{RecipeDbFileStamp.Of(recipes)}|{audiences.Today():yyyy-MM-dd}|{audiences.KitchenDay():yyyy-MM-dd}|{party}"));
     }
 
     /// <summary>

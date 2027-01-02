@@ -90,7 +90,15 @@ public sealed class AudienceResolver(
     /// day's own start, so whoever came along today is not planned in for the whole week.
     /// </summary>
     public ActiveAudience ForDay(HttpContext? context, DateOnly day) =>
-        IsChosen(context) ? Resolve(context?.Request.Cookies[CookieName], Accounts.SignedIn.PersonId(context)) : Audience(StartOf(context, day).Party);
+        IsChosen(context) ? Chosen(context) : Audience(StartOf(context, day).Party);
+
+    /// <summary>The audience without the guests of a meal, who belong to that meal only; itself when there are none.</summary>
+    public ActiveAudience WithoutGuests(ActiveAudience audience)
+    {
+        ArgumentNullException.ThrowIfNull(audience);
+        List<string> own = [.. audience.People.Where(p => p.Guest is null).Select(p => p.Id)];
+        return own.Count == audience.People.Count ? audience : Resolve(string.Join(',', own)) with { Guests = audience.Guests };
+    }
 
     /// <summary>Everybody who eats on one of these days: dishes picked for all of them suit each day's table.</summary>
     public ActiveAudience ForDays(HttpContext? context, IReadOnlyList<DateOnly> days)
@@ -115,16 +123,18 @@ public sealed class AudienceResolver(
     public bool ChangesWithTheDay(HttpContext? context) =>
         !IsChosen(context) && Enumerable.Range(0, 8).Any(n => StartOf(context, KitchenDay().AddDays(n)).Joined.Count > 0);
 
+    private ActiveAudience Chosen(HttpContext? context) => Resolve(context?.Request.Cookies[CookieName], Accounts.SignedIn.PersonId(context));
+
     private PartyStart StartOf(HttpContext? context, DateOnly day) => PartyStart.For(
-        day, Accounts.SignedIn.PersonId(context), people.GetAll(), groups.GetAll(), plan?.GetAll() ?? [],
+        day, KitchenDay(), Accounts.SignedIn.PersonId(context), people.GetAll(), groups.GetAll(), plan?.GetAll() ?? [],
         [.. (cooked?.All(time.GetUtcNow()) ?? []).Where(d => d.Party is not null).Select(d => new CookedFor(KitchenDayOf(d.At), d.RecipeId, d.Party!))]);
 
-    /// <summary>A choice that names nobody any more (a deleted person) is none.</summary>
-    private bool IsChosen(HttpContext? context) =>
+    /// <summary>Whether somebody chose by hand for today. A choice that names nobody any more (a deleted person) is none.</summary>
+    public bool IsChosen(HttpContext? context) =>
         context?.Request.Cookies[CookieName] is { Length: > 0 } key && Named(key).Count > 0;
 
     /// <summary>The day the kitchen is on: until <see cref="ResetHour"/> it is still yesterday's evening.</summary>
-    private DateOnly KitchenDay() => KitchenDayOf(time.GetUtcNow());
+    public DateOnly KitchenDay() => KitchenDayOf(time.GetUtcNow());
 
     private DateOnly KitchenDayOf(DateTimeOffset at) => DateOnly.FromDateTime(ToLocal(at).AddHours(-ResetHour));
 

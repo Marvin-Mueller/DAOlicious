@@ -5,7 +5,7 @@
 @* Plans the recipe in a native sheet (ADR 0088); saving leads to the day in the week, which closes the sheet. *@
 @if (_shown is { } shown && _plan is { } plan && !Recipes.Samples)
 {
-    <PlanRecipeSheet RecipeId="@Id" Title="@shown.Recipe.Title" Party="shown.Party" Today="Today" Plan="plan"
+    <PlanRecipeSheet RecipeId="@Id" Title="@shown.Recipe.Title" PartyFor="PartyFor" Today="Today" Plan="plan"
                      Day="Day" Meal="Meal" OnPlan="Save" />
 }
 else
@@ -25,11 +25,13 @@ else
         _plan = Household.Data?.WeekPlan()?.Meals;
     }
 
+    private PartySelection PartyFor(DateOnly day) => Household.Data?.PartyFor(day) ?? _shown!.Party;
+
     private void Save((DateOnly Day, MealSlot Meal) slot)
     {
         if (_shown is { } shown)
         {
-            _ = Household.ChangeAsync(data => data.Plan(slot.Day, slot.Meal, shown.Recipe, shown.Party.Key));
+            _ = Household.ChangeAsync(data => data.Plan(slot.Day, slot.Meal, shown.Recipe, PartyFor(slot.Day).Key));
             Navigation.NavigateTo(PlanLinks.Day(slot.Day));
         }
     }

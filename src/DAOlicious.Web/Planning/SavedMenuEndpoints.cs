@@ -88,7 +88,6 @@ public static class SavedMenuEndpoints
             }
 
             var language = LanguagePreference.Resolve(ctx).Content;
-            var party = audiences.Resolve(ctx).Key;
             var trash = extras.DeletedIds();
             var planned = new List<SavedDish>();
             var missing = new List<int>();
@@ -96,7 +95,7 @@ public static class SavedMenuEndpoints
             {
                 var day = first.AddDays(dish.Offset);
                 if (trash.Contains(dish.RecipeId) || recipes.GetById(dish.RecipeId, language) is not { } recipe
-                    || !host.Plan(day, dish.Meal, recipe.Id, recipe.Title, party, today))
+                    || !host.Plan(day, dish.Meal, recipe.Id, recipe.Title, audiences.ForDay(ctx, day).Key, today))
                 {
                     missing.Add(index);
                     continue;

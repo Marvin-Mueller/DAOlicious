@@ -34,14 +34,15 @@ public sealed record CookedFor(DateOnly Day, string RecipeId, string Party);
 /// <param name="Away">Those among them who probably do not eat along; never all of them.</param>
 public sealed record PartyStart(PartySelection Party, IReadOnlyList<PartyJoin> Joined, IReadOnlyList<PersonProfile> Away)
 {
-    /// <summary>How many of the same weekdays count, and how many of them make a habit.</summary>
+    /// <summary>How many of the latest same weekdays count, and how many of them make a habit.</summary>
     private const int Weekdays = 4, UsualWeekdays = 3;
 
-    /// <summary>How many of the latest days count, and how many of them make a habit.</summary>
+    /// <summary>How many days before today count, and how many of them make a habit.</summary>
     private const int LatestDays = 6, UsualLatestDays = 5;
 
     /// <summary>Works out the start of a day from stored rows alone (ADR 0001).</summary>
     /// <param name="day">The day.</param>
+    /// <param name="today">The day the kitchen is on. Only what lies before it is a habit: a plan further on is a wish.</param>
     /// <param name="ownPersonId">The signed-in person, if known.</param>
     /// <param name="people">Everyone in display order.</param>
     /// <param name="groups">The saved groups.</param>
@@ -49,6 +50,7 @@ public sealed record PartyStart(PartySelection Party, IReadOnlyList<PartyJoin> J
     /// <param name="cooked">Whom the latest dishes were cooked for.</param>
     public static PartyStart For(
         DateOnly day,
+        DateOnly today,
         string? ownPersonId,
         IReadOnlyList<PersonProfile> people,
         IReadOnlyList<CookingGroup> groups,
@@ -80,13 +82,13 @@ public sealed record PartyStart(PartySelection Party, IReadOnlyList<PartyJoin> J
             return [with(StringComparer.Ordinal), .. keys.SelectMany(k => parties[k])];
         }
 
-        var today = plan.Where(m => m.Day == day && Ours(m.AudienceKey)).ToList();
-        var planned = Together(today.Select(m => m.AudienceKey));
+        var meals = plan.Where(m => m.Day == day && Ours(m.AudienceKey)).ToList();
+        var planned = Together(meals.Select(m => m.AudienceKey));
 
         // Once the evening is planned, the plan knows better than the habit.
-        var habit = today.Any(m => m.Meal == MealSlot.Dinner) ? [] : Past(day, plan, cooked, Ours, Together);
-        var sameWeekday = habit.Where(t => t.Day.DayOfWeek == day.DayOfWeek).Take(Weekdays).ToList();
-        var latest = habit.Take(LatestDays).ToList();
+        var habit = meals.Any(m => m.Meal == MealSlot.Dinner) ? [] : Past(today, plan, cooked, Ours, Together);
+        var sameWeekday = habit.Where(t => t.Day.DayOfWeek == day.DayOfWeek && t.Day >= today.AddDays(-7 * Weekdays)).ToList();
+        var latest = habit.Where(t => t.Day >= today.AddDays(-LatestDays)).ToList();
 
         List<PartyJoin> joined = [.. people.Where(p => !own.Contains(p.Id)).Select(Joining).OfType<PartyJoin>()];
         var party = joined.Count == 0 ? start : WithJoined(joined);
@@ -108,8 +110,8 @@ public sealed record PartyStart(PartySelection Party, IReadOnlyList<PartyJoin> J
 
         bool StaysAway(PersonProfile person)
         {
-            return today.Count > 0
-                ? today.Any(m => m.Meal == MealSlot.Dinner) && !planned.Contains(person.Id)
+            return meals.Count > 0
+                ? meals.Any(m => m.Meal == MealSlot.Dinner) && !planned.Contains(person.Id)
                 : own.Contains(person.Id) && sameWeekday.Count(t => !t.People.Contains(person.Id)) >= UsualWeekdays;
         }
 
@@ -124,17 +126,16 @@ public sealed record PartyStart(PartySelection Party, IReadOnlyList<PartyJoin> J
         }
     }
 
-    /// <summary>Who ate on each past day somebody of ours ate, the latest day first.</summary>
+    /// <summary>Who ate on each day before today somebody of ours ate.</summary>
     private static List<(DateOnly Day, HashSet<string> People)> Past(
-        DateOnly day, IReadOnlyList<PlannedMeal> plan, IReadOnlyList<CookedFor> cooked, Func<string, bool> ours, Func<IEnumerable<string>, HashSet<string>> together)
+        DateOnly today, IReadOnlyList<PlannedMeal> plan, IReadOnlyList<CookedFor> cooked, Func<string, bool> ours, Func<IEnumerable<string>, HashSet<string>> together)
     {
         // Whom a dish was cooked for in the end counts instead of whom it was planned for.
         var done = cooked.Select(c => (c.Day, c.RecipeId)).ToHashSet();
         return [.. plan.Where(m => !done.Contains((m.Day, m.RecipeId))).Select(m => (m.Day, Key: m.AudienceKey))
             .Concat(cooked.Select(c => (c.Day, Key: c.Party)))
-            .Where(t => t.Day < day && ours(t.Key))
+            .Where(t => t.Day < today && ours(t.Key))
             .GroupBy(t => t.Day)
-            .OrderByDescending(g => g.Key)
             .Select(g => (g.Key, together(g.Select(t => t.Key))))];
     }
 }

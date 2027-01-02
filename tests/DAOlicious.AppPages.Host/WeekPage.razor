@@ -20,7 +20,7 @@
 }
 else if (RecipeId is not null)
 {
-    <PlanRecipeSheet @key="RecipeId" RecipeId="@RecipeId" Title="@Recipes[RecipeId].Title" Party="Everyone" Today="Today" Plan="Shared.Plan" Day="PlanDays.Parse(DayRaw)"
+    <PlanRecipeSheet @key="RecipeId" RecipeId="@RecipeId" Title="@Recipes[RecipeId].Title" PartyFor="_ => Everyone" Today="Today" Plan="Shared.Plan" Day="PlanDays.Parse(DayRaw)"
                      Meal="@(PlanDays.ParseMeal(MealRaw) ?? MealSlot.Dinner)" OnPlan="@(slot => Leave(slot.Day, [.. Shared.Plan, SamplePlan.Planned(slot.Day, slot.Meal, RecipeId)]))" />
 }
 else if (PlanDays.Parse(DayRaw) is { } day && PlanDays.ParseMeal(MealRaw) is { } chosen)

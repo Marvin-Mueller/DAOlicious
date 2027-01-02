@@ -68,7 +68,8 @@ public static class VoteEndpoints
         {
             _ = form; // a form parameter makes UseAntiforgery() validate the token
             var today = audiences.Today();
-            var own = audiences.Resolve(ctx);
+            // Guests of another meal of today are not at this one.
+            var own = audiences.WithoutGuests(audiences.Resolve(ctx));
             // Guests who answered tonight's invitation choose with the household.
             var party = guests.PartyOf(own, today, Meal);
             var meals = plan.GetAll();

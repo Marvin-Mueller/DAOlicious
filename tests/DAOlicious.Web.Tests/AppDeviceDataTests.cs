@@ -475,9 +475,13 @@ public sealed class AppDeviceDataTests : IAsyncDisposable
         _ = await _device.SyncAsync();
 
         Assert.Equal(mia.Id, Assert.Single(_device.Today()!.Joined).Person.Id);
+        Assert.DoesNotContain(mia, _device.PartyFor(day.AddDays(2))!.People);
+        _device.Choose("guests", "plus");
+        Assert.Equal(mia.Id, Assert.Single(_device.Today()!.Joined).Person.Id);
         _device.Choose("person", mia.Id);
         Assert.DoesNotContain(mia.Id, _device.Today()!.Party.People.Select(p => p.Id));
         Assert.Empty(_device.Today()!.Joined);
+        Assert.Equal(_device.Today()!.Party.Key, _device.PartyFor(day.AddDays(2))!.Key);
     }
 
     [Fact]

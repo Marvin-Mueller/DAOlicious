@@ -108,6 +108,20 @@ public sealed class PartyStartWebTests : IDisposable
     }
 
     [Fact]
+    public void GuestsOfAMeal_AreNotCarriedToAnother()
+    {
+        var guest = _people.SaveGuest(null, "Gast", IntoleranceSettings.Default, [], new GuestVisit("i", Today))!;
+        Plan(Today, $"{_home},{guest.Id}");
+        var resolver = Resolver();
+        var table = resolver.Resolve(Request());
+        Assert.Contains("Gast", Names(table));
+
+        Assert.Equal(["Luca", "Robin"], Names(resolver.WithoutGuests(table)));
+        var home = resolver.Resolve(_home);
+        Assert.Same(home, resolver.WithoutGuests(home));
+    }
+
+    [Fact]
     public void AStoredPage_DoesNotOutliveTheDay_WhileSomebodyJoinsWithinAWeek()
     {
         Assert.False(Resolver().ChangesWithTheDay(Request()));

@@ -128,8 +128,10 @@ public sealed class AppWeekPlanTests
     {
         var tomorrow = await For(Today.AddDays(1));
         Assert.Contains("<option value=\"2026-12-24\" selected", tomorrow, StringComparison.Ordinal);
-        Assert.Contains("Alex", tomorrow, StringComparison.Ordinal);
-        Assert.Contains("<option value=\"2026-12-23\" selected", await For(Monday), StringComparison.Ordinal);
+        Assert.Contains("Kim", tomorrow, StringComparison.Ordinal);
+        var today = await For(Monday);
+        Assert.Contains("<option value=\"2026-12-23\" selected", today, StringComparison.Ordinal);
+        Assert.Contains("Alex", today, StringComparison.Ordinal);
         var full = await For(null, [.. Enumerable.Range(0, MealPlan.MaxPerDay).Select(i => Meal($"m{i}", Today, recipe: $"r{i}"))]);
         AssertInOrder(full, "An diesem Tag ist schon viel geplant", "disabled");
 
@@ -139,7 +141,8 @@ public sealed class AppWeekPlanTests
             {
                 [nameof(PlanRecipeSheet.RecipeId)] = "soup",
                 [nameof(PlanRecipeSheet.Title)] = "Karottensuppe",
-                [nameof(PlanRecipeSheet.Party)] = Party("alex"),
+                // Tomorrow is for Kim: the pill follows the day.
+                [nameof(PlanRecipeSheet.PartyFor)] = (DateOnly d) => Party(d == Today.AddDays(1) ? "kim" : "alex"),
                 [nameof(PlanRecipeSheet.Today)] = Today,
                 [nameof(PlanRecipeSheet.Plan)] = plan,
                 [nameof(PlanRecipeSheet.Day)] = day,

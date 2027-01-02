@@ -24,12 +24,22 @@ public sealed partial class DeviceData
             return new DeviceParty(household, household.Party(choice.Key), choice.Guests, []);
         }
 
-        // Cooked dishes stay on the server; the plan with its past days is here.
-        var start = PartyStart.For(
-            DateOnly.FromDateTime(_time.GetLocalNow().DateTime.AddHours(-PartySelection.ResetHour)),
-            household.OwnPersonId, household.People, household.Groups, WeekPlan()?.Meals ?? [], []);
+        var start = StartOf(household, KitchenDay);
         return new DeviceParty(household, start.Party, choice.Guests, start.Joined);
     }
+
+    /// <summary>Who eats on a day somebody plans: a choice made by hand, otherwise the day's own start. Null before the first sync.</summary>
+    /// <param name="day">The day.</param>
+    public PartySelection? PartyFor(DateOnly day) => Household is { } household ? PartyFor(household, day) : null;
+
+    private PartySelection PartyFor(DeviceHousehold household, DateOnly day) =>
+        StoredChoice().Key is { Length: > 0 } key ? household.Party(key) : StartOf(household, day).Party;
+
+    private DateOnly KitchenDay => DateOnly.FromDateTime(_time.GetLocalNow().DateTime.AddHours(-PartySelection.ResetHour));
+
+    /// <summary>A day's start by the plan with its past days; whom a dish was cooked for stays on the server.</summary>
+    private PartyStart StartOf(DeviceHousehold household, DateOnly day) => PartyStart.For(
+        day, KitchenDay, household.OwnPersonId, household.People, household.Groups, WeekPlan()?.Meals ?? [], []);
 
     private TodayChoice StoredChoice() =>
         _store.Read<TodayChoice>(DeviceStore.Today) is { } stored && stored.Until > _time.GetUtcNow()
@@ -56,7 +66,7 @@ public sealed partial class DeviceData
             "person" => PartySelection.Toggle(party.Key, party.People, value, today.Household.People),
             "group" => today.Household.Party(value).Key,
             "all" => PartySelection.AllKey,
-            _ => party.Key,
+            _ => StoredChoice().Key, // a guest more says nothing about the people: they still follow the plan
         };
         var guests = field == "guests" ? PartySelection.NextGuests(today.Guests, value) : today.Guests;
         _store.Write(DeviceStore.Today, new TodayChoice(key, guests, PartySelection.NextReset(_time.GetUtcNow(), _time.LocalTimeZone)));
