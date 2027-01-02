@@ -32,6 +32,9 @@
     <PlanWeekNav WeekStart="_weekStart" Today="_today" Address="@($"{MealPlanEndpoints.PagePath}{HttpContext?.Request.QueryString}")" />
 </header>
 
+<EveningAsk />
+<EveningPlanned Entry="@EveningEntry" Back="@MealPlanEndpoints.WeekUrl(_weekStart)" />
+
 @if (NothingToShop)
 {
     <Notice Kind="info">@T["Plan.ShoppingNone"]</Notice>
@@ -219,6 +222,7 @@ else if (_meals.Count == 0 && !_loadError)
                 @if (MealPlanEndpoints.CanPlan(day, _today) || _invites.Any(i => i.Day == day))
                 {
                     <PlanGuests Day="day" Today="_today" Invites="@([.. _invites.Where(i => i.Day == day)])" Guests="_guests" MenuOutcome="@MenuRaw"
+                                Expected="@(_occasions.Where(o => o.Occasion.Day == day && o.Occasion.Expected > 0).ToDictionary(o => o.Occasion.Meal, o => o.Occasion.Expected))"
                                 NewLink="@(_newLink is { } nl && nl.Day == day ? nl.Url : null)"
                                 Open="@(SheetDay == MealPlanEndpoints.Iso(day))" Meal="@(meals.Any(m => m.Entry.Meal == MealSlot.Lunch) && meals.All(m => m.Entry.Meal != MealSlot.Dinner) ? MealSlot.Lunch : MealSlot.Dinner)" />
                 }

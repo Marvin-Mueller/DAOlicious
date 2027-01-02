@@ -1,0 +1,17 @@
+@* Catalogue sample of the evening card (docs/plans/evening.md). *@
+<section class="section" aria-labelledby="ds-evening">
+    <h2 id="ds-evening" class="section__title">@T["Evening.Title"]</h2>
+    <div class="evening-card">
+        <h3 class="evening-card__name">@T["Evening.Visit"]</h3>
+        <ul class="fact-strip">
+            <li class="fact-strip__cell"><Icon Name="calendar" /><strong class="fact-strip__value">@Day</strong></li>
+            <li class="fact-strip__cell"><Icon Name="clock" /><strong class="fact-strip__value">18:30</strong></li>
+            <li class="fact-strip__cell"><Icon Name="users" /><strong class="fact-strip__value">4</strong></li>
+        </ul>
+        <button type="button" class="btn btn--primary btn--block">@T["Evening.Plan"]</button>
+    </div>
+</section>
+
+@code {
+    private static string Day => new DateOnly(2027, 1, 9).ToString("ddd, d. MMMM", System.Globalization.CultureInfo.CurrentCulture);
+}

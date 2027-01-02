@@ -19,6 +19,9 @@
     <EmbeddedResource Include="data\portion-factors.json" LogicalName="DAOlicious.Data.portion-factors.json" />
     <!-- Words a diary sentence is understood by (docs/features/diary-sentence.md). -->
     <EmbeddedResource Include="data\diary-words.json" LogicalName="DAOlicious.Data.diary-words.json" WithCulture="false" />
+    <!-- Words for days ahead and for a meal with guests (docs/plans/evening.md). -->
+    <EmbeddedResource Include="data\ahead-words.json" LogicalName="DAOlicious.Data.ahead-words.json" WithCulture="false" />
+    <EmbeddedResource Include="data\evening-words.json" LogicalName="DAOlicious.Data.evening-words.json" WithCulture="false" />
   </ItemGroup>
 
 </Project>

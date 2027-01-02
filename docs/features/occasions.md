@@ -67,6 +67,17 @@ computed without guessing, and how far ahead it can be planned.
    times and steps, exported rule rows, today's date. No network, no LLM, no estimate of
    unknown times.
 
+7. **Expected guests count for the amounts.** `Occasion.Expected` holds how many guests the household
+   expects ([plans/evening.md](../plans/evening.md)). Until they answer the slot's invitation, each
+   eats one portion in the shopping list and the "cook … portions" hint (`Evening.Waiting`); an
+   answer replaces one of them with the person.
+
+8. **The dishes the app chose may follow the answers.** `Occasion.Chosen` holds the planned-meal
+   ids of the dishes an evening from one sentence planned itself. When a guest's answer turns one
+   of them Red for the table, `EveningRefit` exchanges it for the best dish of its course, unless a
+   line of it is bought or the meal is today; dishes the household planned are never in the list
+   ([plans/evening.md](../plans/evening.md), "The menu stays right").
+
 ## Consequences
 - One small household file, one optional field on `PlannedMeal` (older files read
   unchanged), one pure helper, one sheet and the occasion block on `/week`.

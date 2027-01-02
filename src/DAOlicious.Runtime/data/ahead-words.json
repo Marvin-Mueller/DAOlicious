@@ -1,0 +1,42 @@
+{
+  "_about": "Words for a day that lies ahead, per language, read by SentenceDates beside the weekdays, months and numbers of diary-words.json. Compared without case and accents; 'x*' starts with x.",
+  "de": {
+    "days": {
+      "0": ["heute", "heut", "hüt", "hütt"],
+      "1": ["morgen", "morn"],
+      "2": ["übermorgen", "übermorn"]
+    },
+    "notDay": ["am", "guten", "jeden", "früh"],
+    "next": ["nächsten", "nächste", "nächster", "kommenden", "kommende", "diesen", "diese", "dieser", "nöchste", "nöchschte"],
+    "afterNext": ["übernächsten", "übernächste", "übernächster"],
+    "in": ["in"],
+    "past": ["gestern", "gester", "vorgestern", "vorgester", "letzten", "letzte", "letzter", "vergangenen", "letscht", "letschte"],
+    "nextWeek": ["nächste woche", "nächster woche", "kommende woche", "kommender woche", "nöchscht wuche", "nöchschti wuche"]
+  },
+  "en": {
+    "days": {
+      "0": ["today", "tonight"],
+      "1": ["tomorrow"],
+      "2": ["day after tomorrow"]
+    },
+    "notDay": [],
+    "next": ["next", "this", "coming"],
+    "afterNext": [],
+    "in": ["in"],
+    "past": ["yesterday", "last"],
+    "nextWeek": ["next week"]
+  },
+  "es": {
+    "days": {
+      "0": ["hoy", "esta noche"],
+      "1": ["mañana"],
+      "2": ["pasado mañana"]
+    },
+    "notDay": ["la", "por", "de", "esta"],
+    "next": ["próximo", "próxima", "este", "esta", "que viene"],
+    "afterNext": [],
+    "in": ["en", "dentro de"],
+    "past": ["ayer", "anteayer", "anoche", "pasado", "pasada", "último", "última"],
+    "nextWeek": ["la semana que viene", "la próxima semana", "la semana próxima"]
+  }
+}

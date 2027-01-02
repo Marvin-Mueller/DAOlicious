@@ -13,6 +13,8 @@ public static class PlanningSetup
         _ = services.AddTransient<PaperRecipes>();
         _ = services.AddTransient<MenuBookletBuilder>();
         _ = services.AddTransient<WeekFiller>();
+        _ = services.AddTransient<Evening>();
+        _ = services.AddTransient<EveningRefit>();
         return services;
     }
 
@@ -22,6 +24,7 @@ public static class PlanningSetup
         _ = app.MapMealPlanEndpoints();
         _ = app.MapVoteEndpoints();
         _ = app.MapGuestEndpoints();
+        _ = app.MapEveningEndpoints();
         _ = app.MapSavedMenuEndpoints();
         _ = app.MapMenuDesignEndpoints();
         return app;

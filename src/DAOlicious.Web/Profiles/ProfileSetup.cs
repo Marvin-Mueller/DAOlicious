@@ -28,7 +28,11 @@ public static class ProfileSetup
             sp.GetRequiredService<ProfileStore>(),
             sp.GetRequiredService<GroupStore>(),
             sp.GetRequiredService<TimeProvider>(),
-            zone));
+            zone)
+        {
+            Waiting = (day, meal) => Planning.Evening.Waiting(
+                sp.GetRequiredService<Planning.OccasionStore>().Find(day, meal), sp.GetRequiredService<Guests.GuestInviteStore>().For(day, meal)),
+        });
         return services;
     }
 

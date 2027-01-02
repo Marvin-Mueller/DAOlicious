@@ -127,6 +127,15 @@ public sealed class HouseholdStores
     internal IReadOnlyList<IHistoryRows> HistoryRows =>
         [ShoppingList.HistoryRows, Pantry.HistoryRows, Prices.HistoryRows, Products.HistoryRows, Bought.HistoryRows, ReceiptAliases.HistoryRows, ExportSlips.HistoryRows];
 
+    /// <summary>
+    /// Week plan, occasions and invitations: compared only for a write that asks for them
+    /// (<c>withPlan</c>), so that a cooking or a scan never takes a planned dish along by accident.
+    /// </summary>
+    internal IReadOnlyList<IHistoryRows> PlanRows => [MealPlan.HistoryRows, Occasions.HistoryRows, GuestInvites.HistoryRows];
+
+    /// <summary>Every store an entry may hold rows of, for undoing it.</summary>
+    internal IReadOnlyList<IHistoryRows> AllHistoryRows => [.. HistoryRows, .. PlanRows];
+
     /// <summary>Folder name of the import drafts inside a household's folder.</summary>
     public const string DraftsFolderName = "import-drafts";
 

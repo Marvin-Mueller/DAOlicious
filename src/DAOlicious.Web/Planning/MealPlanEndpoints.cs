@@ -306,12 +306,12 @@ public static class MealPlanEndpoints
     /// <summary>
     /// Portions eaten by the parties of <paramref name="meals"/> plus the freezer portions: adults
     /// count one, children by their age band (docs/features/kids.md). Same count for the shopping list and the
-    /// "cook … portions" hint of the week.
+    /// "cook … portions" hint of the week. Expected guests who have not answered yet eat a portion each.
     /// </summary>
     public static double PortionsFor(IEnumerable<PlannedMeal> meals, int freezerPortions, AudienceResolver audiences)
     {
         ArgumentNullException.ThrowIfNull(meals);
         ArgumentNullException.ThrowIfNull(audiences);
-        return meals.Sum(m => audiences.Resolve(m.AudienceKey).Portions) + Math.Max(0, freezerPortions);
+        return meals.Sum(m => audiences.Resolve(m.AudienceKey).Portions + (audiences.Waiting?.Invoke(m.Day, m.Meal) ?? 0)) + Math.Max(0, freezerPortions);
     }
 }

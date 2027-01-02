@@ -1,0 +1,6 @@
+/* An evening from one sentence (docs/plans/evening.md): the card that says what was understood. */
+.evening-card { display: grid; gap: var(--space-3); margin-top: var(--space-4); }
+.evening-card__name { margin: 0; overflow-wrap: anywhere; }
+/* The sentence was read: what was understood rises into the sheet. */
+.evening-card { animation: rise-in var(--dur-slow) var(--ease-enter) both; }
+@media (prefers-reduced-motion: reduce) { .evening-card { animation: instant-fade var(--dur-fade) var(--ease) both; } }

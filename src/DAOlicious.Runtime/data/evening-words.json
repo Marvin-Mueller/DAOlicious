@@ -1,0 +1,121 @@
+{
+  "_about": "Words by which EveningSentence recognises a meal with guests, per language. Compared without case and accents; 'x*' starts with x, '*x' ends with x, '..' stands for up to five words between. 'guests' are people of unknown number unless a number stands before them, 'one' counts one each, 'groups' have a fixed size, 'heads' count only with a number and prove nothing alone, 'visit' proves guests without counting, 'table' is the whole table with the household. 'numbers' and 'halfTo' add to the diary's lists for this reader only, 'minutesBefore' and 'minutesAfter' move an hour by the minutes of their key, 'between' leaves a number open between two numbers, 'without' are diary negations that are a wish here.",
+  "de": {
+    "guests": ["gäste", "gästen", "gescht", "freunde", "freunden", "freundinnen", "fründe", "kollegen", "kolleginnen", "nachbarn", "verwandte", "verwandten", "bekannte", "bekannten", "geschwister", "enkel", "cousins", "cousinen", "gäst"],
+    "one": ["gast", "freund", "freundin", "fründ", "fründin", "kollege", "kollegin", "kolleg", "nachbar", "nachbarin", "mutter", "mama", "mami", "mueter", "vater", "papa", "papi", "bruder", "schwester", "oma", "opa", "grosi", "grossmutter", "grossvater", "tante", "onkel", "cousin", "cousine", "schwiegermutter", "schwiegervater", "schwager", "schwägerin", "gotti", "götti", "chef", "chefin", "gascht"],
+    "groups": {
+      "2": ["eltern", "schwiegereltern", "grosseltern", "eltere"]
+    },
+    "heads": ["leute", "leuten", "lüt", "personen", "erwachsene", "erwachsenen", "kinder", "kindern", "kind", "chind"],
+    "visit": ["besuch", "bsuech", "gästeessen"],
+    "come": ["kommen", "kommt", "chömed", "chunnt", "vorbei", "eingeladen", "einladen", "lade", "laden", "bekochen", "bekoche", "erwarten", "erwarte", "haben wir", "habe ich", "han i", "bei uns", "zu uns", "chöme", "chömid"],
+    "occasions": ["geburtstag", "geburi", "weihnachten", "weihnachtsessen", "heiligabend", "ostern", "osterbrunch", "silvester", "neujahr", "jubiläum", "hochzeitstag", "muttertag", "vatertag", "taufe", "konfirmation", "firmung", "einweihung", "abschied", "feier", "fest", "party", "familienfest", "brunch", "apéro", "raclette*", "fondue*"],
+    "table": {
+      "2": ["zu zweit"],
+      "3": ["zu dritt"],
+      "4": ["zu viert"],
+      "5": ["zu fünft"],
+      "6": ["zu sechst"],
+      "7": ["zu siebt"],
+      "8": ["zu acht"],
+      "9": ["zu neunt"],
+      "10": ["zu zehnt"],
+      "11": ["zu elft"],
+      "12": ["zu zwölft"]
+    },
+    "vague": ["paar", "einige", "einigen", "mehrere", "mehreren", "viele", "vielen", "wenige", "etwa", "ungefähr", "circa", "ca", "bis", "oder"],
+    "not": ["rezept*", "idee*", "gericht*", "restaurant*", "eingeladen bei", "bei freunden", "bei den", "bei meinen", "auswärts", "gehen", "gehe", "fahren", "fahre", "niemand", "niemer", "abgesagt", "absagen", "fällt aus"],
+    "past": ["hatten", "hatte", "waren", "war", "kamen", "kam", "gab", "gehabt", "gewesen", "gekommen"],
+    "numbers": {
+      
+      "2": ["zwoi", "zwee", "zwo"],
+      "3": ["drüü"],
+      "4": ["vieri"],
+      "5": ["füf", "foif", "füfi", "foifi"],
+      "6": ["sächs", "sächsi"],
+      "7": ["sibe", "sibni"],
+      "8": ["achti"],
+      "9": ["nüün", "nüni"],
+      "10": ["zää", "zäni"],
+      "11": ["elfi"],
+      "12": ["zwölfi"],
+      "13": ["dreizehn"],
+      "14": ["vierzehn"],
+      "15": ["fünfzehn"],
+      "16": ["sechzehn"],
+      "17": ["siebzehn"],
+      "18": ["achtzehn"],
+      "19": ["neunzehn"],
+      "20": ["zwanzig"]
+    },
+    "halfTo": ["haubi", "haub"],
+    "minutesBefore": {
+      "15": ["viertel nach", "viertel ab", "viertu ab"],
+      "-15": ["viertel vor", "viertu vor"]
+    },
+    "without": ["ohne", "ohni"]
+  },
+  "en": {
+    "guests": ["guests", "friends", "colleagues", "neighbours", "neighbors", "relatives", "cousins", "in laws"],
+    "one": ["guest", "friend", "colleague", "neighbour", "neighbor", "mother", "mum", "mom", "father", "dad", "brother", "sister", "grandma", "grandpa", "grandmother", "grandfather", "aunt", "uncle", "cousin", "boss"],
+    "groups": {
+      "2": ["parents", "grandparents"]
+    },
+    "heads": ["people", "adults", "kids", "children"],
+    "visit": ["company", "visitors"],
+    "come": ["coming", "come", "comes", "over", "invited", "invite", "inviting", "hosting", "host", "having", "have", "expecting", "cooking for"],
+    "occasions": ["birthday", "christmas", "easter", "new year", "thanksgiving", "anniversary", "party", "dinner party", "celebration", "brunch", "housewarming", "farewell"],
+    "table": {},
+    "vague": ["few", "some", "several", "many", "about", "around", "or", "to"],
+    "not": ["recipe*", "idea*", "restaurant*", "going", "go", "at a", "eating out", "nobody", "no one", "cancelled", "canceled", "cancel"],
+    "past": ["had", "was", "were", "came", "been"],
+    "numbers": {
+      "13": ["thirteen"],
+      "14": ["fourteen"],
+      "15": ["fifteen"],
+      "16": ["sixteen"],
+      "17": ["seventeen"],
+      "18": ["eighteen"],
+      "19": ["nineteen"],
+      "20": ["twenty"]
+    },
+    "minutesBefore": {
+      "30": ["half past"],
+      "15": ["quarter past"],
+      "-15": ["quarter to"]
+    },
+    "without": ["without"]
+  },
+  "es": {
+    "guests": ["invitados", "invitadas", "amigos", "amigas", "colegas", "vecinos", "parientes", "familiares", "primos", "suegros"],
+    "one": ["invitado", "invitada", "amigo", "amiga", "vecino", "vecina", "madre", "mamá", "padre", "papá", "hermano", "hermana", "abuela", "abuelo", "tía", "tío", "primo", "prima", "jefe", "jefa"],
+    "groups": {
+      "2": ["padres", "abuelos"]
+    },
+    "heads": ["personas", "adultos", "niños", "niñas", "hijos"],
+    "visit": ["visita"],
+    "come": ["vienen", "viene", "venir", "invitamos", "invito", "invitar", "invitado a", "tenemos", "tengo", "esperamos", "espero", "en casa"],
+    "occasions": ["cumpleaños", "navidad", "nochebuena", "pascua", "nochevieja", "año nuevo", "aniversario", "fiesta", "celebración", "brunch", "bautizo", "despedida"],
+    "table": {},
+    "vague": ["unos", "unas", "algunos", "algunas", "varios", "varias", "muchos", "muchas", "o"],
+    "not": ["receta*", "idea*", "restaurante*", "vamos", "voy", "fuera", "nadie", "cancelado", "cancelada", "cancelar"],
+    "past": ["tuvimos", "tuve", "vinieron", "vino", "fue", "fueron", "estuvieron"],
+    "numbers": {
+      "13": ["trece"],
+      "14": ["catorce"],
+      "15": ["quince"],
+      "16": ["dieciséis"],
+      "17": ["diecisiete"],
+      "18": ["dieciocho"],
+      "19": ["diecinueve"],
+      "20": ["veinte"]
+    },
+    "minutesAfter": {
+      "30": ["y media"],
+      "15": ["y cuarto"],
+      "-15": ["menos cuarto"]
+    },
+    "between": ["a"],
+    "without": ["sin"]
+  }
+}
