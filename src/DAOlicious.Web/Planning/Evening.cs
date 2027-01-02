@@ -58,7 +58,10 @@ public sealed class Evening(
         return (EveningSentence.Read(sentence, texts.Language.BaseLanguage, audiences.LocalNow(), [.. kept.Select(p => (p.Id, p.Name))]), kept);
     }
 
-    /// <summary>Reads a sentence; null unless it plans a meal with guests on a day that can be planned.</summary>
+    /// <summary>
+    /// Reads a sentence; null unless it plans a meal with guests on a day that can be planned. A meal
+    /// the household named itself keeps that name unless the sentence has its own.
+    /// </summary>
     public EveningOffer? Read(string? sentence, HttpContext? context)
     {
         var (reading, kept) = Understood(sentence);
@@ -70,7 +73,7 @@ public sealed class Evening(
         List<PersonProfile> known = [.. kept.Where(p => reading.Known.Contains(p.Id))];
         var table = Own(context).Concat(known).DistinctBy(p => p.Id).Count();
         var guests = reading.Guests ?? (reading.Table is { } whole ? Math.Max(0, whole - table) : (int?)null);
-        return new(reading, reading.Occasion ?? texts["Evening.Visit"], guests is { } n ? Math.Min(n, Portions.MaxGuests) : null, known);
+        return new(reading, reading.Occasion ?? occasions.Find(reading.Day, reading.Meal)?.Name ?? texts["Evening.Visit"], guests is { } n ? Math.Min(n, Portions.MaxGuests) : null, known);
     }
 
     /// <summary>
@@ -84,8 +87,7 @@ public sealed class Evening(
         var (day, meal) = (offer.Reading.Day, offer.Reading.Meal);
         var today = audiences.Today();
         var language = LanguagePreference.Resolve(context);
-        // A meal the household named itself keeps that name unless the sentence has its own.
-        var name = offer.Reading.Occasion is null && occasions.Find(day, meal) is { } named ? named.Name : offer.Name;
+        var name = offer.Name;
         string? token = null;
         var entry = services.CurrentHousehold().Record(
             HistorySource.Evening,
