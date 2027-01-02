@@ -192,8 +192,11 @@
     // the camera's own frame costs the page nothing, a copy a little; where neither arrives, the page draws
     // the picture itself. Each way is tried once per picture, and for the camera the one that worked stays.
     // `end` lets go of the worker; one that failed is not used again.
-    const workerFile = document.querySelector('[data-scan-worker]').dataset.scanWorker; // belongs to this version of the script
+    let workerFile = null;
     window.dao.pictureWorker = () => {
+        // Read late, because this script may arrive after its page was left; then kept, because a page from
+        // after a deploy names a worker of another version.
+        workerFile ??= document.querySelector('[data-scan-worker]').dataset.scanWorker;
         const worker = new Worker(workerFile);
         const waiting = new Map();
         let last = 0;

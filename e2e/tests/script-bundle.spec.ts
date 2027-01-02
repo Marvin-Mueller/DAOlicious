@@ -219,4 +219,20 @@ test.describe('Without the service worker', () => {
     await expect(page.locator('[data-page-script="js/pages/scanner.changed000.js"]')).toBeAttached();
     expect(scanner).toHaveLength(1);
   });
+
+  test('A page script that arrives after its page was left still works on the next one', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', e => errors.push(e.message));
+    let arrive = () => {};
+    const held = new Promise<void>(resolve => { arrive = resolve; });
+    await page.route('**/js/pages/scanner*.js', async route => { await held; await route.continue(); });
+    await page.goto('/shopping', { waitUntil: 'commit' });
+    await page.locator('a[href="/week"]').filter({ visible: true }).first().click();
+    await expect(page).toHaveURL(/\/week/);
+    await expect(page.locator('[data-scan-sheet]')).toHaveCount(0);
+
+    arrive();
+    await expect.poll(() => page.evaluate(() => typeof (window as unknown as { dao: { readBarcode?: unknown } }).dao.readBarcode)).toBe('function');
+    expect(errors).toEqual([]);
+  });
 });
