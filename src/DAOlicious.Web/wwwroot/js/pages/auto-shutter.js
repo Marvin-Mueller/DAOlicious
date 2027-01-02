@@ -68,7 +68,7 @@
         document.querySelectorAll('[data-steady]').forEach(view => showRing(view, false));
     };
 
-    const look = () => {
+    const look = async mine => {
         const at = viewNow();
         if (!at || !window.dao.lookAt || !isInSight(at.view) || isBusy()) {
             before = null;
@@ -78,8 +78,10 @@
         if (at.view !== seenView) { seenView = at.view; wakeReader(); }
         const now = performance.now();
         // Full screen, the controls cover the lower end: the middle is looked at, in the shape the check was set on.
-        const seen = window.dao.lookAt(at.video, Math.max(3 / 4, at.view.clientWidth / at.view.clientHeight));
-        if (!seen) return;
+        const seen = await window.dao.lookAt(at.video, Math.max(3 / 4, at.view.clientWidth / at.view.clientHeight));
+        if (!seen || mine !== round) return;
+        // Closed, covered or answered while the picture was looked at.
+        if (viewNow()?.view !== at.view || isBusy()) { before = null; letGo(); return; }
         const apart = window.dao.lookDiffers;
         const isStill = before && apart(before, seen) < calm && (!held || apart(held.look, seen) < 2 * calm);
         before = seen;
@@ -103,10 +105,13 @@
         at.shutter.click();
     };
 
-    const watch = () => {
+    let round = 0; // a new page starts its own; the look of the one before no longer counts
+    const watch = async () => {
+        const mine = ++round;
         clearTimeout(timer);
         if (!document.querySelector('[data-scan-any] [data-scan-shutter]')) { before = null; letGo(); return; }
-        look();
+        try { await look(mine); } catch { before = null; letGo(); } // the shutter still works by hand
+        if (mine !== round) return;
         timer = setTimeout(watch, everyMs);
     };
 

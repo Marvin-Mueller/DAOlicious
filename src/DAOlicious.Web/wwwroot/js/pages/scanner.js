@@ -2,7 +2,8 @@
 // anything (ADR 0095, [data-scan-any]; its other ways in are js/pages/scan-any.js).
 // When the sheet opens on its first step, or the page shows, the back camera starts and a frame is read
 // about every 150 ms: with the native BarcodeDetector where the browser has one, otherwise
-// with the self-hosted ZXing reader in /lib/barcode/ (loaded only now, never from a CDN).
+// with the self-hosted ZXing reader in /lib/barcode/ (loaded only now, never from a CDN), which
+// works beside the page in js/pages/scan-worker.js.
 // The image never leaves the phone: only the number goes into the form, which is submitted
 // like a typed one. The stream stops when the sheet closes, the page hides or a code is sent;
 // it goes on when the code could not be sent (no connection).
@@ -10,7 +11,6 @@
 // After a refusal the page does not ask again by itself; a tap on the button does.
 (() => {
     const formats = ['ean_13', 'ean_8', 'upc_a', 'upc_e'];
-    const zxingFormats = ['EAN13', 'EAN8', 'UPCA', 'UPCE'];
     // A QR code with a link is a recipe to add, but only where anything can be scanned. Packages
     // carry QR codes with advertising, so one counts only when no barcode came along for a while.
     const linkFrames = 8;
@@ -188,13 +188,61 @@
         stream = null;
     };
 
-    const loadReader = () => window.ZXingWASM ? Promise.resolve(window.ZXingWASM) : new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = '/lib/barcode/zxing-reader.min.js';
-        script.onload = () => resolve(window.ZXingWASM);
-        script.onerror = reject;
-        document.head.append(script);
-    });
+    // js/pages/scan-worker.js as a function that looks at a picture and returns what is in it. Handing over
+    // the camera's own frame costs the page nothing, a copy a little; where neither arrives, the page draws
+    // the picture itself. Each way is tried once per picture, and for the camera the one that worked stays.
+    window.dao.pictureWorker = () => {
+        const worker = new Worker('/js/pages/scan-worker.js');
+        const waiting = new Map();
+        let last = 0;
+        let broken = false;
+        let context = null;
+        worker.onmessage = ({ data }) => {
+            waiting.get(data.id)?.(data);
+            waiting.delete(data.id);
+        };
+        // The file did not load.
+        worker.onerror = () => {
+            broken = true;
+            waiting.forEach(answer => answer({ failed: true }));
+            waiting.clear();
+        };
+        const send = (message, handedOver = []) => new Promise(resolve => {
+            if (broken) { resolve({ failed: true }); return; }
+            const id = ++last;
+            waiting.set(id, resolve);
+            worker.postMessage({ ...message, id }, handedOver);
+        });
+        const frameOf = video => {
+            const frame = new VideoFrame(video);
+            if (frame.displayWidth === video.videoWidth && frame.displayHeight === video.videoHeight) return frame;
+            frame.close(); // as the camera holds it, not as the person does
+            return null;
+        };
+        const draw = (source, { cut, width, height }) => {
+            context ??= document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+            Object.assign(context.canvas, { width, height });
+            context.drawImage(source, cut.x, cut.y, cut.width, cut.height, 0, 0, width, height);
+            return context.getImageData(0, 0, width, height);
+        };
+        const ways = [frameOf, source => createImageBitmap(source), draw];
+        const drawn = ways.length - 1;
+        const firstWay = video => !('OffscreenCanvas' in window) ? drawn : video && 'VideoFrame' in window ? 0 : 1;
+        let cameraWay = firstWay(true);
+        return async (task, source, wish) => {
+            const isCamera = source instanceof HTMLVideoElement;
+            let said = source ? { unseen: true } : await send({ task });
+            for (let way = isCamera ? cameraWay : firstWay(false); said.unseen && way <= drawn; way++) {
+                let picture = null;
+                try { picture = await ways[way](source, wish); } catch { /* the next way */ }
+                if (!picture) continue;
+                said = await send({ ...wish, task, picture }, [way === drawn ? picture.data.buffer : picture]);
+                if (isCamera && !said.unseen) cameraWay = way;
+            }
+            if (!said.answer) throw new Error(`scan-worker: ${task}`);
+            return said.answer;
+        };
+    };
 
     // One function that returns [{ text, upce, qr, area }] for the current video frame; QR codes only when asked for.
     const makeDetector = async () => {
@@ -214,31 +262,15 @@
                 }
             } catch { /* fall back to the reader below */ }
         }
-        const zxing = await loadReader();
-        await zxing.prepareZXingModule({
-            overrides: { locateFile: (path, prefix) => path.endsWith('.wasm') ? `/lib/barcode/${path}` : prefix + path },
-            fireImmediately: true,
-        });
-        const canvas = document.createElement('canvas');
-        const context = canvas.getContext('2d', { willReadFrequently: true });
+        const look = window.dao.pictureWorker();
+        await look('load');
         return async (source, links) => {
             const [fullW, fullH] = [source.videoWidth ?? source.width, source.videoHeight ?? source.height];
             if (!fullW || !fullH) return [];
             const scale = Math.min(1, maxReadSide / Math.max(fullW, fullH));
-            const [w, h] = [Math.round(fullW * scale), Math.round(fullH * scale)];
-            canvas.width = w;
-            canvas.height = h;
-            context.drawImage(source, 0, 0, w, h);
-            const results = await zxing.readBarcodes(context.getImageData(0, 0, w, h), {
-                formats: links ? [...zxingFormats, 'QRCode'] : zxingFormats,
-                maxNumberOfSymbols: links ? 3 : 1,
-            });
-            return results.filter(r => r.isValid).map(r => ({
-                text: r.text,
-                upce: r.format === 'UPCE',
-                qr: r.format === 'QRCode',
-                area: areaOf(r.position && [r.position.topLeft, r.position.topRight, r.position.bottomRight, r.position.bottomLeft], w, h),
-            }));
+            const [width, height] = [Math.round(fullW * scale), Math.round(fullH * scale)];
+            const found = await look('codes', source, { cut: { x: 0, y: 0, width: fullW, height: fullH }, width, height, links });
+            return found.map(({ points, ...code }) => ({ ...code, area: areaOf(points, width, height) }));
         };
     };
 

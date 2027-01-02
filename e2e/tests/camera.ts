@@ -91,5 +91,5 @@ export const withQrCode = (page: Page, text: string) => page.addInitScript(link 
 /** The reader of codes in /lib/barcode/ does not start, and the browser has none of its own. */
 export const withoutBarcodeReader = (page: Page) => page.addInitScript(() => {
   Reflect.deleteProperty(window, 'BarcodeDetector');
-  Object.assign(window, { ZXingWASM: { prepareZXingModule: () => { throw new Error('reader blocked'); } } });
+  Object.assign(window, { Worker: class { constructor() { throw new Error('reader blocked'); } } });
 });
