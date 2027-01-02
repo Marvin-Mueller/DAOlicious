@@ -12,6 +12,7 @@
 @inject DAOlicious.Web.Shopping.PantryStore Pantry
 @inject DAOlicious.Web.Planning.MealPlanStore Plan
 @inject HouseholdTaste Taste
+@inject WishReader Wishes
 
 <PageTitle>@T["Page.Title", T["Nav.Recipes"]]</PageTitle>
 <HeadContent><link rel="stylesheet" href="@Assets["css/pages/menu-cover.css"]" /></HeadContent>
@@ -61,7 +62,7 @@
 {
     <NewFindsCard Audience="_audience" />
 }
-<IngredientCheck Query="@_view.Query" Audience="_audience" />
+<IngredientCheck Query="@(_view.Wish is { Count: > 0 } ? null : _view.SearchWords)" Audience="_audience" />
 
 @if (LegacyCount > 0)
 {
@@ -101,7 +102,7 @@ else if (!_recipes.Any())
 {
     @* Nothing of their own: what the web has answers the search, so it comes first. *@
     <WebRecipeHits Hits="_web" />
-    @if (!_dbMissing && _view.FilterCount > 0)
+    @if (!_dbMissing && (_view.FilterCount > 0 || _view.Wish is not null))
     {
         <RecipeListTools View="_view" OffersSeason="_offersSeason" />
     }
@@ -117,9 +118,9 @@ else if (!_recipes.Any())
                 {
                     <RecipeLeftoverDraft Words="_view.HaveWords" Back="@_view.Url()" />
                 }
-                @if (_view.HasQuery && _view.FilterCount == 0)
+                @if (_view is { NarrowingCount: 0, SearchWords: { } dish })
                 {
-                    <ComebackOffer Dish="@(_view.Query!)" Back="@_view.Url()" Audience="_audience" />
+                    <ComebackOffer Dish="@dish" Back="@_view.Url()" Audience="_audience" />
                 }
                 @if (_view.FilterCount > 0)
                 {
@@ -245,9 +246,9 @@ else
     protected override void OnInitialized()
     {
         _audience = Audiences.Resolve(HttpContext);
-        _view = RecipeListView.From(HttpContext?.Request.Query);
+        _view = Wishes.Read(RecipeListView.From(HttpContext?.Request.Query), T.Language);
         LoadRecipes();
-        _web = _view.HasQuery && _view.FilterCount == 0 ? Web.For(_view.Query) : [];
+        _web = _view.NarrowingCount == 0 ? Web.For(_view.SearchWords) : [];
         _deleted = DeletedId is { Length: > 0 } id && Extras.Get(id).DeletedAt is not null && !_dbMissing && !_loadError
             ? RecipeQuery.GetById(id, T.Language.Content)
             : null;

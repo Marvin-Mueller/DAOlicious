@@ -1,5 +1,5 @@
 // Recent searches (docs/features/redesign.md, prototype "Zuletzt gesucht"): while the recipe search is
-// focused and empty, the last few searches show as chips under it; a tap searches again.
+// focused and empty, what it understands and the last few searches show as chips under it; a tap searches.
 // Kept on this device only (localStorage), never sent anywhere; set with textContent.
 // Document-level listeners: they survive Blazor's enhanced navigation.
 (() => {
@@ -17,7 +17,7 @@
         try { localStorage.setItem(key, JSON.stringify(list)); } catch { /* private mode: no memory */ }
     };
 
-    const input = () => document.querySelector('form[data-filter-form] input[name="q"]');
+    const input = () => document.querySelector('form[data-live-search] input[name="q"]');
     const box = () => document.querySelector('[data-recent]');
 
     const render = () => {
@@ -27,9 +27,10 @@
         const list = read();
         // Shown while the field (or a chip, for keyboard users) has focus and the field is empty.
         const focused = document.activeElement === field || panel.contains(document.activeElement);
-        const show = focused && field.value.trim() === '' && list.length > 0;
+        const show = focused && field.value.trim() === '';
         panel.hidden = !show;
         if (!show) return;
+        panel.querySelector('[data-recent-own]').hidden = list.length === 0;
         const chips = panel.querySelector('[data-recent-list]');
         chips.replaceChildren(...list.map(word => {
             const chip = document.createElement('button');
@@ -53,7 +54,7 @@
     // Live search patches the page (enhanced navigation), which puts the server markup back:
     // show the chips again if the field is still focused and empty.
     const hook = () => {
-        if (window.Blazor?.addEventListener) window.Blazor.addEventListener('enhancedload', render);
+        if (window.Blazor?.addEventListener) window.Blazor.addEventListener('enhancedload', () => { refocus(); render(); });
         else setTimeout(hook, 100);
     };
     hook();
@@ -68,5 +69,17 @@
         field.dispatchEvent(new Event('input', { bubbles: true }));
         save(field.value);
     });
+    // A chip taken away is gone from the page: the focus goes to the next one, or back to the field.
+    let removed = -1;
+    const chips = () => [...document.querySelectorAll('.active-filters a')];
+    document.addEventListener('click', e => {
+        removed = e.target instanceof Element ? chips().indexOf(e.target.closest('.active-filters a')) : -1;
+    });
+    const refocus = () => {
+        if (removed < 0) return;
+        const left = chips();
+        (left[Math.min(removed, left.length - 1)] ?? input())?.focus({ preventScroll: true });
+        removed = -1;
+    };
     document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target === input()) save(e.target.value); });
 })();

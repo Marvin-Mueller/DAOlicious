@@ -61,6 +61,9 @@ internal sealed partial class SentenceTokens
         ? _text[(_words[index - 1].Index + _words[index - 1].Length).._words[index].Index]
         : "";
 
+    /// <summary>What stands between a word and the one before, or the start of the sentence.</summary>
+    public string Ahead(int index) => index == 0 && Count > 0 ? _text[.._words[0].Index] : Before(index);
+
     /// <summary>Whether a comma or a full stop stands before a word.</summary>
     public bool BreaksBefore(int index) => Break().IsMatch(Before(index));
 
@@ -70,6 +73,9 @@ internal sealed partial class SentenceTokens
 
     /// <summary>The sentence between two words, both included, as it was written.</summary>
     public string Written(int first, int last) => _text[_words[first].Index..(_words[last].Index + _words[last].Length)];
+
+    /// <summary>Where the words from one to another stand in the sentence, both included.</summary>
+    public (int Start, int End) Place(int first, int last) => (_words[first].Index, _words[last].Index + _words[last].Length);
 
     /// <summary>Whether one of the patterns starts at a word; returns how many words it covers, 0 for none.</summary>
     public int LengthAt(int index, IEnumerable<string> patterns) =>

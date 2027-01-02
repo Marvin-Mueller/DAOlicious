@@ -147,8 +147,9 @@ Precomputed step data lives there too: `techniques_json` on `recipes` and `recip
 (kitchen techniques per stored German step, `techniques.py`, [features/techniques.md](features/techniques.md));
 the runtime only maps the ids to embedded how-to articles (`Recipes/StepHowTos`).
 `step_tags_json` on `recipes` holds tags per step (`["kids"]`: children can help,
-`kids_steps.py`, [features/kids.md](features/kids.md) point 5); the
-runtime reads it as `StepTags` and only shows it.
+`kids_steps.py`, [features/kids.md](features/kids.md) point 5; `oven`: the step needs the oven,
+`step_appliances.py`, [features/one-field.md](features/one-field.md)); the
+runtime reads it as `StepTags`, shows it and filters by it.
 Change them only together: skill
 `.claude/skills/change-schema`. The only exception: the runtime deletes rows permanently
 (`SqliteRecipeCommands`, after 7 days in the trash, ADR 0013).

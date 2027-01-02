@@ -25,7 +25,7 @@ public static class RecipeListFacts
             stored.ImagePath, stored.TotalTimeMinutes ?? Sum(stored.PrepTimeMinutes, stored.CookTimeMinutes), search, stored.Tags,
             addedAt, stored.HasLegacyFlags ? null : ContainedTraits(stored.Flags), canonical,
             MainIngredients: MainNames(stored.Ingredients), Season: stored.Season, Swaps: Swaps(relevant),
-            Unchecked: Unchecked(uncertain, stored.Flags, audience), Hot: stored.Ingredients.Any(i => i.Hot));
+            Unchecked: Unchecked(uncertain, stored.Flags, audience), Hot: stored.Ingredients.Any(i => i.Hot), Oven: stored.StepTags?.NeedsOven());
     }
 
     private static int? Sum(int? prep, int? cook) => prep is null && cook is null ? null : (prep ?? 0) + (cook ?? 0);

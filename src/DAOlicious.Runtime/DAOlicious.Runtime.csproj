@@ -19,6 +19,8 @@
     <EmbeddedResource Include="data\portion-factors.json" LogicalName="DAOlicious.Data.portion-factors.json" />
     <!-- Words a diary sentence is understood by (docs/features/diary-sentence.md). -->
     <EmbeddedResource Include="data\diary-words.json" LogicalName="DAOlicious.Data.diary-words.json" WithCulture="false" />
+    <!-- Words a wish in the recipe search is understood by (docs/features/one-field.md). -->
+    <EmbeddedResource Include="data\recipe-words.json" LogicalName="DAOlicious.Data.recipe-words.json" WithCulture="false" />
   </ItemGroup>
 
 </Project>

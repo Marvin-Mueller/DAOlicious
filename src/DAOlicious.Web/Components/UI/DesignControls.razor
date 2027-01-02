@@ -9,12 +9,13 @@
     <div class="finder__row">
         <label class="search">
             <Icon Name="search" Class="search__icon" />
-            <input type="search" class="input search__input" placeholder="Rezept oder Zutat" aria-label="Suche" />
+            <input type="search" class="input search__input" placeholder="Rezept, Zutat oder Wunsch" aria-label="Suche" />
         </label>
         <button type="button" class="btn btn--secondary finder__toggle"><Icon Name="filter" />Filter<span class="finder__count">2</span></button>
     </div>
     <ul class="active-filters" aria-label="Aktive Filter">
         <li><a class="chip chip--remove" href="/design">bis 30 Min.<Icon Name="x" /></a></li>
+        <li><a class="chip chip--remove chip--unread" href="/design"><s>einfach</s><Icon Name="x" /></a></li>
     </ul>
     <div class="segmented segmented--fill segmented--radio">
         <label class="segmented__item"><input type="radio" name="ds-zeit" class="visually-hidden" checked />Egal</label>

@@ -12,6 +12,9 @@ public sealed class StepTags(IReadOnlyList<IReadOnlyList<string>> steps)
     /// <summary>Children can help with this step (no knife, heat or raw meat; <c>kidssteps.py</c>).</summary>
     public const string Kids = "kids";
 
+    /// <summary>This step needs the oven (<c>step_appliances.py</c>, docs/features/one-field.md).</summary>
+    public const string Oven = "oven";
+
     /// <summary>Most steps read per recipe; the rest is ignored.</summary>
     public const int MaxSteps = 200;
 
@@ -20,6 +23,9 @@ public sealed class StepTags(IReadOnlyList<IReadOnlyList<string>> steps)
 
     /// <summary>The tags of each step, in order; public so the device gets them with the recipe (<c>/stored-recipes</c>).</summary>
     public IReadOnlyList<IReadOnlyList<string>> Steps { get; } = steps;
+
+    /// <summary>Whether the recipe needs the oven; null when no step was stored to tell.</summary>
+    public bool? NeedsOven() => Steps.Count == 0 ? null : Any(Oven);
 
     /// <summary>Whether any step carries <paramref name="tag"/>.</summary>
     public bool Any(string tag) => Steps.Any(s => s.Contains(tag));

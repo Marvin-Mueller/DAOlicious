@@ -1,0 +1,18 @@
+@using DAOlicious.Web.Recipes
+
+@* The one field (docs/features/one-field.md), the same on "Today" and in the recipe list: a dish, a food
+   or a wish in own words. Sits in a GET form with data-live-search, so it also works without JavaScript. *@
+<label class="search" data-tour="@Tour">
+    <Icon Name="search" Class="search__icon" />
+    <span class="visually-hidden">@T["Home.Search"]</span>
+    <input type="search" name="q" value="@Query" class="input search__input" maxlength="@RecipeListView.MaxQueryLength"
+           placeholder="@T["Home.Ask.Placeholder"]" autocomplete="off" enterkeyhint="search" spellcheck="false" />
+</label>
+
+@code {
+    /// <summary>The text as typed.</summary>
+    [Parameter] public string? Query { get; set; }
+
+    /// <summary>The <c>data-tour</c> target.</summary>
+    [Parameter, EditorRequired] public string Tour { get; set; } = "";
+}

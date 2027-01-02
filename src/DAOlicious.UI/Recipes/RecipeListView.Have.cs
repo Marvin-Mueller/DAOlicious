@@ -38,7 +38,7 @@ public sealed partial record RecipeListView
     /// </summary>
     public PantryMatch AtHome(RecipeListItem recipe, IReadOnlyList<PantryItem>? pantry)
     {
-        IReadOnlyList<string> home = FromPantry && pantry is { Count: > 0 } ? [.. pantry.Select(p => p.Name)] : [];
+        IReadOnlyList<string> home = UsesPantry && pantry is { Count: > 0 } ? [.. pantry.Select(p => p.Name)] : [];
         return recipe is null || (home.Count == 0 && !HasHave)
             ? PantryMatch.None
             : PantryCoverage.Of(recipe.CanonicalNames, home, HaveWords, recipe.Swaps);

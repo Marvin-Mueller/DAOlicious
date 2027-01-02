@@ -3,11 +3,11 @@
    pill, a round filter button beside it, the "Heute für" pill on its own line below.
    "Zeigen: Passende · Alle" sits first in the filter sheet.
 --------------------------------------------------------------------------- */
-:is(.finder, .help-search) .search__input {
+:is(.finder, .ask, .help-search) .search__input {
     border-color: transparent;
     background: var(--color-surface-2);
 }
-:is(.finder, .help-search) .search__input:focus-visible { border-color: var(--color-line-strong); }
+:is(.finder, .ask, .help-search) .search__input:focus-visible { border-color: var(--color-line-strong); }
 .finder__toggle {
     position: relative;
     width: 3rem;
