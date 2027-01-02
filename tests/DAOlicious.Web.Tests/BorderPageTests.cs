@@ -58,6 +58,29 @@ public sealed class BorderPageTests : IDisposable
     }
 
     [Fact]
+    public async Task AKindOfFoodMostlyCheaperElsewhere_StandsBesideItsHeading()
+    {
+        var prices = _factory.Services.GetRequiredService<ShoppingPriceStore>();
+        var aisles = _factory.Services.GetRequiredService<ShoppingAisleMemory>();
+        foreach (var item in new[] { "Lauch", "Fenchel", "Karotten" })
+        {
+            aisles.Remember(item, "produce", DateTimeOffset.UtcNow);
+            _ = prices.Note([(item, "2")], German.Name, DateTimeOffset.UtcNow);
+            _ = prices.Note([(item, "6")], Swiss.Name, DateTimeOffset.UtcNow);
+        }
+
+        _ = _list.AddOwn("Spinat", department: "produce");
+        _list.ChooseTrip(Swiss.Id);
+        var client = _factory.CreateClient();
+        var page = System.Net.WebUtility.HtmlDecode(await client.GetStringAsync(Page));
+        Assert.Contains("data-testid=\"shop-kind\"", page, StringComparison.Ordinal);
+        Assert.Contains("Meist günstiger bei EDEKA als bei Migros", page, StringComparison.Ordinal);
+
+        _list.ChooseTrip(German.Id);
+        Assert.DoesNotContain("data-testid=\"shop-kind\"", await client.GetStringAsync(Page), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task FarFromEveryLimit_OnlyTheMenuLeadsToTheSheet()
     {
         // A week without a public holiday, which would be worth a word.

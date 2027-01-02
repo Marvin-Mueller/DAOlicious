@@ -30,7 +30,9 @@
             </form>
         </div>
     }
-    <ShopDepartments Groups="Section.Groups" Line="Line" IdPrefix="@HeadId" InMarket="true" />
+    <ShopDepartments Groups="Section.Groups" Line="Line" IdPrefix="@HeadId" InMarket="true">
+        <Note Context="group"><ShopKindPrice Department="@group.Department" Lines="group.Lines" Market="Market" IdPrefix="@HeadId" /></Note>
+    </ShopDepartments>
 </section>
 
 @code {

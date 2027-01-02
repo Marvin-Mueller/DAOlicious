@@ -1,6 +1,6 @@
 # Shopping abroad: allowances, export slips, stocking up
 
-> All stages are built, except the comparison by kind of food (2c).
+> All stages are built.
 
 ## Problem
 Households near a border often shop on the other side. What they may bring home free of duty, from which
@@ -39,7 +39,7 @@ same sheet at any time. No new page.
 | 1 | Allowances (Switzerland) and the price against the two limits on money on the shopping list, who comes along | built |
 | 2 | Currencies with a daily rate | built |
 | 2a | Where to buy what by the real final price (2-3) | built |
-| 2c | The same by kind of food (2-4) | open |
+| 2c | The same by kind of food (2-4) | built |
 | 2b | Several purchases in a day: one total, each receipt above the slip's limit | built |
 | 3a | Export slips by themselves from a receipt, with deadline: open, stamped, redeemed; what to take along; the question at the next receipt | built |
 | 3b | Reading the stamped slip with the round button, the digital slip | built |
@@ -105,7 +105,15 @@ same sheet at any time. No new page.
   the number beside the arrow, it is named. The sheet explains the arrow and both symbols under "All allowances".
 - A line planned for another stop shows that market's price first, and stands under that market's heading.
 
-**2-4 By kind of food** ("vegetables are mostly cheaper at ..."), once enough comparable own prices exist.
+**2-4 By kind of food is built** (`KindPrices`, pure; tests: `KindPricesTests`): "vegetables are mostly cheaper at ...".
+- The kind is the department of the list. Two shops compare by what the household paid at both for the same items, as final
+  prices of the last half year: at least three items, two of three cheaper by 5 % or more; the number is the median.
+- It stands beside the department's heading as the arrow with the shop's name; a tap shows a bar per item, the dearer ones too.
+- Only while an open line below has no comparison of its own, no usual shop and, from abroad, still fits the allowance: where
+  a line has both prices, its own arrow is the better answer. Compared with the shop the lines are bought at; without one, the
+  shop that no other undercuts, with its smallest lead.
+- Also for shops on one side of the border only.
+
 No shop prices from the internet (`docs/product/rejected.md`).
 
 ### 2b. Several purchases in a day

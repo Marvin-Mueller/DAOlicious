@@ -1,0 +1,57 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Shopping
+@inject KindPricesView Kinds
+@inject MarketStore Markets
+@* Beside a department's heading: the shop where this kind of food mostly costs the household less, as the arrow
+   of the lines with the shop's name. A tap shows what it was compared from, a bar per item. Only from the household's own
+   prices, and only while a line below has no comparison of its own (docs/plans/shopping-abroad.md, 2-4). *@
+@if (_kind is { } kind)
+{
+    <button type="button" class="shop-kind" popovertarget="@SheetId" aria-haspopup="dialog" data-testid="shop-kind">
+        <span class="price-gap"><Icon Name="arrow-down" /><span class="visually-hidden">@T["Shopping.Kind.Mostly"]</span><span data-count-roll="@SheetId">@Share(kind.Percent)</span></span>
+        <span class="shop-kind__shop">@Short(kind.Shop)</span>
+    </button>
+    <div id="@SheetId" popover class="sheet" aria-labelledby="@SheetId-title">
+        <div class="sheet__head">
+            <h2 id="@SheetId-title" class="sheet__title">@T.DepartmentName(Department)</h2>
+            <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Done"]</button>
+        </div>
+        <p class="shop-kind__than">@T["Shopping.Kind.Than", Short(kind.Shop), Short(kind.Than)]</p>
+        <ul class="shop-kind__items">
+            @foreach (var (name, percent) in kind.Items.Take(MaxShown))
+            {
+                <li data-lower="@(percent > 0 ? "" : null)">
+                    <ShareRow Name="@name" Count="@Signed(percent)" Value="Math.Max(0, percent)" Of="@Math.Max(1, kind.Items[0].Percent)" />
+                </li>
+            }
+        </ul>
+    </div>
+}
+
+@code {
+    private const int MaxShown = 8;
+
+    /// <summary>Department key.</summary>
+    [Parameter, EditorRequired] public string Department { get; set; } = "";
+
+    /// <summary>The open lines below the heading.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<ShoppingLine> Lines { get; set; } = [];
+
+    /// <summary>The shop they are listed under; null = wherever the trip is now.</summary>
+    [Parameter] public Market? Market { get; set; }
+
+    /// <summary>Start of the sheet's id, unique on the page.</summary>
+    [Parameter] public string IdPrefix { get; set; } = "shop-kind";
+
+    private KindPrice? _kind;
+
+    private string SheetId => $"{IdPrefix}-{Department}-kind";
+
+    protected override void OnParametersSet() => _kind = Kinds.For(Department, Lines, Market);
+
+    private string Short(Market shop) => MarketChains.ShortName(shop, Markets.Favourites());
+
+    private string Share(int percent) => (percent / 100m).ToString("P0", T.Language.Culture);
+
+    private string Signed(int percent) => (percent > 0 ? "\u2212" : percent < 0 ? "+" : "") + Share(Math.Abs(percent));
+}

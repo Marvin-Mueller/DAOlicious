@@ -32,3 +32,25 @@
 }
 
 .price-gap .icon { width: 1em; height: 1em; }
+
+/* Where a kind of food is mostly cheaper, beside its heading (ShopKindPrice); its sheet has a bar per item. */
+.shop-kind {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  min-height: var(--tap-min);
+  margin-block: calc(-1 * var(--space-2));
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-2);
+  font: var(--type-footnote);
+  text-align: end;
+  cursor: pointer;
+}
+
+.shop-kind__shop { overflow-wrap: anywhere; }
+.shop-kind__than { margin-bottom: var(--space-4); color: var(--color-text-2); }
+.shop-kind__items { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.shop-kind__items .share-row { font: inherit; }
+.shop-kind__items [data-lower] .share-bar::before { background: var(--color-gain); }

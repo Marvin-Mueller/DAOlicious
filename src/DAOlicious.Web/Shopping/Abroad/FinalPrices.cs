@@ -62,6 +62,12 @@ public sealed class FinalPrices(
         return share >= MinShare && share * here.Amount >= MinSaving ? new PriceGap(low, high, per.Unit, refund, vat) : null;
     }
 
+    /// <summary>The part of the price saved at <paramref name="there"/>, however small, negative when it is dearer; null when nobody can tell.</summary>
+    internal decimal? Share(PaidPrice there, PaidPrice here) =>
+        IsOld(there) || IsOld(here) || Divisors(there.Pack, here.Pack) is not { } per
+            ? null
+            : 1 - (there.Amount * Factor(there).Factor / per.There / (here.Amount * Factor(here).Factor / per.Here));
+
     /// <summary>
     /// <see cref="Compare(PaidPrice, PaidPrice)"/> for a line of the list: null as well when the cheaper
     /// price is across the border and has no room there: duty would come on top, or the line would take
