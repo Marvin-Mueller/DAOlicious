@@ -45,7 +45,7 @@ public sealed class BorderView(
 
     /// <summary>The fresh meat and fish that came the long way home: histamine grows with every hour it is warm.</summary>
     public IReadOnlyList<string> BroughtFresh(IEnumerable<ShoppingEntry> home) =>
-        [.. home.Where(e => StockFoods.Default.IsFreshMeatOrFish(e.Name) && markets.Favourites().Any(m => m.Id == e.BoughtAt && Final.IsAbroad(m)))
+        [.. home.Where(e => StockFoods.Default.IsFreshMeatOrFish(e.Name, e.Department) && markets.Favourites().Any(m => m.Id == e.BoughtAt && Final.IsAbroad(m)))
             .Select(e => e.Name).Distinct(StringComparer.OrdinalIgnoreCase)];
 
     /// <summary>The household drives there.</summary>

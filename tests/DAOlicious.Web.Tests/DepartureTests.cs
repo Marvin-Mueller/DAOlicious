@@ -16,7 +16,6 @@ public sealed class DepartureTests : IDisposable
     private static readonly Market German = new("node/1", "edeka", "Edeka Demo", "79761 Waldshut", "", 47.62, 8.21, null);
     private static readonly Market Swiss = new("node/2", "migros", "Migros Demo", "8000 Zürich", "", 47.38, 8.54, null);
 
-
     /// <summary>Wednesday of a week without a public holiday, on which a shop would be closed.</summary>
     private static readonly DateTimeOffset Now = new(2027, 1, 13, 12, 0, 0, TimeSpan.Zero);
 
@@ -174,16 +173,22 @@ public sealed class DepartureTests : IDisposable
         Assert.Contains(">Mitnehmen</span>", await Start(), StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task OnAPublicHoliday_TheUsualDayIsNoShoppingDay()
+    [Theory]
+    [InlineData(6, false)]
+    [InlineData(7, true)] // open on holidays too, as at a station
+    public async Task OnAPublicHoliday_TheUsualDayCountsOnlyWhereTheShopIsOpen(int openDays, bool take)
     {
+        var epiphany = Now.AddDays(-7);
+        var shop = German with { Hours = [.. Enumerable.Range(0, openDays).Select(d => new MarketHours(d, "08:00", "20:00"))] };
+        var favourites = Path.Combine(_dir, MarketStore.FavouritesFileName);
+        await File.WriteAllTextAsync(favourites, System.Text.Json.JsonSerializer.Serialize(new[] { shop, Swiss }, System.Text.Json.JsonSerializerOptions.Web));
+        await using var factory = new BorderFactory(_dir, _list, new MarketStore(Path.Combine(_dir, MarketStore.FileName), favourites),
+            new BorderTripStore(new HouseholdFolder(_dir)), new BorderFactory.FixedClock(epiphany));
         _ = StampedSlip();
-        ShopsOn(German, Today);
-        Assert.Contains(Chips, await Start(), StringComparison.Ordinal);
+        ShopsOn(German, Today.AddDays(-7)); // the last time a week before the holiday
 
-        await using var epiphany = new BorderFactory(_dir, _list, new MarketStore(Path.Combine(_dir, MarketStore.FileName), Path.Combine(_dir, MarketStore.FavouritesFileName)),
-            new BorderTripStore(new HouseholdFolder(_dir)), new BorderFactory.FixedClock(Now.AddDays(-7)));
-        Assert.DoesNotContain(Chips, await epiphany.CreateClient().GetStringAsync(new Uri("/", UriKind.Relative)), StringComparison.Ordinal);
+        var page = await factory.CreateClient().GetStringAsync(new Uri("/", UriKind.Relative));
+        Assert.Equal(take, page.Contains(Chips, StringComparison.Ordinal));
     }
 
     [Fact]

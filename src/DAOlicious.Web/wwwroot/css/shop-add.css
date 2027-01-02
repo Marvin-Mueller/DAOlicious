@@ -36,7 +36,7 @@
 }
 
 /* What went home, a small house with "+12" and the undo (ShopWentHome). */
-.went-home { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.went-home { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-3); }
 .went-home__what {
     display: inline-flex;
     align-items: center;
@@ -46,5 +46,7 @@
     text-decoration: none;
 }
 .went-home__count { display: inline-flex; align-items: center; gap: var(--space-1); }
-.went-home__freeze { display: inline-flex; flex: 1; min-width: 0; align-items: center; gap: var(--space-1); margin-inline-end: auto; }
+/* A row of its own, so that long names have the whole width. */
+.went-home__freeze { display: inline-flex; flex: 1 0 100%; order: 1; align-items: center; gap: var(--space-1); }
+.went-home__foods { min-width: 0; overflow-wrap: anywhere; }
 .went-home form { margin: 0; }

@@ -9,7 +9,7 @@
     <a href="@PantryEndpoints.PagePath" class="went-home__what" aria-label="@T.Plural("Shopping.WentHome", Count)"><HistoryPicture Entry="Entry" /><span class="went-home__count" aria-hidden="true"><Icon Name="home" />+@Count</span></a>
     @if (Freeze.Count > 0)
     {
-        <span class="went-home__freeze"><Icon Name="snowflake" /><span>@T["Shopping.Abroad.Freeze", string.Join(", ", Freeze)]</span></span>
+        <span class="went-home__freeze"><Icon Name="snowflake" /><span class="went-home__foods">@T["Shopping.Abroad.Freeze", string.Join(", ", Freeze)]</span></span>
     }
     @if (History.CanUndo(Entry))
     {

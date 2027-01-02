@@ -208,7 +208,7 @@ The app cannot learn from customs what became of a slip.
   the Swiss border shop there. The reminder to take slips along does not count such a day as a shopping day.
 - **Cold chain:** the list ends with chilled and frozen food anyway, unless the household's own way through the shop says
   otherwise, and the cool bag is part of what to take along. When fresh meat or fish from abroad has gone home, the
-  shopping page names it and says to freeze it at once; cured, cooked, tinned and frozen goods do not count (`stock-foods.json`).
+  shopping page names it and says to freeze it at once; cured, cooked, tinned and frozen goods do not count, and in doubt it is named (`fresh` in `stock-foods.json`).
 
 ## Sources (checked 2026-12-25)
 - Swiss allowances: [BAZG](https://www.bazg.admin.ch/en/duty-free-allowances-foodstuffs-alcohol-and-tobacco),

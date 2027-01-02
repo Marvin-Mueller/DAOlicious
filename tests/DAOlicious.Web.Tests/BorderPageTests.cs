@@ -317,8 +317,10 @@ public sealed class BorderPageTests : IDisposable
         Assert.True(home.Pantry.Add("Salz", ShoppingDepartments.Other, today));
         _list.ChooseTrip(German.Id);
         _ = _list.AddOwn("Olivenöl");
+        _ = _list.AddOwn("Crevetten"); // typed by hand: no department is stored
         _ = _factory.Services.GetRequiredService<ShoppingPriceStore>().Note([("Olivenöl", "900")], German.Name, DateTimeOffset.UtcNow);
         _list.Toggle(ShoppingList.KeyOf("1.5 kg Hackfleisch"));
+        _list.Toggle(ShoppingList.KeyOf("Crevetten"));
         _list.Toggle(ShoppingList.KeyOf("Olivenöl"));
 
         Assert.NotNull(TripPutAway.Run(home, DateTimeOffset.UtcNow + TripDone.AllBought, today));
@@ -327,19 +329,19 @@ public sealed class BorderPageTests : IDisposable
         var page = System.Net.WebUtility.HtmlDecode(await client.GetStringAsync(Page));
         Assert.Contains(Row, page, StringComparison.Ordinal);
         Assert.Contains("1,5 von 1 kg", page, StringComparison.Ordinal);
-        Assert.Matches("(?s)went-home__freeze\">.*?1.5 kg Hackfleisch gleich einfrieren", page);
+        Assert.Matches("(?s)went-home__freeze\">.*?1.5 kg Hackfleisch, Crevetten gleich einfrieren", page);
         Assert.Matches("(?s)abroad__warn\">.*?</svg>Beim Zoll anmelden", page);
 
         // Moving on to another shop is the same trip; the day after, the allowance starts anew.
         _list.ChooseTrip(Swiss.Id);
-        Assert.Equal(2, TripPutAway.OfRunningTrip(_list, home.History, DateTimeOffset.UtcNow).Count);
+        Assert.Equal(3, TripPutAway.OfRunningTrip(_list, home.History, DateTimeOffset.UtcNow).Count);
         Assert.Empty(TripPutAway.OfRunningTrip(_list, home.History, DateTimeOffset.UtcNow.AddDays(1)));
 
         _list.ChooseTrip(null);
         Assert.Empty(TripPutAway.OfRunningTrip(_list, home.History, DateTimeOffset.UtcNow));
         // A second trip on the same day: the allowances are per day, so the first one still counts.
         _list.ChooseTrip(German.Id);
-        Assert.Equal(2, TripPutAway.OfRunningTrip(_list, home.History, DateTimeOffset.UtcNow).Count);
+        Assert.Equal(3, TripPutAway.OfRunningTrip(_list, home.History, DateTimeOffset.UtcNow).Count);
         Assert.Contains("1,5 von 1 kg", System.Net.WebUtility.HtmlDecode(await client.GetStringAsync(Page)), StringComparison.Ordinal);
     }
 
