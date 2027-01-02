@@ -162,7 +162,7 @@ missing or impossible number drops the whole mark.
   the limit of rule 5, otherwise nothing is lifted for this person. Smaller portions (children, "eats
   rather less") never raise the limit, and the age band is not multiplied in. The factor reaches the
   pure rule as a plain number. This is the one place where the appetite touches a verdict; stage 2 says
-  so in `docs/plans/kids.md`, the comment on `Appetite` and the help.
+  so in `docs/features/kids.md`, the comment on `Appetite` and the help.
 - **The wheat has to stay.** If a wheat line is a problem for anyone in the party, or the household's
   version swaps it, the cake is baked with another flour and the rule no longer holds. Then nobody's
   `BakedFine` counts for that recipe. This is decided once per recipe and party, from stored flags,

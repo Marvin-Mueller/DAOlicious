@@ -28,7 +28,7 @@ How it looks and works for people: [features/recipe-language-and-units.md](../fe
    `llm_translate.GERMAN_METRIC_RULES`. The other languages are translated from that German
    text as before; "Show original" shows the stored German text.
 2. **US measures are a display preference per device** (cookie `dao-masse`, like text size,
-   plans/display-settings.md): `Measures.Convert` turns the amount column into ounces, pounds, cups,
+   features/display-settings.md): `Measures.Convert` turns the amount column into ounces, pounds, cups,
    tablespoons or teaspoons, and `Measures.ConvertStep` amounts and oven temperatures in the
    steps.
    This is plain arithmetic on the text as shown, deterministic and without knowledge base,

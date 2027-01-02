@@ -55,7 +55,7 @@ else
     @* A last step with a photo already shows the dish. *@
     var endPictured = _screens is [.., var end] && PicturedStep(end);
     var dish = RecipeImage.For(_recipe.ImagePath, _extras);
-    @* Steps kids can help with (docs/plans/kids.md point 5): only when a child is in today's party. *@
+    @* Steps kids can help with (docs/features/kids.md point 5): only when a child is in today's party. *@
     var firstKids = _screens.FirstOrDefault(KidsCanHelp)?.Number;
 
     <CookingContent Recipe="_recipe" Factor="_factor" Adapted="_adapted" LeftOut="_leftOut" LeftOutLines="_leftOutLines"

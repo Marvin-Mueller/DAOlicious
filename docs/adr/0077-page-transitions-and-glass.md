@@ -6,7 +6,7 @@
 ## Context
 The maintainer wants the app to feel more like a native phone app: pages that move with the
 person (forward, back, a sheet rising), translucent bars with content scrolling visibly
-underneath, softer shapes (wishes 49a to 49l, plan [look-and-feel](../plans/look-and-feel.md)).
+underneath, softer shapes (wishes 49a to 49l; how it is built: [design README](../design/README.md), "Motion" and "Glass").
 Until now the design system forbade animated page changes, because Blazor's enhanced
 navigation patches the page in place and a fade there read as flicker (design README,
 decision 11). Blazor (.NET 11) offers no hook around its DOM patch: it fires
@@ -14,7 +14,7 @@ decision 11). Blazor (.NET 11) offers no hook around its DOM patch: it fires
 the patch, nothing in between. Cross-document view transitions would need full page
 loads, which brings back the reloads decision 11 removed.
 
-A spike on 2026-12-10 (headless Chromium, phone size, demo data; details in the plan)
+A spike on 2026-12-10 (headless Chromium, phone size, demo data)
 wrapped enhanced navigation in a same-document view transition and recorded every frame:
 no blank or half-painted frame, no console error, the update callback took 15 to 45 ms
 locally and the whole transition about 300 ms. A cross-fade of the whole page ghosted

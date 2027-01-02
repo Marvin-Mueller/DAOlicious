@@ -1,4 +1,4 @@
-"""test_tastes.py -- taste tag ``hot`` per ingredient line (docs/plans/kids.md point 4, "Mag es
+"""test_tastes.py -- taste tag ``hot`` per ingredient line (docs/features/kids.md point 4, "Mag es
 mild")."""
 
 from __future__ import annotations

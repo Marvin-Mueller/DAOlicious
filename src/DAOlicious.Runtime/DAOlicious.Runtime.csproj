@@ -15,7 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Portion factors per age band (docs/plans/kids.md), read at runtime. -->
+    <!-- Portion factors per age band (docs/features/kids.md), read at runtime. -->
     <EmbeddedResource Include="data\portion-factors.json" LogicalName="DAOlicious.Data.portion-factors.json" />
     <!-- Words a diary sentence is understood by (docs/features/diary-sentence.md). -->
     <EmbeddedResource Include="data\diary-words.json" LogicalName="DAOlicious.Data.diary-words.json" WithCulture="false" />

@@ -245,8 +245,7 @@ Rows with an open auto PR are reserved.
 | `homemade-near-names` | **Homemade under a close name**: the substitute sheet of "Bouillon" also offers the homemade recipe already linked to "Gemüsebouillon" (idea from #773) | 1 | 1 | 1 | 0 | 3.0 |  |
 | `swap-question-same-name` | **No question about swapping a thing for itself**: after a "check the label" swap "How was it?" asks "Rote Lebensmittelfarbe statt Rote Lebensmittelfarbe: did it work?"; leave the question out there (idea from #836) | 1 | 1 | 1 | 0 | 3.0 |  |
 | `cleanup-plan-instant` | **Instant plan to features**: `docs/plans/instant.md` is fully built (last stage #841); move what lasts to `docs/features/` once the launches on `/ops/status` show the iPhone's start times (`docs/plans/README.md`) | 1 | 1 | 1 | 0 | 3.0 |  |
-| `cleanup-plan-kids` | **Kids plan to features**: all stages of `docs/plans/kids.md` are live; move what lasts to `docs/features/` (`docs/plans/README.md`) | 1 | 1 | 1 | 0 | 3.0 |  |
-| `cleanup-plan-look-and-feel` | **Look and settings plans to features**: the wishes 45 and 49 are built, their plans still stand with "open" in them: check the open lines of `look-and-feel.md`, `calm-recipe-details.md`, `settings-as-sheets.md` and `display-settings.md` against the app, move what lasts to `docs/design/README.md` or `docs/features/`, enter a real leftover as its own row and delete the plans | 3 | 0 | 1 | 0 | 3.0 | |
+| `kids-reference-intake` | **No adult daily value for a child**: the diary's day line and the nutrition table compare everyone with the reference intake of an adult; for a person with a child's age group the share should go and the amounts stay (planned with the kids design, not built) | 1 | 1 | 1 | 0 | 3.0 |  |
 | `timer-alarm-one-fails` | **One failed alarm does not stop the rest**: in the app a timer whose alarm cannot be set ends the loop, and the timers after it get no alarm (#958); before 18g | 3 | 0 | 1 | 0 | 3.0 |  |
 | `recipe-rows-rest` | **No emptied ingredient list**: holding Enter on "×" removes row after row without an undo, and pasting over part of a row splits it; the four items of #906 | 3 | 0 | 1 | 0 | 3.0 |  |
 | `scan-names-the-grain` | **Traces name the grain**: for people who avoid gluten the scan answer says "Gluten (Roggen)", and the label photo returns the grain too (ideas from #961) | 1 | 1 | 1 | 0 | 3.0 |  |
@@ -413,6 +412,7 @@ Rows with an open auto PR are reserved.
 | `account-delete-in-app` | **Delete one's own account in the settings**: instead of via feedback, with the household data that only this account holds (idea from #718) | 2 | 0 | 2 | 1 | 0.7 |  |
 | `label-photo-nutrition` | **Nutrition from the label photo**: the label photo also reads per-100 g nutrition values (#465) | 1 | 0 | 1 | 1 | 0.5 |  |
 | `household-pause` | **Pause a household**: "Other households" shows the operator each household's size and lets them pause it, the last open stage of [plans/public-readiness.md](../plans/public-readiness.md), needed only before going public (feature map gaps, 2026-12-22) | 1 | 0 | 2 | 0 | 0.5 |  |
+| `settings-book-tiles` | **Cookbooks as cover tiles**: a household's cookbooks, and later collections, as tiles with their cover, a count and a dashed "+" tile (last stage of the settings plan, not built; needs a list of a household's books first) | 1 | 0 | 2 | 0 | 0.5 |  |
 
 ## Parked breadth ideas
 

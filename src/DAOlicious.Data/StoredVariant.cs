@@ -111,7 +111,7 @@ public sealed record StoredVariant(
             // lines may be inserted or reordered, so it shows no season until it has its own.
             Season = null,
             Finds = null,
-            // Step tags (docs/plans/kids.md point 5) belong to the base's steps, not the variant's own.
+            // Step tags (docs/features/kids.md point 5) belong to the base's steps, not the variant's own.
             StepTags = null,
         };
     }

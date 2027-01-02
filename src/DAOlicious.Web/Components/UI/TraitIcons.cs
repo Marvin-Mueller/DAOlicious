@@ -4,7 +4,7 @@ namespace DAOlicious.Web.Components.UI;
 
 /// <summary>
 /// Small line icons on the chips of the person page and the guest sheet (
-/// docs/plans/settings-as-sheets.md): the common allergens and the diets, so the chips scan at a
+/// docs/features/settings.md): the common allergens and the diets, so the chips scan at a
 /// glance. Rarer traits have none and show their name only; the icons live in <c>Icon.razor</c>.
 /// </summary>
 public static class TraitIcons

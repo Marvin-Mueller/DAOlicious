@@ -49,7 +49,7 @@ public sealed record RecipeListItem(
     /// "Ungeprüft", with these names); null or empty = the verdict is not uncertain.
     /// </summary>
     IReadOnlyList<string>? Unchecked = null,
-    /// <summary>A line was stamped hot at ingest (chili, wasabi, …; docs/plans/kids.md point 4): a quiet note for people who like it mild, never part of the verdict.</summary>
+    /// <summary>A line was stamped hot at ingest (chili, wasabi, …; docs/features/kids.md point 4): a quiet note for people who like it mild, never part of the verdict.</summary>
     bool Hot = false)
 {
     /// <summary>Yellow only because of lines no list knows (ADR 0074).</summary>
@@ -147,7 +147,7 @@ public sealed record RecipeDetail(
     IReadOnlyList<StepTechnique>? Techniques = null,
     /// <summary>Picture and video link per step, stored at ingest (step_media_json, docs/features/step-media.md); empty = none or an older row.</summary>
     IReadOnlyList<StepMedia>? StepMedia = null,
-    /// <summary>Tags per step from ingest (step_tags_json, docs/plans/kids.md point 5), e.g. steps kids can help with; null = an older row.</summary>
+    /// <summary>Tags per step from ingest (step_tags_json, docs/features/kids.md point 5), e.g. steps kids can help with; null = an older row.</summary>
     StepTags? StepTags = null,
     /// <summary>
     /// Set when this is the household's own version of the recipe (docs/features/our-version.md):
@@ -224,7 +224,7 @@ public sealed record RecipeIngredientDto(
     string? Department = null,
     /// <summary>Usually at home (salt, oil, spices; stamped at ingest, docs/features/budget.md): left out of the shopping cost. False on older rows.</summary>
     bool Basic = false,
-    /// <summary>Taste tags stamped at ingest (docs/plans/kids.md point 4, "hot"); null on older rows and lines without one.</summary>
+    /// <summary>Taste tags stamped at ingest (docs/features/kids.md point 4, "hot"); null on older rows and lines without one.</summary>
     IReadOnlyList<string>? Tastes = null,
     /// <summary>Where one portion can be kept without the line (ADR 0076); null on older rows, written variants and most lines.</summary>
     SplitPoint? Split = null,

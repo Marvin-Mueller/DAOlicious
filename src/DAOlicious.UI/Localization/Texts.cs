@@ -34,7 +34,7 @@ public sealed record TextRef(string Key, IReadOnlyList<object?> Args)
 /// and write <c>@T["Area.Key"]</c>, <c>@T["Area.Key", arg]</c> or <c>@T.Plural("Area.Key", n)</c>.
 /// Keys live in <c>Locales/de.json</c> (source) and every other language file.
 /// With <paramref name="plain"/> (the device's plain language switch), a key's <c>.Plain</c>
-/// version is shown where one exists (docs/plans/display-settings.md, point 4).
+/// version is shown where one exists (docs/features/display-settings.md, point 4).
 /// </summary>
 public sealed class Texts(UiLanguage language, TextCatalog catalog, bool plain = false)
 {

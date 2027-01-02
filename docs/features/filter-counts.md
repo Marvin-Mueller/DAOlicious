@@ -1,7 +1,5 @@
 # Filters that show what they find (wish 49k)
 
-Stage 49k of the look-and-feel wishes ([plans/look-and-feel.md](../plans/look-and-feel.md)).
-
 ## What it does
 
 - **Counts on every choice.** In the filter sheet each chip and switch shows how many
