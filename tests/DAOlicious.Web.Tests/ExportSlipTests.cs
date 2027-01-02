@@ -152,14 +152,6 @@ public sealed class ExportSlipTests : IDisposable
     }
 
     [Fact]
-    public void ATick_CountsSinceTheTripBegan_ButNeverLongerThanTheEveningBefore()
-    {
-        Assert.Equal(Now.AddHours(-2), TakeAlong.Since(Now.AddHours(-2), Now));
-        Assert.Equal(Now.AddHours(-36), TakeAlong.Since(Now.AddDays(-30), Now));
-        Assert.Equal(Now.AddHours(-36), TakeAlong.Since(null, Now));
-    }
-
-    [Fact]
     public void ASlipRemovedByHand_DoesNotKeepOthersFromComingBack()
     {
         var home = new HouseholdStores(HouseholdRegistry.HomeId, new HouseholdFolder(_dir), TimeProvider.System);

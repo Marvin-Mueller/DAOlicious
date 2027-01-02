@@ -166,8 +166,9 @@ curl -sf "localhost:$new_port/healthz" >/dev/null || { cat "$new/web.log"; echo 
 
 curl -sf "localhost:$app_pages_port/healthz" >/dev/null || { cat "$data/app-pages.log"; echo "App pages do not start"; exit 1; }
 
-# Where a spec puts what the ingest would have read (a scanned form, shopping-abroad.fresh.spec.ts).
-export E2E_FRESH_DATA="$fresh"
+# Where a spec puts what the ingest would have read (a scanned form, shopping-abroad.fresh.spec.ts) or what
+# weeks of use would have left (an export slip, accounts.spec.ts).
+export E2E_FRESH_DATA="$fresh" E2E_DATA="$data"
 # The same for the third household (unused-area.spec.ts).
 export E2E_TRIP_DATA="$trip"
 

@@ -61,17 +61,7 @@
         </button>
         @if (_take)
         {
-            <form method="post" data-enhance action="@SlipEndpoints.PackPath" class="slips__take" aria-labelledby="slips-take">
-                <AntiforgeryToken />
-                <span id="slips-take" class="slips__label">@T["Shopping.Slips.Take"]</span>
-                <span class="chip-choices">
-                    @foreach (var item in Border.ToTake)
-                    {
-                        var packed = Border.Packed.Contains(item);
-                        <button type="submit" class="chip slip__step" name="@(packed ? "unpack" : "pack")" value="@item" aria-pressed="@(packed ? "true" : "false")"><Icon Name="@Symbol(item)" />@Label(item)</button>
-                    }
-                </span>
-            </form>
+            <TakeAlongChips Items="Border.ToTake" Packed="Border.Packed" Label="@T["Shopping.Slips.Take"]" />
         }
     </div>
 }
@@ -114,18 +104,4 @@
     };
 
     private string Back => new Money(Border.Refund(_shown), Currency.Euro).Text(T.Language.Culture);
-
-    private static string Symbol(string item) => item switch
-    {
-        TakeAlong.Slips => "receipt",
-        TakeAlong.Id => "id-card",
-        _ => "snowflake",
-    };
-
-    private string Label(string item) => item switch
-    {
-        TakeAlong.Slips => T["Shopping.Slips.Take.Slips"],
-        TakeAlong.Id => T["Shopping.Slips.Take.Id"],
-        _ => T["Shopping.Slips.Take.Bag"],
-    };
 }

@@ -4,6 +4,7 @@
 @inject ReminderStore Reminders
 @inject PushKeys Keys
 @inject AudienceResolver Audiences
+@inject DAOlicious.Web.Shopping.Abroad.ExportSlipStore Slips
 
 @* The daily reminder for this device (docs/plans/reminders.md, design point 7), opened from
    Settings → App. js/reminders.js asks the browser for permission, subscribes and posts the form
@@ -52,7 +53,7 @@ else
 
                 <fieldset class="reminders__kinds">
                     <legend class="section__title">@T["Reminders.Kinds"]</legend>
-                    @foreach (var kind in Kinds)
+                    @foreach (var kind in _offered)
                     {
                         <label class="toggle" for="@($"reminders-{kind}")">
                             <span class="toggle__text">
@@ -78,6 +79,7 @@ else
     private string? _person;
     private ReminderSubscription? _mine;
     private int _hour = ReminderHours.Default;
+    private IReadOnlyList<ReminderKind> _offered = Kinds;
     private IReadOnlyList<ReminderKind> _kinds = Kinds;
 
     protected override void OnInitialized()
@@ -85,6 +87,12 @@ else
         var personId = DAOlicious.Web.Accounts.SignedIn.PersonId(HttpContext);
         _person = Audiences.People.FirstOrDefault(p => p.Id == personId)?.Name;
         _mine = ReminderEndpoints.OfDevice(HttpContext, Reminders);
+        if (Slips.All().Any(s => s.Earns))
+        {
+            // Only a household that has had an export slip knows what this is about.
+            _offered = _kinds = [.. Kinds, ReminderKind.TakeAlong];
+        }
+
         if (_mine is not null)
         {
             _hour = _mine.Hour;

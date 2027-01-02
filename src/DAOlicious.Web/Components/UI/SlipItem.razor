@@ -23,6 +23,10 @@
             @if (Noted is { } noted)
             {
                 <input type="hidden" name="@ShoppingPriceEndpoints.NotedParam" value="@noted" />
+                @if (OnPaper)
+                {
+                    <input type="hidden" name="@ShoppingPriceEndpoints.FormParam" value="1" />
+                }
             }
             @if (Digital || (rule.Digital is not null && Slip.StampedAt is null && !OnPaper))
             {

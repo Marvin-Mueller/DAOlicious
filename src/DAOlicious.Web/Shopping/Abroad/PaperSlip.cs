@@ -48,7 +48,7 @@ public static class PaperSlip
 
     /// <summary>Whether a form can say this amount: below every limit it was read wrong.</summary>
     public static bool IsPossible(decimal total, string? home) =>
-        total > 0 && (home is null || !BorderRules.Default.Homes.TryGetValue(home, out var rules) || rules.Slips.Values.Any(r => total > r.Over));
+        home is not null && BorderRules.Default.Homes.TryGetValue(home, out var rules) && rules.Slips.Values.Any(r => total > r.Over);
 
     private static bool IsOf(ExportSlip slip, IReadOnlyList<Market> markets, string? chain) =>
         string.IsNullOrEmpty(chain)

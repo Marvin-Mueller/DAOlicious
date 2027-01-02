@@ -36,7 +36,7 @@
     {
         <Notice Kind="@(noted > 0 ? "success" : "info")">@(noted > 0 ? T.Plural("Shopping.Prices.Noted", noted) : T["Shopping.Prices.None"])</Notice>
     }
-    <ReceiptSlip Id="@SlipId" Noted="noted" />
+    <ReceiptSlip Id="@SlipId" Noted="noted" OnPaper="@SavedSlip" />
     <div class="actions">
         <a href="@ShoppingEndpoints.PagePath" class="btn btn--primary">@T["Receipt.ToList"]</a>
         @if (!SavedSlip)
@@ -77,23 +77,34 @@ else if (_reading is { } reading && (_slipOnly || (reading.Lines.Count > 0 && _i
         <div class="receipt-check__meta">
             <div class="field">
                 <label for="receipt-date" class="field__label">@T["Receipt.Date"]</label>
-                <input id="receipt-date" name="date" type="date" class="input" value="@_date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)"
+                <input id="receipt-date" name="date" type="date" class="input" required="@_paper" value="@_date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)"
+                       min="@(_paper ? _today.AddDays(-(int)ReceiptCheck.MaxAge.TotalDays).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) : null)"
                        max="@_today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" />
             </div>
             @if (_shops.Count > 0 || !_slipOnly)
             {
                 <div class="field">
                     <label for="receipt-market" class="field__label">@T["Receipt.Market"]</label>
-                    <select id="receipt-market" name="market" class="input select" required="@_slipOnly">
-                        <option value="" selected="@(_market is null)">@(_slipOnly ? T["Shopping.Trip.Pick"] : T["Receipt.Market.None"])</option>
+                    <select id="receipt-market" name="market" class="input select" required="@_paper" aria-describedby="@(NoSlip is null ? null : "receipt-no-slip")">
+                        <option value="" selected="@(_market is null)">@(_paper ? T["Shopping.Trip.Pick"] : T["Receipt.Market.None"])</option>
                         @foreach (var market in _shops)
                         {
                             <option value="@market.Id" selected="@(market.Id == _market?.Id)">@market.Name</option>
+                        }
+                        @if (_paper && !_slipOnly)
+                        {
+                            @* The form is from a shop that is not saved: its prices still count, without a slip. *@
+                            <option value="@SlipEndpoints.NoSlipShop">@T["Receipt.Market.None"]</option>
                         }
                     </select>
                 </div>
             }
         </div>
+        @if (NoSlip is not null)
+        {
+            @* The server found no slip in what was sent: say so, and the way on where there is one. *@
+            <Notice Id="receipt-no-slip" Kind="warn">@(_slipOnly ? T["Receipt.NoSlip"] : T["Receipt.NoSlip.Prices"])</Notice>
+        }
         @if (_slipOnly)
         {
             <p class="slip__total">@Money(reading.Total)</p>
@@ -168,12 +179,12 @@ else if (_reading is { } reading && (_slipOnly || (reading.Lines.Count > 0 && _i
                 </ul>
             </details>
         }
-        @if (_stamp is { } stamp)
+        @if (_paper && _stamp is { } stamp)
         {
             <input type="hidden" name="@SlipEndpoints.PaperField" value="1" />
             @* As the photo shows it; a tap corrects it. *@
             <div class="chip-choices">
-                <label class="chip"><input type="checkbox" class="visually-hidden" name="@SlipEndpoints.StampedField" value="1" checked="@(stamp is PaperStamp.Stamped)" /><Icon Name="stamp" />@T["Shopping.Slips.Stamped"]</label>
+                <label class="chip"><input type="checkbox" class="visually-hidden" name="@SlipEndpoints.StampedField" value="1" checked="@(NoSlip is null ? stamp is PaperStamp.Stamped : NoSlip == "1")" /><Icon Name="stamp" />@T["Shopping.Slips.Stamped"]</label>
             </div>
         }
         <ReceiptSlips Market="_market" Bought="_date" Total="reading.Total" Time="@reading.Time" Ask="@(!_slipOnly)" />
@@ -239,12 +250,22 @@ else
 
     [SupplyParameterFromQuery(Name = ShoppingPriceEndpoints.SlipParam)] private string? SlipId { get; set; }
 
+    /// <summary>The slip was saved from its scanned form.</summary>
+    [SupplyParameterFromQuery(Name = ShoppingPriceEndpoints.FormParam)] private string? Form { get; set; }
+
     /// <summary>A photo or PDF read in the background: its receipt folder and job.</summary>
     [SupplyParameterFromQuery(Name = ReceiptUploadEndpoints.ReceiptParam)] private string? FileId { get; set; }
 
     [SupplyParameterFromQuery(Name = ReceiptUploadEndpoints.JobParam)] private Guid? JobId { get; set; }
 
     [SupplyParameterFromQuery(Name = ReceiptUploadEndpoints.ProblemParam)] private string? Problem { get; set; }
+
+    /// <summary>The form came back without a slip: "1" when the stamp was ticked, with the shop and day chosen then.</summary>
+    [SupplyParameterFromQuery(Name = ShoppingPriceEndpoints.NoSlipParam)] private string? NoSlip { get; set; }
+
+    [SupplyParameterFromQuery(Name = "market")] private string? ChosenMarket { get; set; }
+
+    [SupplyParameterFromQuery(Name = "date")] private string? ChosenDate { get; set; }
 
     private IReadOnlyList<ShoppingLine> _items = [];
     private IReadOnlyList<ExportSlip> _slips = [];
@@ -268,8 +289,11 @@ else
     /// <summary>A customs form with nothing of the list on it: only shop, day and amount matter.</summary>
     private bool _slipOnly;
 
-    /// <summary>Back from saving such a form: a slip, and no price.</summary>
-    private bool SavedSlip => Noted == 0 && SlipId is not null;
+    /// <summary>The customs form can be saved as a slip: then its shop and day are needed, prices or not.</summary>
+    private bool _paper;
+
+    /// <summary>Back from saving such a form.</summary>
+    private bool SavedSlip => Form is not null && SlipId is not null;
 
     private string Title => _stamp is null && !SavedSlip ? T["Receipt.Title"] : T["Shopping.Abroad.Slip"];
 
@@ -288,7 +312,8 @@ else
         _products = Products.All();
         _today = DateOnly.FromDateTime(Audiences.LocalNow());
         // The text read from an uploaded photo or PDF goes through the same check as pasted text.
-        _stamp = Drafts.PaperSlipOf(FileId);
+        // A household that gets no slips anywhere has no use for a form: then it is a receipt like any other.
+        _stamp = MarketCountry.Home(T.Language, _favourites) is null ? null : Drafts.PaperSlipOf(FileId);
         if ((_items.Count > 0 || _stamp is not null) && Text is null && Drafts.ReceiptTextOf(FileId) is { } read)
         {
             Text = read;
@@ -319,16 +344,23 @@ else
             _unmatched = rest;
         }
 
-        _slipOnly = possible && _matched.Count == 0;
+        _slipOnly = possible && (_reading.Lines.Count == 0 || (_matched.Count == 0 && !_items.Any(i => i.Done)));
         if (_slipOnly)
         {
             (_items, _unmatched) = ([], []);
         }
 
-        _shops = _slipOnly ? PaperSlip.Shops(_favourites, home) : _favourites;
+        var abroad = PaperSlip.Shops(_favourites, home);
+        _paper = possible && (_slipOnly || abroad.Count > 0);
+        _shops = _paper ? abroad : _favourites;
         var trip = MarketTrip.Chosen(_shops, Store.TripMarketId());
         _market = ReceiptCheck.Preselect(_shops, trip, _reading.Chain, WalkOrders.TripDays())
             ?? (_slipOnly && _shops is [var only] && string.IsNullOrEmpty(_reading.Chain) ? only : null);
         _date = _reading.Date is { } printed && printed <= _today ? printed : _today;
+        if (NoSlip is not null)
+        {
+            _market = _shops.FirstOrDefault(m => m.Id == ChosenMarket) ?? _market;
+            _date = ReceiptCheck.Day(ChosenDate, _today) ?? _date;
+        }
     }
 }

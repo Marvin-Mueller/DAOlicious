@@ -1,0 +1,19 @@
+@using DAOlicious.Web.Household
+@using DAOlicious.Web.Shopping.Abroad
+@inject Departure Departure
+@inject AudienceResolver Audiences
+@inject FeatureAreaStore Areas
+@* Before a trip to a shop with export slips to redeem: what must not stay at home, from the day before
+   until everything is packed or the first line is ticked off. *@
+@if (_take is { } take)
+{
+    <div class="today-take">
+        <TakeAlongChips Items="take.Items" Packed="take.Packed" Label="@TakeAlong.Label(take.Day, Audiences.Today(), T)" Today />
+    </div>
+}
+
+@code {
+    private DAOlicious.Data.TakeLine? _take;
+
+    protected override void OnInitialized() => _take = Areas.Shows(FeatureArea.Shopping) ? Departure.Next() : null;
+}

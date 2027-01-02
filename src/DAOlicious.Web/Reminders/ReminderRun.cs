@@ -3,6 +3,7 @@ using DAOlicious.Web.Household;
 using DAOlicious.Web.Localization;
 using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Shopping;
+using DAOlicious.Web.Shopping.Abroad;
 using DAOlicious.Web.Planning;
 
 namespace DAOlicious.Web.Reminders;
@@ -15,6 +16,8 @@ namespace DAOlicious.Web.Reminders;
 /// </summary>
 public sealed partial class ReminderRun(HouseholdRegistry households, Accounts.AccountStore accounts, WebPushSender sender, ILogger<ReminderRun> log)
 {
+    private const int Noon = 12;
+
     /// <summary>Sends what is due now; the counts carry no ids, names or content.</summary>
     /// <param name="context">The ops request: each household is pinned to it in turn, so its stores and recipes resolve as in a page.</param>
     /// <param name="ct">Cancellation.</param>
@@ -51,7 +54,14 @@ public sealed partial class ReminderRun(HouseholdRegistry households, Accounts.A
                 }
 
                 var texts = Texts.For(UiLanguage.Find(subscription.Language) ?? UiLanguage.German);
-                var lines = Lines(services, audiences, today, person, texts.Language.Content).Only(subscription.Kinds);
+                var lines = (Lines(services, audiences, today, person, texts.Language.Content) with
+                {
+                    // In the morning for the same day, later for the next: then nobody has left yet. A household
+                    // that switched shopping off sees no chips on the start page, so it hears nothing either.
+                    Take = services.GetRequiredService<FeatureAreaStore>().Shows(FeatureArea.Shopping)
+                        ? services.GetRequiredService<Departure>().On(now.Hour < Noon ? today : today.AddDays(1))
+                        : null,
+                }).Only(subscription.Kinds);
                 if (lines.IsEmpty)
                 {
                     // Nothing to do today, so no push; checked again on the next wake-up within the window.

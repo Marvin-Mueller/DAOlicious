@@ -1,5 +1,6 @@
 using DAOlicious.Data;
 using DAOlicious.Web.Localization;
+using DAOlicious.Web.Shopping.Abroad;
 
 namespace DAOlicious.Web.Reminders;
 
@@ -31,6 +32,14 @@ public static class ReminderText
         return t["Today.Fresh", DayName(line.Day, today, t), string.Join(", ", line.Items)];
     }
 
+    /// <summary>What to take along: when, and the things still missing.</summary>
+    public static string Take(TakeLine line, DateOnly today, Texts t)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        ArgumentNullException.ThrowIfNull(t);
+        return t["Reminders.Take", TakeAlong.Label(line.Day, today, t), string.Join(", ", line.Items.Except(line.Packed).Select(i => TakeAlong.Name(i, t)))];
+    }
+
     /// <summary>The name of a kind on the settings page and in the settings row.</summary>
     public static string KindName(ReminderKind kind, Texts t)
     {
@@ -39,6 +48,7 @@ public static class ReminderText
         {
             ReminderKind.Fresh => t["Reminders.Kind.Fresh"],
             ReminderKind.Thaw => t["Reminders.Kind.Thaw"],
+            ReminderKind.TakeAlong => t["Shopping.Slips.Title"],
             _ => throw new ArgumentOutOfRangeException(nameof(kind)),
         };
     }
@@ -51,16 +61,18 @@ public static class ReminderText
         {
             ReminderKind.Fresh => t["Reminders.Kind.Fresh.Example"],
             ReminderKind.Thaw => t["Reminders.Kind.Thaw.Example"],
+            ReminderKind.TakeAlong => t["Reminders.Kind.Take.Example"],
             _ => throw new ArgumentOutOfRangeException(nameof(kind)),
         };
     }
 
-    /// <summary>The notification: thaw first (due tonight), then fresh, at most <see cref="MaxLines"/>.</summary>
+    /// <summary>The notification: what to take along first (without it the way was for nothing), then thaw (due tonight), then fresh, at most <see cref="MaxLines"/>.</summary>
     public static PushMessage Message(ReminderLines lines, DateOnly today, Texts t)
     {
         ArgumentNullException.ThrowIfNull(lines);
         ArgumentNullException.ThrowIfNull(t);
-        var rows = lines.Thaw.Select(names => Thaw(names, t)).Concat(lines.Fresh.Select(f => Fresh(f, today, t))).Take(MaxLines);
+        IEnumerable<string> take = lines.Take is { } line ? [Take(line, today, t)] : [];
+        var rows = take.Concat(lines.Thaw.Select(names => Thaw(names, t))).Concat(lines.Fresh.Select(f => Fresh(f, today, t))).Take(MaxLines);
         return new PushMessage(t["Reminders.Push.Title"], string.Join('\n', rows), "/");
     }
 }

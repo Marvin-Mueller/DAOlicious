@@ -1,6 +1,8 @@
 import { test, expect, afterPost, expectClosesSmoothly, savePerson, openExtra } from './fixtures';
 import { expectAccessibleInBothSchemes } from './axe';
 import type { Page } from '@playwright/test';
+import { rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
 // Signing out sends Clear-Site-Data, which removes the service worker mid-request; a favicon
 // it was still fetching then fails with net::ERR_FAILED in the console. Passkeys need no worker.
@@ -72,6 +74,28 @@ async function remindersOnThisDevice(page: Page) {
   await page.goto('/profile');
   await expect(row).toContainText('20 Uhr');
 
+  // Export slips are offered once the household has had one (here a redeemed one, which shows nowhere else).
+  const slips = join(process.env.E2E_DATA!, 'export-slips.json');
+  const at = new Date().toISOString();
+  await writeFile(slips, JSON.stringify([{
+    id: 'e2e-slip', marketId: 'node/1', market: 'Testladen Konstanz', country: 'DE', day: at.slice(0, 10), amount: 80, earns: true, stampedAt: at, redeemedAt: at,
+  }]));
+  // Removed also when a step fails, so that the specs after this one start without it.
+  try {
+    await row.click();
+    const take = page.locator('#reminders-TakeAlong');
+    await expect(take).not.toBeChecked();
+    const added = page.waitForResponse(r => r.url().endsWith('/reminders') && r.request().method() === 'POST');
+    await page.locator('label[for="reminders-TakeAlong"]').click();
+    expect((await added).status()).toBe(200);
+    await page.reload();
+    await expect(take).toBeChecked();
+    await page.goto('/profile');
+    await expect(row).toContainText('Ausfuhrscheine');
+  } finally {
+    await rm(slips);
+  }
+
   // Off again: the server forgets the device.
   await row.click();
   const off = page.waitForResponse(r => r.url().endsWith('/reminders') && r.request().method() === 'POST');
@@ -109,6 +133,7 @@ async function joinTheCook(cook: Page, other: Page) {
 }
 
 test('Set up, invite, sign out and sign in again with passkeys', async ({ page, browser }, testInfo) => {
+  test.slow(); // three people on three devices, and the reminders of one of them: over the usual limit on a slow runner
   test.skip(testInfo.project.name !== 'handy', 'one account file per server run');
   const first = await virtualAuthenticator(page);
 

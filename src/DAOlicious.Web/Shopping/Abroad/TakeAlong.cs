@@ -1,4 +1,6 @@
 using DAOlicious.Data;
+using DAOlicious.Web.Localization;
+using DAOlicious.Web.Profiles;
 
 namespace DAOlicious.Web.Shopping.Abroad;
 
@@ -17,6 +19,25 @@ public static class TakeAlong
     /// <summary>Every key.</summary>
     public static IReadOnlyList<string> All { get; } = [Slips, Id, CoolBag];
 
+    /// <summary>The word for one of them.</summary>
+    public static string Name(string item, Texts t)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        return item switch
+        {
+            Slips => t["Shopping.Slips.Take.Slips"],
+            Id => t["Shopping.Slips.Take.Id"],
+            _ => t["Shopping.Slips.Take.Bag"],
+        };
+    }
+
+    /// <summary>"Take along", or that it is for tomorrow.</summary>
+    public static string Label(DateOnly day, DateOnly today, Texts t)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        return day > today ? t["Shopping.Slips.Take.Tomorrow"] : t["Shopping.Slips.Take"];
+    }
+
     private static readonly HashSet<string> Cold = [with(StringComparer.Ordinal), "meat-fish", "dairy", "chilled", "frozen"];
 
     /// <summary>What to pack for a list: the cool bag only when something on it must stay cold.</summary>
@@ -24,13 +45,16 @@ public static class TakeAlong
         [.. All.Where(item => item != CoolBag || entries.Any(e => !e.Done && e.Department is { } d && Cold.Contains(d)))];
 
     /// <summary>
-    /// From when on a tick still counts: since the trip began, and for a market that simply stays chosen
-    /// at most since the evening before.
+    /// From when on a tick still counts: the start of the day before today. Packing on the morning before the trip
+    /// counts like packing in the evening, and nothing older is taken for a later trip.
     /// </summary>
-    public static DateTimeOffset Since(DateTimeOffset? tripStarted, DateTimeOffset now) =>
-        tripStarted is { } start && start > now.AddHours(-36) ? start : now.AddHours(-36);
+    public static DateTimeOffset Since(AudienceResolver audiences)
+    {
+        ArgumentNullException.ThrowIfNull(audiences);
+        return audiences.FromLocal(audiences.Today().AddDays(-1).ToDateTime(TimeOnly.MinValue));
+    }
 
-    /// <summary>What is packed for the running trip.</summary>
+    /// <summary>What is packed and still counts.</summary>
     public static IReadOnlyList<string> Packed(BorderTrip trip, DateTimeOffset? since)
     {
         ArgumentNullException.ThrowIfNull(trip);

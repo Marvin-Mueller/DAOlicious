@@ -1,6 +1,6 @@
 # Shopping abroad: allowances, export slips, stocking up
 
-> Stages 1 to 4 are built, except the comparison by kind of food (2c) and the reminder before leaving (3c). Stage 5 is open.
+> Stages 1 to 4 are built, except the comparison by kind of food (2c). Stage 5 is open.
 
 ## Problem
 Households near a border often shop on the other side. What they may bring home free of duty, from which
@@ -43,7 +43,7 @@ same sheet at any time. No new page.
 | 2b | Several purchases in a day: one total, each receipt above the slip's limit | built |
 | 3a | Export slips by themselves from a receipt, with deadline: open, stamped, redeemed; what to take along; the question at the next receipt | built |
 | 3b | Reading the stamped slip with the round button, the digital slip | built |
-| 3c | The reminder before leaving | open: needs the day of a trip, which the app does not know yet |
+| 3c | The reminder before leaving, on the start page and as a daily reminder | built |
 | 4 | What to stock up on, how much and when | built |
 | 5 | Is the trip worth it, holidays abroad, cold chain | open |
 
@@ -141,8 +141,15 @@ The app cannot learn from customs what became of a slip.
 - **Take along while planning, not in the shop:** in the shop it is too late, the slip lies at
   home. As soon as a market with stamped slips is on the trip, "Take along" shows
   the slips, an ID, and a cool bag when chilled food is on the list, each a chip to tick. Once everything is packed or
-  the first line is ticked, only how to redeem is left. 3c: once the app
-  knows the day of a trip, the opt-in reminder may name it before leaving.
+  the first line is ticked, only how to redeem is left.
+- **Before leaving (3c, `Departure`):** the day is the household's usual one at the shops with paper slips to redeem
+  (`ShoppingDay` over the ticks at those shops only), or today once a trip there is started; a trip started elsewhere
+  today wins over the habit. From the day before, the start page shows the same chips until everything is packed or
+  the first line is ticked off at one of these shops or without a chosen market (bread from the baker at home ends nothing). The daily reminder has a kind for it, offered once the household has had a slip: in
+  the morning for the same day, later for the next. It names only what is not packed yet. What was packed since the
+  start of the day before counts, whenever the shop is chosen, so also for a second trip the same afternoon; older ticks
+  were for another trip. A trip chosen the evening before is the trip of the day until somebody has shopped on it. A form
+  the server gives no slip for comes back with the reason and with the shop and day that were chosen.
 - **On the list:** one line with a symbol per slip and what they bring back (the reduced VAT in the total, an estimate,
   since some goods carry the higher rate and shops may keep a fee): the slips of the trip's shops, else those that
   still need their stamp. Stamped slips for a trip that is not planned wait in the "⋯" menu.

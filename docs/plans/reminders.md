@@ -38,6 +38,8 @@ the decision:
    - `opened`: pantry items opened longer than their source-backed storage rule (20d,
      `storage-rules.json`);
    - `freezer`: frozen portions near their freezer date (24c).
+   - `takeAlong`: export slips, an ID and a cool bag before a trip across the border
+     (`Departure`, [shopping-abroad.md](shopping-abroad.md) stage 3c), offered once the household has had a slip.
    A kind is offered only once its data source exists; 30b ships `fresh` (and `thaw` when
    that idea is merged).
 3. **Who gets it: a device of a signed-in person.** A push subscription belongs to one device

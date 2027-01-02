@@ -1,5 +1,6 @@
 using System.Globalization;
 using DAOlicious.Web.Household;
+using DAOlicious.Web.Profiles;
 using DAOlicious.Web.Shopping.Receipts;
 
 namespace DAOlicious.Web.Shopping.Abroad;
@@ -34,6 +35,12 @@ public static class SlipEndpoints
     /// <summary>Field of the receipt check: the customs form itself was scanned.</summary>
     public const string PaperField = "slip-paper";
 
+    /// <summary>Value of the shop on a scanned form with price rows: none of the listed shops, so only the prices are saved.</summary>
+    public const string NoSlipShop = "none";
+
+    /// <summary>Field of a thing to take along: tapped on the start page, so the tap comes back there.</summary>
+    public const string TodayField = "today";
+
     /// <summary>Maps the posts.</summary>
     public static IEndpointRouteBuilder MapSlipEndpoints(this IEndpointRouteBuilder app)
     {
@@ -59,15 +66,15 @@ public static class SlipEndpoints
 
             // From the page after a receipt: back there, with the same confirmation.
             return Results.LocalRedirect(int.TryParse(form[ShoppingPriceEndpoints.NotedParam], NumberStyles.None, CultureInfo.InvariantCulture, out var noted)
-                ? $"{ReceiptCheck.PagePath}?{ShoppingPriceEndpoints.NotedParam}={noted}&{ShoppingPriceEndpoints.SlipParam}={Uri.EscapeDataString(id)}"
+                ? $"{ReceiptCheck.PagePath}?{ShoppingPriceEndpoints.NotedParam}={noted}&{ShoppingPriceEndpoints.SlipParam}={Uri.EscapeDataString(id)}{(form.ContainsKey(ShoppingPriceEndpoints.FormParam) ? $"&{ShoppingPriceEndpoints.FormParam}=1" : "")}"
                 : ShoppingEndpoints.PagePath);
         });
 
-        _ = app.MapPost(PackPath, (IFormCollection form, BorderTripStore trips, ShoppingListStore list, TimeProvider time) =>
+        _ = app.MapPost(PackPath, (IFormCollection form, BorderTripStore trips, AudienceResolver audiences, TimeProvider time) =>
         {
             var packed = form.ContainsKey("pack");
-            trips.Pack(form[packed ? "pack" : "unpack"], packed, TakeAlong.Since(list.TripStartedAt(), time.GetUtcNow()), time.GetUtcNow());
-            return Results.LocalRedirect(ShoppingEndpoints.PagePath);
+            trips.Pack(form[packed ? "pack" : "unpack"], packed, TakeAlong.Since(audiences), time.GetUtcNow());
+            return Results.LocalRedirect(form.ContainsKey(TodayField) ? "/" : ShoppingEndpoints.PagePath);
         });
 
         return app;
@@ -98,6 +105,10 @@ public static class SlipEndpoints
 
         return earned;
     }
+
+    /// <summary>Whether the posted receipt earns a slip at all.</summary>
+    internal static bool Gives(IFormCollection form, Market? shop, DateOnly? day, string? home) =>
+        shop is not null && day is { } bought && PaidPrice.TryParse(form[TotalField], out var total) && ExportSlip.Of(shop, bought, total, home) is { Earns: true };
 
     private static ExportSlip? Earned(IFormCollection form, ExportSlipStore slips, Market shop, DateOnly day, string? home, DateTimeOffset now) =>
         PaidPrice.TryParse(form[TotalField], out var total) && ExportSlip.Of(shop, day, total, home) is { } slip
