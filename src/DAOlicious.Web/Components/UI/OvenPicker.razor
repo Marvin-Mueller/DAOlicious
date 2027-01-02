@@ -1,0 +1,29 @@
+@using DAOlicious.Web.Kitchens
+@using DAOlicious.Web.Recipes
+@inject KitchenStore Kitchen
+
+@* How the household's oven heats, under Settings → Sprache, beside the measures (docs/plans/kitchen-fit.md): what a
+   tap on a temperature in a step has set, to change or to forget. Nobody has to come here first. *@
+<div class="measure-picker">
+    <p id="oven-heading" class="settings__label">@T["Kitchen.Oven.Title"]</p>
+    <form method="post" action="@KitchenEndpoints.OvenPath" data-enhance>
+        <AntiforgeryToken />
+        <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+        <div class="segmented segmented--fill" role="group" aria-labelledby="oven-heading">
+            <button type="submit" name="@KitchenEndpoints.OvenField" value="@KitchenEndpoints.Forget" class="segmented__item"
+                    aria-pressed="@Pressed(null)" data-testid="oven-none">@T["Kitchen.Oven.AsWritten"]</button>
+            @foreach (var mode in Enum.GetValues<OvenMode>())
+            {
+                <button type="submit" name="@KitchenEndpoints.OvenField" value="@KitchenEndpoints.ValueOf(mode)" class="segmented__item"
+                        aria-pressed="@Pressed(mode)" data-testid="oven-@KitchenEndpoints.ValueOf(mode)">@T[mode == OvenMode.Fan ? "Kitchen.Oven.Fan" : "Kitchen.Oven.Conventional"]</button>
+            }
+        </div>
+    </form>
+</div>
+
+@code {
+    /// <summary>Page to come back to after the choice.</summary>
+    [Parameter, EditorRequired] public string ReturnUrl { get; set; } = "/profile";
+
+    private string Pressed(OvenMode? mode) => Kitchen.Get().Oven == mode ? "true" : "false";
+}
