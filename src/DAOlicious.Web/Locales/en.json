@@ -3432,6 +3432,8 @@
   "Evening.Placeholder": "e.g. four friends are coming on Saturday",
   "Evening.Unread": "Say the day and who is coming.",
   "Evening.Visit": "Guests",
+  "Evening.TooFar": "Too far ahead: you can plan until {0}.",
+  "Evening.Guests.Open": "Number of guests open",
   "Evening.Plan": "Plan",
   "Evening.Facts": "Understood",
   "Evening.Guests.one": "{0} guest",

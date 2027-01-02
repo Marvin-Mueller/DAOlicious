@@ -2,16 +2,21 @@
 @inject AudienceResolver Audiences
 
 @* What a sentence about guests would set up (docs/plans/evening.md): name, day, serving time and guests
-   as a fact strip, one button. Nothing happens before it is tapped; Enter in the asking field sends
-   the same form (data-ask-enter). *@
-<form method="post" action="@Evening.Path" data-enhance data-ask-enter class="evening-card" data-testid="evening-card">
+   as a fact strip, one button. Nothing happens before it is tapped. A field that shows the card
+   while somebody types may mark the form for its own script (More). *@
+<form method="post" action="@Evening.Path" data-enhance class="evening-card" data-testid="evening-card" @attributes="More">
     <AntiforgeryToken />
     <input type="hidden" name="@Evening.SentenceField" value="@Sentence" />
     <h3 class="evening-card__name">@Offer.Name</h3>
     <ul class="fact-strip" aria-label="@T["Evening.Facts"]">
         <li class="fact-strip__cell"><Icon Name="calendar" /><strong class="fact-strip__value">@PlanDates.Relative(Offer.Reading.Day, Audiences.Today(), T, brief: true)</strong></li>
         <li class="fact-strip__cell"><Icon Name="clock" /><strong class="fact-strip__value">@Offer.Reading.ServeAt.ToString("t", T.Language.Culture)</strong></li>
-        @if (People > 0)
+        @if (Offer.Guests is null)
+        {
+            @* Said without a number: the amounts will count the household only until the guests answer. *@
+            <li class="fact-strip__cell"><Icon Name="users" /><strong class="fact-strip__value" aria-hidden="true">?</strong><span class="visually-hidden">@T["Evening.Guests.Open"]</span></li>
+        }
+        else if (People > 0)
         {
             <li class="fact-strip__cell"><Icon Name="users" /><strong class="fact-strip__value">@People</strong><span class="visually-hidden">@T.Plural("Evening.Guests", People)</span></li>
         }
@@ -25,6 +30,9 @@
 
     /// <summary>The sentence as typed; the post reads it again.</summary>
     [Parameter, EditorRequired] public string Sentence { get; set; } = "";
+
+    /// <summary>Further attributes of the form.</summary>
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? More { get; set; }
 
     private int People => (Offer.Guests ?? 0) + Offer.Known.Count;
 }

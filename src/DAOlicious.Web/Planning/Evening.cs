@@ -42,11 +42,26 @@ public sealed class Evening(
     public static int Waiting(Occasion? occasion, GuestInvite? invite) =>
         occasion is null ? 0 : Math.Max(0, occasion.Expected - (invite?.Answers.Count ?? 0));
 
+    /// <summary>
+    /// The last day that can be planned, when the sentence is about a meal with guests beyond it;
+    /// null for every other sentence. "Not understood" and "too far ahead" need different words.
+    /// </summary>
+    public DateOnly? TooFarFor(string? sentence)
+    {
+        var today = audiences.Today();
+        return Understood(sentence).Reading is { } reading && reading.Day > today.AddDays(MealPlanEndpoints.DaysAhead) ? today.AddDays(MealPlanEndpoints.DaysAhead) : null;
+    }
+
+    private (EveningReading? Reading, List<PersonProfile> Kept) Understood(string? sentence)
+    {
+        var kept = audiences.People.Where(p => p is { Visitor: true, Guest: null }).ToList();
+        return (EveningSentence.Read(sentence, texts.Language.BaseLanguage, audiences.LocalNow(), [.. kept.Select(p => (p.Id, p.Name))]), kept);
+    }
+
     /// <summary>Reads a sentence; null unless it plans a meal with guests on a day that can be planned.</summary>
     public EveningOffer? Read(string? sentence, HttpContext? context)
     {
-        var kept = audiences.People.Where(p => p is { Visitor: true, Guest: null }).ToList();
-        var reading = EveningSentence.Read(sentence, texts.Language.BaseLanguage, audiences.LocalNow(), [.. kept.Select(p => (p.Id, p.Name))]);
+        var (reading, kept) = Understood(sentence);
         if (reading is null || !MealPlanEndpoints.CanPlan(reading.Day, audiences.Today()))
         {
             return null;
@@ -126,19 +141,23 @@ public sealed class Evening(
         var menu = GuestMenu.Suggest(evaluated, all, plan.GetAll(), day, meal);
         var key = string.Join(',', table.Select(p => p.Id));
         List<string> planned = [.. menu.Dishes.Where(d => host.Plan(day, meal, d.Recipe.Id, d.Recipe.Title, key, today)).Select(d => d.Recipe.Id)];
-        if (planned.Count == 0)
-        {
-            return;
-        }
-
-        if (occasions.Find(day, meal) is { } occasion)
+        if (planned.Count > 0 && occasions.Find(day, meal) is { } occasion)
         {
             occasions.Choose(occasion.Id, plan.GetAll().Where(m => m.Day == day && m.Meal == meal && planned.Contains(m.RecipeId)).Select(m => m.Id));
         }
 
-        if (areas.Get().Shows(FeatureArea.Shopping))
+        if (!areas.Get().Shows(FeatureArea.Shopping))
         {
-            _ = EveningRefit.ToList(planned, day, today, language, plan, recipes, extras, list, audiences);
+            return;
+        }
+
+        // Said again with another number: the dishes of this meal already on the list get the new amounts.
+        var batch = EveningRefit.Batch(day);
+        var listed = list.GetAll().Where(e => e.Batch == batch).Select(e => e.RecipeId).ToHashSet();
+        List<string> again = [.. plan.GetAll().Where(m => m.Day == day && m.Meal == meal && m.RecipeId is { } id && listed.Contains(id)).Select(m => m.RecipeId!)];
+        if (planned.Count + again.Count > 0)
+        {
+            _ = EveningRefit.ToList([.. planned.Union(again)], day, today, language, plan, recipes, extras, list, audiences);
         }
     }
 

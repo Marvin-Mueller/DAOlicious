@@ -104,7 +104,7 @@ public static class HistoryText
 
     /// <summary>The day of the occasion an evening named.</summary>
     private static DateOnly? DayOf(HistoryEntry entry) =>
-        entry.Changes.FirstOrDefault(c => c.Store == "occasions")?.After is { ValueKind: System.Text.Json.JsonValueKind.Object } row && row.TryGetProperty("day", out var day)
+        entry.Changes.FirstOrDefault(c => c.Store == "occasions" && c.After is not null)?.After is { ValueKind: System.Text.Json.JsonValueKind.Object } row && row.TryGetProperty("day", out var day)
             ? Planning.MealPlanEndpoints.ParseDay(day.GetString())
             : null;
 

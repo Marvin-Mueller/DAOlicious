@@ -84,7 +84,8 @@ public sealed class EveningRefit(
         return put;
     }
 
-    private static string Batch(DateOnly day) => $"week:{MealPlanEndpoints.Iso(MealPlan.WeekStart(day))}";
+    /// <summary>The key of the week's lines on the shopping list.</summary>
+    internal static string Batch(DateOnly day) => $"week:{MealPlanEndpoints.Iso(MealPlan.WeekStart(day))}";
 
     /// <summary>The lines follow the dish, but only where the menu was on the list: nothing is added the household did not ask for.</summary>
     private void Relist(MenuExchange exchange, DateOnly day, DateOnly today, ContentLanguage? language)

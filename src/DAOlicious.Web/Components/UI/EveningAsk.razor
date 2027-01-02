@@ -19,6 +19,10 @@
     {
         <EveningCard Offer="offer" Sentence="@Sentence" />
     }
+    else if (_tooFar is { } last)
+    {
+        <Notice Kind="info"><span>@T["Evening.TooFar", last.ToString("M", T.Language.Culture)]</span></Notice>
+    }
     else if (_asked)
     {
         <Notice Kind="info"><span>@T["Evening.Unread"]</span></Notice>
@@ -36,6 +40,7 @@
     [SupplyParameterFromForm(FormName = FormName)] private string? Sentence { get; set; }
 
     private EveningOffer? _offer;
+    private DateOnly? _tooFar;
     private bool _asked;
 
     private void Read()
@@ -43,5 +48,6 @@
         Sentence = Sentence?.Trim();
         _asked = true;
         _offer = Evening.Read(Sentence, HttpContext);
+        _tooFar = _offer is null ? Evening.TooFarFor(Sentence) : null;
     }
 }

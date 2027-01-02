@@ -1,5 +1,6 @@
 ---
 kind: improved
+spot: /week plan-evening
 ---
 
 ## en

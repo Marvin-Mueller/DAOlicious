@@ -47,7 +47,7 @@ public sealed partial class MealPlanEndpointsTests
         Assert.EndsWith($"&{GuestEndpoints.SheetParam}={Iso(tomorrow)}", location, StringComparison.Ordinal);
         using var scope = _factory.Services.CreateScope();
         var occasion = Assert.Single(Store<OccasionStore>(scope).GetAll());
-        Assert.Equal((tomorrow, MealSlot.Dinner, "Besuch", new TimeOnly(18, 30), 4), (occasion.Day, occasion.Meal, occasion.Name, occasion.ServeAt, occasion.Expected));
+        Assert.Equal((tomorrow, MealSlot.Dinner, "Gäste", new TimeOnly(18, 30), 4), (occasion.Day, occasion.Meal, occasion.Name, occasion.ServeAt, occasion.Expected));
         Assert.NotNull(Store<GuestInviteStore>(scope).For(tomorrow, MealSlot.Dinner));
         Assert.Equal(["cream", "roast", "soup"], _plan.GetAll().Where(m => m.Day == tomorrow && m.Meal == MealSlot.Dinner).Select(m => m.RecipeId).Order());
         // The two people of the household and four guests who have not answered yet.
@@ -104,6 +104,40 @@ public sealed partial class MealPlanEndpointsTests
         using var scope = _factory.Services.CreateScope();
         Assert.Empty(Store<OccasionStore>(scope).GetAll());
         Assert.Empty(_plan.GetAll());
+    }
+
+    [Fact]
+    public async Task Evening_SaidAgainWithAnotherNumber_RefreshesTheAmountsOnTheList()
+    {
+        SeedMenu();
+        _ = await EveningAsync(FourFriends);
+
+        _ = await EveningAsync("Morgen kommen sechs Freunde zum Znacht");
+
+        Assert.Equal("Poulet 800 g", string.Join(";", ShoppingList.Merge(_list.GetAll()).Where(l => l.Name == "Poulet").Select(l => $"{l.Name} {l.Quantity}")));
+        Assert.Equal(3, _plan.GetAll().Count);
+    }
+
+    [Fact]
+    public async Task Evening_BeyondThePlanningWindow_SaysUntilWhen_NotThatItDidNotUnderstand()
+    {
+        using var resp = await _client.PostFormAsync("/week", "/week", [new("_handler", "evening-ask"), new("Sentence", "In sechs Wochen kommen vier Freunde zum Znacht")]);
+
+        var page = WebUtility.HtmlDecode(await resp.Content.ReadAsStringAsync());
+        Assert.DoesNotContain("data-testid=\"evening-card\"", page, StringComparison.Ordinal);
+        Assert.Contains("Zu weit voraus", page, StringComparison.Ordinal);
+        Assert.Contains(_today.AddDays(MealPlanEndpoints.DaysAhead).ToString("M", System.Globalization.CultureInfo.GetCultureInfo("de-CH")), page, StringComparison.Ordinal);
+        Assert.DoesNotContain("Sag den Tag", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Evening_WithoutANumber_ShowsTheGuestsAsOpen()
+    {
+        using var resp = await _client.PostFormAsync("/week", "/week", [new("_handler", "evening-ask"), new("Sentence", "Morgen kommen ein paar Freunde zum Znacht")]);
+
+        var page = WebUtility.HtmlDecode(await resp.Content.ReadAsStringAsync());
+        Assert.Contains("data-testid=\"evening-card\"", page, StringComparison.Ordinal);
+        Assert.Contains("Anzahl Gäste offen", page, StringComparison.Ordinal);
     }
 
     [Fact]
