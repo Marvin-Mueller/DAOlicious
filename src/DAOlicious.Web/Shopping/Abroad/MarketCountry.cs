@@ -21,10 +21,14 @@ public static partial class MarketCountry
     {
         ArgumentNullException.ThrowIfNull(market);
         // The place says it for sure; a chain can open shops on the other side too.
-        var code = Postcode().Match(market.Address ?? "");
-        return (code.Success && (market.Lat != 0 || market.Lon != 0) ? OfPostcode(code.Value, market.Lat, market.Lon) : null)
+        var code = PostcodeOf(market);
+        return (code is not null && (market.Lat != 0 || market.Lon != 0) ? OfPostcode(code, market.Lat, market.Lon) : null)
             ?? BorderRules.Default.Chains.GetValueOrDefault(market.Chain);
     }
+
+    /// <summary>The postcode in the market's address, or null.</summary>
+    internal static string? PostcodeOf(Market market) =>
+        Postcode().Match(market.Address ?? "") is { Success: true } code ? code.Value : null;
 
     /// <summary>What is paid with there, or null when the country is unsure.</summary>
     public static string? Currency(Market market) => Of(market) switch

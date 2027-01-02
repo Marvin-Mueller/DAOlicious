@@ -13,7 +13,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 namespace DAOlicious.Web.Tests;
 
 /// <summary>The app on a household of its own, with markets on both sides of a border.</summary>
-internal sealed class BorderFactory(string dir, ShoppingListStore list, MarketStore markets, BorderTripStore trips) : WebApplicationFactory<Program>
+internal sealed class BorderFactory(string dir, ShoppingListStore list, MarketStore markets, BorderTripStore trips, TimeProvider? clock = null) : WebApplicationFactory<Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -32,6 +32,10 @@ internal sealed class BorderFactory(string dir, ShoppingListStore list, MarketSt
             _ = services.RemoveAll<ShoppingPriceStore>().AddSingleton(new ShoppingPriceStore(Path.Combine(dir, "shopping-prices.json")));
             _ = services.RemoveAll<PlanSettingsStore>().AddSingleton(new PlanSettingsStore(new HouseholdFolder(dir)));
             _ = services.RemoveAll<BorderTripStore>().AddSingleton(trips);
+            if (clock is not null)
+            {
+                _ = services.RemoveAll<TimeProvider>().AddSingleton(clock);
+            }
         });
     }
 }

@@ -33,7 +33,7 @@ public sealed class BorderPageTests : IDisposable
         _list = new ShoppingListStore(Path.Combine(_dir, "shopping-list.json"));
         _trips = new BorderTripStore(new HouseholdFolder(_dir));
         _factory = new BorderFactory(_dir, _list, markets, _trips);
-        _ = _list.AddOwn("1.5 kg Hackfleisch");
+        _ = _list.AddOwn("1.5 kg Hackfleisch", department: "meat-fish");
     }
 
     /// <inheritdoc/>
@@ -60,7 +60,9 @@ public sealed class BorderPageTests : IDisposable
     [Fact]
     public async Task FarFromEveryLimit_OnlyTheMenuLeadsToTheSheet()
     {
-        var client = _factory.CreateClient();
+        // A week without a public holiday, which would be worth a word.
+        await using var factory = At("2027-01-11");
+        var client = factory.CreateClient();
         _list.ChooseTrip(German.Id);
         _trips.Choose([], 2, DateTimeOffset.UtcNow);
         using var party = await client.PostFormAsync(ShoppingEndpoints.PagePath, BorderEndpoints.PartyPath, [new("guests", "plus")]);
@@ -142,6 +144,46 @@ public sealed class BorderPageTests : IDisposable
         var six = await client.GetStringAsync(Page);
         Assert.Equal(1, six.Split("<span data-on").Length - 1);
         Assert.Contains("data-count-roll=\"abroad-people\">6<", six, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task TheGain_StandsBesideTheSum_AndTheCarCanBeLeftOut()
+    {
+        var client = _factory.CreateClient();
+        _list.ChooseTrip(German.Id);
+        _ = _list.AddOwn("Olivenöl");
+        _ = _list.AddOwn("Waschmittel");
+        var prices = _factory.Services.GetRequiredService<ShoppingPriceStore>();
+        _ = prices.Note([("Olivenöl", "10"), ("Waschmittel", "10")], German.Name, DateTimeOffset.UtcNow);
+        Assert.DoesNotContain("trip-worth", await client.GetStringAsync(Page), StringComparison.Ordinal);
+
+        _ = prices.Note([("Olivenöl", "40"), ("Waschmittel", "40")], Swiss.Name, DateTimeOffset.UtcNow);
+        var page = await TextOf(client, Page);
+        Assert.Matches("data-count-roll=\"abroad-gain\">\\+\\d+\u00a0CHF<", page);
+        Assert.Contains("Lohnt sich: ca. ", page, StringComparison.Ordinal);
+        Assert.Matches("Auto, 9\\d km", page);
+        Assert.Contains("2 von 3 Artikeln verglichen", page, StringComparison.Ordinal);
+
+        using var walk = await client.PostFormAsync(ShoppingEndpoints.PagePath, BorderEndpoints.CarPath, [new("car", "0")]);
+        page = await TextOf(client, Page);
+        Assert.DoesNotMatch("Auto, 9\\d km", page);
+        Assert.Contains("name=\"car\" value=\"1\" aria-pressed=\"false\"", page, StringComparison.Ordinal);
+        Assert.Contains("Mit dem Auto", page, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("2027-01-02", "Mittwoch")] // Epiphany, a holiday in the south of Germany
+    [InlineData("2027-01-06", null)] // on the day itself the market's own line says it
+    [InlineData("2027-01-11", null)]
+    public async Task AHolidayAtTheShopAbroad_IsNamedBeforeTheTrip(string today, string? day)
+    {
+        await using var factory = At(today);
+        _list.ChooseTrip(German.Id);
+
+        var page = await TextOf(factory.CreateClient(), Page);
+
+        Assert.Equal(day is not null, page.Contains("abroad-closing", StringComparison.Ordinal));
+        Assert.Equal(day is not null, page.Contains(day + ": Feiertag, EDEKA ist zu", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -285,6 +327,7 @@ public sealed class BorderPageTests : IDisposable
         var page = System.Net.WebUtility.HtmlDecode(await client.GetStringAsync(Page));
         Assert.Contains(Row, page, StringComparison.Ordinal);
         Assert.Contains("1,5 von 1 kg", page, StringComparison.Ordinal);
+        Assert.Matches("(?s)went-home__freeze\">.*?Gleich einfrieren", page);
         Assert.Matches("(?s)abroad__warn\">.*?</svg>Beim Zoll anmelden", page);
 
         // Moving on to another shop is the same trip; the day after, the allowance starts anew.
@@ -340,4 +383,13 @@ public sealed class BorderPageTests : IDisposable
 
     private static async Task<string> TextOf(HttpClient client, Uri page) =>
         System.Net.WebUtility.HtmlDecode(await client.GetStringAsync(page));
+
+    private BorderFactory At(string day) => new(
+        _dir, _list, new MarketStore(Path.Combine(_dir, MarketStore.FileName), Path.Combine(_dir, MarketStore.FavouritesFileName)), _trips,
+        new FixedClock(DateTimeOffset.Parse(day + "T09:00:00Z", System.Globalization.CultureInfo.InvariantCulture)));
+
+    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
 }

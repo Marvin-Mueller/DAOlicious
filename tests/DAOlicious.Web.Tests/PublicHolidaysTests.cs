@@ -8,6 +8,8 @@ public sealed class PublicHolidaysTests
 {
     private const string Zurich = "Beispielweg 1, 8000 Zürich";
     private const string German = "Beispielweg 1, 79999 Musterstadt";
+    private const string Bavarian = "Beispielweg 1, 87999 Musterstadt";
+    private const string Saxon = "Beispielweg 1, 01999 Musterstadt";
     private const string Unknown = "";
     private const string MoSa = "Mo-Sa 08:00-20:00";
 
@@ -27,8 +29,16 @@ public sealed class PublicHolidaysTests
     [InlineData(Zurich, MoSa, "2026-04-03 10:00", OpeningState.Unknown, null)] // not in every canton
     [InlineData(Zurich, MoSa, "2026-05-14 10:00", OpeningState.Opens, "2026-05-15 08:00")] // Ascension Day
     [InlineData(German, MoSa, "2026-05-25 10:00", OpeningState.Opens, "2026-05-26 08:00")] // Whit Monday
-    [InlineData(German, MoSa, "2026-06-04 10:00", OpeningState.Unknown, null)] // Corpus Christi, some states
-    [InlineData(German, MoSa, "2026-11-18 10:00", OpeningState.Unknown, null)] // Repentance Day, Saxony
+    [InlineData(Saxon, MoSa, "2026-06-04 10:00", OpeningState.Unknown, null)] // Corpus Christi, some states
+    [InlineData(Saxon, MoSa, "2026-11-18 10:00", OpeningState.Unknown, null)] // Repentance Day, Saxony
+    // The south of Germany is known by its postcodes
+    [InlineData(German, MoSa, "2026-06-04 10:00", OpeningState.Opens, "2026-06-05 08:00")]
+    [InlineData(German, MoSa, "2026-11-18 10:00", OpeningState.OpenUntil, "2026-11-18 20:00")]
+    [InlineData(German, MoSa, "2027-01-06 10:00", OpeningState.Opens, "2027-01-07 08:00")] // Epiphany
+    [InlineData(Bavarian, MoSa, "2027-01-06 10:00", OpeningState.Opens, "2027-01-07 08:00")]
+    [InlineData(Saxon, MoSa, "2027-01-06 10:00", OpeningState.Unknown, null)]
+    [InlineData(German, MoSa, "2026-08-15 10:00", OpeningState.OpenUntil, "2026-08-15 20:00")]
+    [InlineData(Bavarian, MoSa, "2026-08-15 10:00", OpeningState.Unknown, null)] // Assumption Day, some towns
     // Each country has its own
     [InlineData(Zurich, MoSa, "2026-10-03 10:00", OpeningState.OpenUntil, "2026-10-03 20:00")]
     [InlineData(German, MoSa, "2026-10-03 10:00", OpeningState.Opens, "2026-10-05 08:00")]
@@ -75,6 +85,18 @@ public sealed class PublicHolidaysTests
             Hours: [new(5, "08:00", "20:00")], HoursComplete: true);
 
         Assert.Equal(onUnityDay, PublicHolidays.EffectOn(market, new DateTime(2026, 10, 3, 0, 0, 0, DateTimeKind.Unspecified)));
+    }
+
+    [Theory]
+    [InlineData("2027-01-06", true)] // Wednesday, Epiphany
+    [InlineData("2027-01-07", false)]
+    [InlineData("2026-11-01", false)] // All Saints on a Sunday: closed anyway
+    public void Closes_OnlyOnADayItIsUsuallyOpen(string day, bool closes)
+    {
+        var market = new Market("node/1", "demo", "Demo", German, "", 47.4, 8.5, null);
+
+        Assert.Equal(closes, PublicHolidays.Closes(market, DateOnly.Parse(day, CultureInfo.InvariantCulture)));
+        Assert.False(PublicHolidays.Closes(market with { OpeningHours = MoSa, Hours = [new(5, "08:00", "20:00")] }, new DateOnly(2027, 1, 6)));
     }
 
     [Fact]

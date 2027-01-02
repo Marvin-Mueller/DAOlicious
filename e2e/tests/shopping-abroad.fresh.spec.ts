@@ -562,3 +562,51 @@ test('Shopping abroad: what is bought every week and keeps long is suggested in 
   await unfoldTrip(page);
   for (const name of [home, there]) await removeShop(page, name);
 });
+
+test('Shopping abroad: what the trip saves, and the way there counts only by car', async ({ page }) => {
+  const swiss = 'Testladen Zürich';
+  const items = ['Testseife', 'Testkerzen'];
+  await addShop(page, shop, 'Beispielplatz 1, 78462 Konstanz', 47.66, 9.17);
+  await addShop(page, swiss, 'Beispielweg 2, 8000 Zürich', 47.38, 8.54);
+  await page.goto('/shopping');
+  for (const item of items) await addOwnLine(page, item);
+  await pickMarket(page, new RegExp(`einkaufen \\(${swiss}\\)`));
+  for (const item of items) await notePrice(page, item, '40,00');
+  await pickMarket(page, new RegExp(`einkaufen \\(${shop}\\)`));
+  await expect(page.locator('.abroad__gain')).toHaveCount(0);
+  for (const item of items) await notePrice(page, item, '10,00');
+
+  // The row says what is left, the sheet where it comes from.
+  const row = page.locator('button.abroad');
+  await expect(row.locator('.abroad__gain')).toContainText(/\+\d+\sCHF/);
+  await row.click();
+  const worth = page.getByTestId('trip-worth');
+  const net = async () => Number(/\+(\d+)/.exec(await worth.locator('.trip-worth__net').innerText())?.[1]);
+  await expect(worth.locator('.share-row')).toHaveCount(2);
+  const driven = await net();
+  await expectNoHorizontalScroll(page);
+
+  // On foot or by train the way costs nothing; the sheet stays open, and the next visit remembers it.
+  const car = worth.getByRole('button', { name: 'Mit dem Auto' });
+  await expect(car).toHaveAttribute('aria-pressed', 'true');
+  await afterPost(page, () => car.click());
+  await expect(car).toHaveAttribute('aria-pressed', 'false');
+  await expect(worth).toBeVisible();
+  await expect(worth.locator('.share-row')).toHaveCount(1);
+  expect(await net()).toBeGreaterThan(driven);
+  await page.goto('/shopping');
+  await row.click();
+  await expect(car).toHaveAttribute('aria-pressed', 'false');
+  await afterPost(page, () => car.click());
+  await expect(worth.locator('.share-row')).toHaveCount(2);
+
+  // Back to the empty state.
+  await page.goto('/shopping');
+  for (const item of items) await tickLine(page, item);
+  await openDone(page);
+  await afterPost(page, () => page.locator('form[action="/shopping/remove-done"] button').click());
+  await unfoldTrip(page);
+  await afterPost(page, () => page.getByRole('button', { name: 'Ohne Markt' }).click());
+  await removeShop(page, swiss);
+  await removeShop(page, shop);
+});

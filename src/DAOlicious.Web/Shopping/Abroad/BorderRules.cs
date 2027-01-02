@@ -105,6 +105,13 @@ public sealed record DigitalSlipRule(Uri App, IReadOnlyList<string> Chains, Date
 /// <param name="Source">Where it was published.</param>
 public sealed record EuroRate(decimal Euro, DateOnly On, Uri Source);
 
+/// <summary>What driving costs beyond owning the car: fuel, tyres, service and wear.</summary>
+/// <param name="PerKm">Per kilometre, in the home currency.</param>
+/// <param name="By">Who publishes it.</param>
+/// <param name="On">When it was published.</param>
+/// <param name="Source">Where it was published.</param>
+public sealed record CarCost(decimal PerKm, string By, DateOnly On, Uri Source);
+
 /// <summary>The rules for people who live in one country and shop in another.</summary>
 /// <param name="Checked">When the values were compared with the official pages.</param>
 /// <param name="Source">Official page of the allowances.</param>
@@ -116,9 +123,10 @@ public sealed record EuroRate(decimal Euro, DateOnly On, Uri Source);
 /// <param name="Rate">Exchange rate for the value limit.</param>
 /// <param name="Groups">The allowances, the first match wins.</param>
 /// <param name="Slips">Export slip rule per country shopped in.</param>
+/// <param name="Car">What the way there costs.</param>
 public sealed record HomeRules(
     DateOnly Checked, Uri Source, Uri ValueSource, string Currency, decimal ValueLimit, decimal Vat, Uri VatSource, EuroRate Rate,
-    IReadOnlyList<AllowanceGroup> Groups, IReadOnlyDictionary<string, ExportSlipRule> Slips);
+    IReadOnlyList<AllowanceGroup> Groups, IReadOnlyDictionary<string, ExportSlipRule> Slips, CarCost? Car = null);
 
 /// <summary>
 /// Customs rules as data with source and date (<c>border-rules.json</c>), read once. Another

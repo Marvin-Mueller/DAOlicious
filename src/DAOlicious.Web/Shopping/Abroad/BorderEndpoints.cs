@@ -14,6 +14,9 @@ public static class BorderEndpoints
     /// <summary>Hides the allowances (<c>hidden=1</c>) or shows them again.</summary>
     public const string HidePath = "/shopping/abroad/hide";
 
+    /// <summary>By car (<c>car=1</c>) or not: only then the way costs something.</summary>
+    public const string CarPath = "/shopping/abroad/car";
+
     /// <summary>Maps the posts.</summary>
     public static IEndpointRouteBuilder MapBorderEndpoints(this IEndpointRouteBuilder app)
     {
@@ -28,6 +31,12 @@ public static class BorderEndpoints
         _ = app.MapPost(HidePath, (IFormCollection form, BorderTripStore trips) =>
         {
             trips.Hide(form["hidden"] == "1");
+            return Results.LocalRedirect(ShoppingEndpoints.PagePath);
+        });
+
+        _ = app.MapPost(CarPath, (IFormCollection form, BorderTripStore trips) =>
+        {
+            trips.Drive(form["car"] == "1");
             return Results.LocalRedirect(ShoppingEndpoints.PagePath);
         });
 

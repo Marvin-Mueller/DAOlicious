@@ -22,8 +22,8 @@ public enum HolidayEffect
 
 /// <summary>
 /// Public holidays in Switzerland and Germany, computed without data or network. The law treats them
-/// like Sundays, so a market closed on Sundays is closed on them. Which regional ones apply is not
-/// known from an address: then the opening status says nothing rather than something wrong.
+/// like Sundays, so a market closed on Sundays is closed on them. Which regional ones apply is known for the
+/// south of Germany only, by the postcode; elsewhere the opening status says nothing rather than something wrong.
 /// </summary>
 public static partial class PublicHolidays
 {
@@ -39,7 +39,7 @@ public static partial class PublicHolidays
     public static HolidayEffect EffectOn(Market market, DateTime date)
     {
         ArgumentNullException.ThrowIfNull(market);
-        var (everywhere, somewhere) = On(MarketCountry.Of(market), date);
+        var (everywhere, somewhere) = On(market, date);
         if (!everywhere && !somewhere)
         {
             return (date.Month, date.Day) is (12, 24 or 31) ? HolidayEffect.ShortDay : HolidayEffect.None;
@@ -54,7 +54,36 @@ public static partial class PublicHolidays
         return closedThen && (everywhere || closedAnyway) ? HolidayEffect.Shut : HolidayEffect.Doubtful;
     }
 
-    private static (bool Everywhere, bool Somewhere) On(string? country, DateTime date)
+    /// <summary>Closed for a holiday on a day the market is usually open.</summary>
+    public static bool Closes(Market market, DateOnly day)
+    {
+        ArgumentNullException.ThrowIfNull(market);
+        var date = day.ToDateTime(TimeOnly.MinValue);
+        var usuallyOpen = market.Hours is { Count: > 0 } hours
+            ? hours.Any(h => h.Day == ((int)date.DayOfWeek + 6) % 7)
+            : date.DayOfWeek != DayOfWeek.Sunday;
+        return usuallyOpen && EffectOn(market, date) == HolidayEffect.Shut;
+    }
+
+    /// <summary>
+    /// Baden-Württemberg and Bavaria share Epiphany, Corpus Christi and All Saints
+    /// (im.baden-wuerttemberg.de/de/service/feiertage, BayFTG Art. 1, checked 2027-01-02). The August days
+    /// hold in parts of Bavaria only. Postcodes that cross into another state are left out.
+    /// </summary>
+    private static (bool Everywhere, bool Somewhere)? SouthernGermany(string? postcode, DateTime date, bool corpusChristi)
+    {
+        if (postcode is not { Length: 5 })
+        {
+            return null;
+        }
+
+        var bavaria = string.CompareOrdinal(postcode, "80") >= 0 && string.CompareOrdinal(postcode, "96") < 0;
+        return bavaria || postcode[..2] is "70" or "71" or "72" or "73" or "75" or "77" or "78" or "79"
+            ? (corpusChristi || (date.Month, date.Day) is (1, 6) or (11, 1), bavaria && (date.Month, date.Day) is (8, 8 or 15))
+            : null;
+    }
+
+    private static (bool Everywhere, bool Somewhere) On(Market market, DateTime date)
     {
         var day = (date.Month, date.Day);
         var fromEaster = (date.Date - Easter(date.Year)).Days;
@@ -69,6 +98,12 @@ public static partial class PublicHolidays
         var naefels = date is { Month: 4, Day: <= 14, DayOfWeek: DayOfWeek.Thursday };
         var swiss = (SwissEverywhere.Contains(day) || ascension, SwissSomewhere.Contains(day) || easterDays || corpusChristi || fast || naefels);
         var german = (GermanEverywhere.Contains(day) || ascension || easterDays, GermanSomewhere.Contains(day) || corpusChristi || repentance);
+        var country = MarketCountry.Of(market);
+        if (country == MarketCountry.Germany && SouthernGermany(MarketCountry.PostcodeOf(market), date, corpusChristi) is { } south)
+        {
+            return (german.Item1 || south.Everywhere, south.Somewhere);
+        }
+
         return country switch
         {
             MarketCountry.Switzerland => swiss,
