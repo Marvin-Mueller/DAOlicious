@@ -9,7 +9,9 @@ nobody has to watch for one.
    and what the app learned from it), what cooking took out of the pantry, a line the app put on the
    list by itself, a meal from a photo, an evening set up from one sentence (its occasion, invitation,
    planned dishes and their lines; the plan's stores are compared only for a write that asks for
-   them, so a cooking never takes a planned dish along). A line typed by hand is
+   them, so a cooking never takes a planned dish along), a dish of such an evening exchanged
+   because a guest's answer turned it Red (`MenuRefit`, written without a name: the guest's request
+   made it). A line typed by hand is
    not: it is visible where it was typed, and has its own delete.
 2. **Ways in.** The last thing as a small picture beside the shutter on the camera page
    (`<HistoryLast>`), like the last photo in a phone's camera: a recipe's picture or an icon, never

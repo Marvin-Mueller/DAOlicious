@@ -74,17 +74,24 @@ undo is the generic one.
 
 ### The menu stays right (stage 2)
 Guests' verdicts come only from what they entered themselves on the form, rated by the same
-`VerdictRule` as everyone. When a guest answers, changes the answer or is removed, the evening is
-looked at again (`EveningMenu.Refit`, pure over the evaluated list). For that the occasion
-remembers which dishes the app chose itself (`Occasion.Chosen`, planned-meal ids):
+`VerdictRule` as everyone. When a guest answers, changes the answer, withdraws or is removed, the
+evening is looked at again (`EveningRefit`, with the pure `EveningMenu.Refit` over the evaluated
+list). For that the occasion remembers which dishes the app chose itself (`Occasion.Chosen`,
+planned-meal ids, an additive field):
 - A dish the app chose that is now Red for the table is exchanged for the best dish of the same
-  course, and its open shopping lines with it. One history entry per exchange.
-- **Never behind the host's back once it costs something:** a dish the host planned or changed
-  by hand is never exchanged, and neither is a chosen dish as soon as one of its lines is bought
-  or the meal is today. Then the block only says so on the dish, with one tap to exchange.
-- A course without any fitting dish stays open and says so; nothing unfitting is planned.
-- Portions follow the people who answered, but never drop below the expected number.
-- The block shows the answers as a ring (2 of 4), no sentence.
+  course (`GuestMenu.Suggest` with that dish taken out), and its lines of the week's batch with
+  it, only where the menu was on the list. One history entry per exchange ("Menu adjusted"), so
+  one undo brings the dish and its lines back. The planned meal keeps its id and its party.
+- **Never behind the host's back once it costs something:** a dish the host planned is never
+  exchanged, and neither is a chosen dish as soon as one of its lines is bought or the meal is
+  today. The dish then shows its verdict for the table as every dish does, and the dish's own
+  "exchange" in its menu is the one tap.
+- A course without any other fitting dish stays as it is: nothing is taken away without something
+  to put there, and nothing unfitting is planned.
+- Portions follow the people who answered, but never drop below the expected number
+  (`Evening.Waiting`).
+- The guest strip shows the answers as a ring with "1/3" (`FillRing`), no sentence; it closes
+  with the last expected answer.
 
 ### Stage 3
 - One block for an evening: occasion and guest strip merge when both belong to the same slot.
@@ -97,7 +104,7 @@ remembers which dishes the app chose itself (`Occasion.Chosen`, planned-meal ids
 | Stage | What | State |
 |---|---|---|
 | 1 | `SentenceDates`, `EveningSentence`, word file, `EveningCard`, `POST /evening`, history rows, own entry on the week | built |
-| 2 | Menu refits on every answer, exchange rules, ring of answers, portions | open |
+| 2 | Menu refits on every answer, exchange rules, ring of answers, portions | built |
 | 3 | One block, Today card, wishes through `RecipeWish`, native app | open |
 
 ## Tests
