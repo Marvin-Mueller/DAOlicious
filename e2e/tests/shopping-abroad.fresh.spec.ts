@@ -7,6 +7,9 @@ import { test, expect, expectNoHorizontalScroll, afterPost, addOwnLine, openItem
 // shop abroad joins the markets, and the list counts what may come home without duty. The test puts
 // the household back at the end, so a retry starts from the same state.
 
+// Receipts are dated with the household's day, which begins before the runner's (UTC).
+process.env.TZ = 'Europe/Zurich';
+
 const shop = 'Testladen Konstanz';
 const line = 'Hackfleisch 900 g';
 
