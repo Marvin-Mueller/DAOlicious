@@ -61,7 +61,7 @@ public sealed partial class SqliteRecipeQuery(string connectionString, string? h
         IReadOnlyList<string>? uncheckedNames) => new(
         r.Id, r.Title, r.SourceUrl, verdict, unfixable, Summary(relevant, NameIn(language)), r.Legacy, r.ImagePath, r.TotalTime, r.SearchNames,
         r.Tags, r.AddedAt, r.Traits, r.CanonicalNames, MainIngredients: r.MainNames, Score: score, Season: r.Season,
-        Swaps: Swaps(relevant), Unchecked: uncheckedNames, Hot: r.Ingredients.Any(i => i.Hot));
+        Swaps: Swaps(relevant), Unchecked: uncheckedNames, Hot: r.Ingredients.Any(i => i.Hot), Oven: r.Oven);
 
     /// <summary>A flag's name in the chosen language.</summary>
     private static Func<FlaggedIngredientDto, string> NameIn(ContentLanguage language) =>

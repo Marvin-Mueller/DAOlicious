@@ -48,7 +48,8 @@ public sealed partial class SqliteRecipeQuery
         RecipeScores? Scores,
         RecipeSeason? Season,
         bool HasOwnTitle = false,
-        bool DefaultUncertain = false);
+        bool DefaultUncertain = false,
+        bool? Oven = null);
 
     /// <summary>What was read from the database file while it had the stamp.</summary>
     private sealed record Snapshot<T>(RecipeDbFileStamp Stamp, T Value);
@@ -97,7 +98,8 @@ public sealed partial class SqliteRecipeQuery
 #pragma warning disable CA2100 // fixed column names or literals — no user input
         cmd.CommandText = $"""
             SELECT id, title, source_url, verdict, has_unfixable_core, flags_json, {FlagsVersionExpression(conn)}, image_path,
-                   {ListExtrasColumns(conn)}, {ColumnOrNull(conn, "nutrition_json")}, {ColumnOrNull(conn, "season_json")}
+                   {ListExtrasColumns(conn)}, {ColumnOrNull(conn, "nutrition_json")}, {ColumnOrNull(conn, "season_json")},
+                   {ColumnOrNull(conn, "step_tags_json")}
             FROM   recipes
             ORDER  BY verdict, title
             """;
@@ -137,7 +139,8 @@ public sealed partial class SqliteRecipeQuery
                 RecipeSeason.Parse(reader.IsDBNull(15) ? null : reader.GetString(15)),
                 // Uncertain only where the stored verdict agrees (a row from before ADR 0074 is
                 // re-rated on the next start; until then it keeps its stored colour and label).
-                DefaultUncertain: stored == Verdict.Yellow && forDefault.Uncertain));
+                DefaultUncertain: stored == Verdict.Yellow && forDefault.Uncertain,
+                Oven: StepTags.Parse(reader.IsDBNull(16) ? null : reader.GetString(16)).NeedsOven()));
         }
 
         return rows;

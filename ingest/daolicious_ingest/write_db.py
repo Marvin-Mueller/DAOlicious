@@ -21,6 +21,7 @@ from daolicious_ingest import (
     image_tones,
     kids_steps,
     row_backfill,
+    step_appliances,
     storage_rules,
     techniques,
     variant_store,
@@ -417,14 +418,7 @@ def upsert_recipe(
             # store it, and a vocabulary change re-tags old rows through the rules stamp.
             json.dumps(techniques.tag(enriched_recipe.get("instructions", [])), ensure_ascii=False),
             _json_or_null(enriched_recipe.get("step_media")),
-            # Steps children can help with (docs/features/kids.md point 5), tagged the same way; the
-            # ingredient lines count too (raw meat, "gehackt").
-            json.dumps(
-                kids_steps.tag(
-                    enriched_recipe.get("instructions", []),
-                    enriched_recipe.get("ingredients", []),
-                )
-            ),
+            json.dumps(_step_tags(enriched_recipe)),
             variant_store.source_hash(enriched_recipe),
             # A path that knows no categories (photo, text, an edit) keeps the stored ones.
             _json_or_null(enriched_recipe.get("source_categories")),
@@ -433,6 +427,14 @@ def upsert_recipe(
         ),
     )
     variant_store.drop_stale(conn, enriched_recipe)
+
+
+def _step_tags(enriched_recipe: dict[str, Any]) -> list[list[str]]:
+    """Per step: whether children can help (docs/features/kids.md point 5; the ingredient lines
+    count too, "gehackt") and which appliance it needs (docs/features/one-field.md)."""
+    steps = enriched_recipe.get("instructions", [])
+    kids = kids_steps.tag(steps, enriched_recipe.get("ingredients", []))
+    return [a + b for a, b in zip(kids, step_appliances.tag(steps), strict=True)]
 
 
 def _json_or_null(value: object) -> str | None:

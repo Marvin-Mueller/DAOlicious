@@ -19,11 +19,12 @@ public static class RecipeFilterCountEndpoints
     public static IEndpointRouteBuilder MapRecipeFilterCounts(this IEndpointRouteBuilder app)
     {
         _ = app.MapGet(Path, (HttpContext ctx, IRecipeQuery recipes, RecipeExtrasStore extras, AudienceResolver audiences,
-            SeasonMonth month, PantryStore pantry) =>
+            SeasonMonth month, PantryStore pantry, WishReader wishes) =>
         {
-            var view = RecipeListView.From(ctx.Request.Query);
+            var language = LanguagePreference.Resolve(ctx);
+            var view = wishes.Read(RecipeListView.From(ctx.Request.Query), language);
             var audience = audiences.Resolve(ctx);
-            var list = RecipeListSource.Load(recipes, extras, audience, view.ShowRed, LanguagePreference.Resolve(ctx).Content);
+            var list = RecipeListSource.Load(recipes, extras, audience, view.ShowRed, language.Content);
             var counts = RecipeFilterCounts.Of(view, list.Recipes, RecipeTags.InUse(list.Recipes, list.Extras), list.Extras,
                 audience.People, month.Current, pantry.All());
             ctx.Response.Headers.CacheControl = "no-store";

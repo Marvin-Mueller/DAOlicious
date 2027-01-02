@@ -89,4 +89,29 @@ public sealed partial class MealPlanEndpointsTests
         Assert.Contains("href=\"/recipe/gratin/cook\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("href=\"/recipe/porridge/cook\"", html, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task Today_Ask_ShowsWhatItFindsInsteadOfTheDay()
+    {
+        InList("fits", Verdict.Green);
+        InList("other", Verdict.Green);
+
+        var html = WebUtility.HtmlDecode(await _client.GetStringAsync(new Uri("/?q=Gericht+fits+ohne+Xyzzy", UriKind.Relative)));
+
+        Assert.Contains("href=\"/recipe/fits\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("href=\"/recipe/other\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("today-idea-title", html, StringComparison.Ordinal);
+        Assert.Contains("chip--unread", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/?q=", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Today_Ask_IsNotKeptAsTheStartPage()
+    {
+        using var asked = await _client.GetAsync(new Uri("/?q=Gericht", UriKind.Relative));
+        using var plain = await _client.GetAsync(new Uri("/", UriKind.Relative));
+
+        Assert.True(asked.Headers.Contains("X-DAO-Once"));
+        Assert.False(plain.Headers.Contains("X-DAO-Once"));
+    }
 }

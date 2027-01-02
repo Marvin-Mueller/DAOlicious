@@ -9,6 +9,7 @@ Every feature has one place. A new one goes into one of these, never into a new 
 
 | Part | Place |
 |---|---|
+| The one field ([one-field.md](one-field.md)) | top of Today, and of the recipe list |
 | Today's dishes, vote, a shared cooking session, setup and news hints | Today |
 | "How are you?", for the person whose phone it is | Today, and the diary |
 | Diary, eating out (allergy card first, then remembered restaurants) | rows on Today |

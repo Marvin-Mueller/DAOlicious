@@ -149,6 +149,7 @@ other gaps).
 |---|---|---|
 | Show/hide red recipes | ✅ | |
 | Search (title, ingredient), typo-tolerant, while typing | ✅ | ADR 0012; multilingual with `recipe_translations` |
+| One field on "Today" and in the recipe list that understands a wish ("schnell, ohne Ofen, mit Zucchini") | ✅ M | fixed words, no model; understood parts as chips, "ohne …" answered by the stored rating ([features/one-field.md](../features/one-field.md)); answering and doing follow |
 | Check an ingredient (load, substitute and verdict per person of "Today for") | ✅ | in the recipe search, from the flags stored at import, no lookup at runtime |
 | "What can I eat?": the foods of the household's own recipes per person (suits, depends, better not), by kind of food | ✅ | a row on the person page ([features/food-overview.md](../features/food-overview.md), ADR 0090) |
 | Substitute sheet: amount, where it works, taste, product hint, note and the other substitutes with whom they suit | ✅ | tap the substitute in the "why" rows or in "Check an ingredient", or the info button next to a substitute line in the cooking mode; only what the stored flag carries (36b, [features/substitutes.md](../features/substitutes.md)); household learning "Did the substitute work?" follows (36c); on the recipe page "Use for this recipe" keeps another substitute that suits everyone for that recipe (`substitute-picks.json`) |

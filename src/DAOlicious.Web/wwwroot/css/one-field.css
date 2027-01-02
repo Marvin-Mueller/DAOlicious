@@ -1,0 +1,19 @@
+/* The one field (docs/features/one-field.md) outside the recipe list's finder. */
+.ask { margin-bottom: var(--space-4); }
+.ask .recent-searches { margin-top: var(--space-3); }
+.recent-searches .chip-choices + [data-recent-own] { margin-top: var(--space-3); }
+.today-answers__all { margin: var(--space-4) 0 0; text-align: center; }
+
+/* A wish nothing stored answers: visibly not part of what the list follows. */
+.chip--unread {
+    border-color: var(--color-line-strong);
+    background: transparent;
+    color: var(--color-text-2);
+}
+.chip--unread s { text-decoration-thickness: 1px; }
+
+/* While somebody types, a part pops up the moment it is understood; on a page load nothing moves. */
+body:has(form[data-live-search] .search__input:focus) .active-filters > li {
+    transition: opacity var(--dur-fast) var(--ease-enter), scale var(--dur-fast) var(--ease-enter);
+    @starting-style { opacity: 0; scale: 0.9; }
+}

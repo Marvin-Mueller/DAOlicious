@@ -52,6 +52,7 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 - [filter-counts.md](filter-counts.md): filters that show what they find
 
 **The whole app**
+- [one-field.md](one-field.md): one field on "Today" and in the recipe list that understands a wish
 - [history.md](history.md): what the app added in the last 30 days, each with its undo
 
 **Planning and people**

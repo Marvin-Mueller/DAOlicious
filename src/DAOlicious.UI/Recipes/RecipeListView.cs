@@ -77,7 +77,7 @@ public sealed partial record RecipeListView(
     public TextRef? DietLabel => DietOptions.Where(o => o.Diet == Diet).Select(o => o.Label).FirstOrDefault();
 
     /// <summary>Longest search text that is used; the rest is ignored.</summary>
-    public const int MaxQueryLength = 80;
+    public const int MaxQueryLength = 120;
 
     /// <summary>Query parameter of <see cref="FromPantry"/>.</summary>
     public const string PantryParam = "pantry";
@@ -315,7 +315,7 @@ public sealed partial record RecipeListView(
             RecipeSort.Fit or _ when HasHave => hits.OrderByDescending(x => x.Score).ThenByDescending(x => x.Home.Covered.Count)
                 .ThenBy(x => x.Home.Missing.Count).ThenBy(x => x.Recipe.PickOrder).ThenBy(x => Liking(x.Recipe)),
             // The traffic light first as everywhere, then what is missing least (docs/features/pantry.md point 6).
-            RecipeSort.Fit or _ when FromPantry => hits.OrderByDescending(x => x.Score).ThenBy(x => x.Recipe.PickOrder)
+            RecipeSort.Fit or _ when UsesPantry => hits.OrderByDescending(x => x.Score).ThenBy(x => x.Recipe.PickOrder)
                 .ThenBy(x => x.Home.Missing.Count).ThenByDescending(x => x.Home.Covered.Count).ThenBy(x => Liking(x.Recipe)),
             RecipeSort.Fit or _ => hits.OrderByDescending(x => x.Score).ThenBy(x => x.Recipe.PickOrder).ThenBy(x => Liking(x.Recipe)),
         };
@@ -368,8 +368,8 @@ public sealed partial record RecipeListView(
                 && (!OnlyLiked || Tastes(r, people).Count == 0)
                 && (!OnlyInSeason || (month is { } m && r.Season?.InSeason(m) == true))
                 && (Category is null || RecipeTags.Has(RecipeTags.Effective(r.Tags, extras.GetValueOrDefault(r.Id)), Category)))
-            .Select(r => (Recipe: r, Score: search.Score(r.Title, SearchTerms(r, extras)), Home: AtHome(r, pantry)))
-            .Where(x => x.Score > 0 && (!(FromPantry || HasHave) || x.Home.Counts));
+            .Select(r => (Recipe: r, Score: SearchScore(search, r, extras, month), Home: AtHome(r, pantry)))
+            .Where(x => x.Score > 0 && (!(UsesPantry || HasHave) || x.Home.Counts));
     }
 
 }

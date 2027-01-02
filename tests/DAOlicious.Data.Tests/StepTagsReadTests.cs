@@ -73,4 +73,12 @@ public sealed class StepTagsReadTests : IDisposable
 
         Assert.Null(variant.On(original).StepTags);
     }
+
+    [Theory]
+    [InlineData("""[["kids"], ["oven"]]""", true)]
+    [InlineData("""[["kids"], []]""", false)]
+    [InlineData("[]", null)]
+    [InlineData(null, null)]
+    public void NeedsOven_IsUnknownWithoutStoredSteps(string? json, bool? expected) =>
+        Assert.Equal(expected, StepTags.Parse(json).NeedsOven());
 }

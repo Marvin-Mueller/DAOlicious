@@ -50,7 +50,9 @@ public sealed record RecipeListItem(
     /// </summary>
     IReadOnlyList<string>? Unchecked = null,
     /// <summary>A line was stamped hot at ingest (chili, wasabi, …; docs/features/kids.md point 4): a quiet note for people who like it mild, never part of the verdict.</summary>
-    bool Hot = false)
+    bool Hot = false,
+    /// <summary>A step needs the oven (stamped at ingest, docs/features/one-field.md); null = unknown, as for an older row.</summary>
+    bool? Oven = null)
 {
     /// <summary>Yellow only because of lines no list knows (ADR 0074).</summary>
     public bool Uncertain => Unchecked is { Count: > 0 };

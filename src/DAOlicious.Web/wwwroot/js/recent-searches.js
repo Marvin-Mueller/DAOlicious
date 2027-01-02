@@ -1,5 +1,5 @@
 // Recent searches (docs/features/redesign.md, prototype "Zuletzt gesucht"): while the recipe search is
-// focused and empty, the last few searches show as chips under it; a tap searches again.
+// focused and empty, what it understands and the last few searches show as chips under it; a tap searches.
 // Kept on this device only (localStorage), never sent anywhere; set with textContent.
 // Document-level listeners: they survive Blazor's enhanced navigation.
 (() => {
@@ -17,7 +17,7 @@
         try { localStorage.setItem(key, JSON.stringify(list)); } catch { /* private mode: no memory */ }
     };
 
-    const input = () => document.querySelector('form[data-filter-form] input[name="q"]');
+    const input = () => document.querySelector('form[data-live-search] input[name="q"]');
     const box = () => document.querySelector('[data-recent]');
 
     const render = () => {
@@ -27,9 +27,10 @@
         const list = read();
         // Shown while the field (or a chip, for keyboard users) has focus and the field is empty.
         const focused = document.activeElement === field || panel.contains(document.activeElement);
-        const show = focused && field.value.trim() === '' && list.length > 0;
+        const show = focused && field.value.trim() === '';
         panel.hidden = !show;
         if (!show) return;
+        panel.querySelector('[data-recent-own]').hidden = list.length === 0;
         const chips = panel.querySelector('[data-recent-list]');
         chips.replaceChildren(...list.map(word => {
             const chip = document.createElement('button');

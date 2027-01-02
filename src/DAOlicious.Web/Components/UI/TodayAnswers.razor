@@ -1,0 +1,72 @@
+@using System.Data.Common
+@using DAOlicious.Data
+@using DAOlicious.Web.Recipes
+@inject IRecipeQuery RecipeQuery
+@inject AudienceResolver Audiences
+@inject RecipeExtrasStore Extras
+@inject SeasonMonth Month
+@inject DAOlicious.Web.Shopping.PantryStore Pantry
+@inject HouseholdTaste Taste
+@inject ILoggerFactory Logs
+
+@* What the field on "Today" finds (docs/features/one-field.md): the first few dishes, the whole list one tap
+   away. Takes the place of the day while something is typed. *@
+<ActiveFilters View="View" Path="/" />
+@if (View.Wish is not { Count: > 0 })
+{
+    <IngredientCheck Query="@View.SearchWords" Audience="_audience" />
+}
+@if (_found.Count > 0)
+{
+    <ul class="list" aria-label="@T["Home.List"]" data-results>
+        @foreach (var recipe in _found.Take(Shown))
+        {
+            <li><RecipeRow Recipe="recipe" Season="false" /></li>
+        }
+    </ul>
+    @if (_found.Count > Shown)
+    {
+        <p class="today-answers__all"><a href="@View.Url()" class="btn btn--secondary">@T.Plural("Home.Ask.All", _found.Count)</a></p>
+    }
+}
+else if (_failed)
+{
+    <EmptyState Title="@T["Home.LoadError"]" Error="true">
+        <p>@T["Common.TryLater"]</p>
+    </EmptyState>
+}
+else
+{
+    <EmptyState Title="@T["Home.NotFound", View.Query]" IconName="search">
+        <Actions><a href="@((View with { ShowRed = true }).Url())" class="btn btn--secondary">@T["Home.ShowAll"]</a></Actions>
+    </EmptyState>
+}
+
+@code {
+    /// <summary>A few to choose from; the rest is the recipe list.</summary>
+    private const int Shown = 5;
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    /// <summary>The search, already understood.</summary>
+    [Parameter, EditorRequired] public RecipeListView View { get; set; } = new();
+
+    private ActiveAudience _audience = null!;
+    private IReadOnlyList<RecipeListItem> _found = [];
+    private bool _failed;
+
+    protected override void OnParametersSet()
+    {
+        _audience = Audiences.Resolve(HttpContext);
+        try
+        {
+            var source = RecipeListSource.Load(RecipeQuery, Extras, _audience, showRed: false, T.Language.Content);
+            _found = View.Apply(source.Recipes, source.Extras, _audience.People, Month.Current, Pantry.All(), Taste.For(_audience));
+        }
+        catch (DbException ex)
+        {
+            _failed = !RecipeDbSchema.IsMissing(ex);
+            Logs.CreateLogger<TodayAnswers>().LogError(ex, "Searching recipes failed");
+        }
+    }
+}

@@ -35,6 +35,8 @@
   dropped; a failed one leaves the chips and sets the button to plain "Anzeigen".
 - Texts for the button come from `data-text-*` on it (zero, one, other with `{0}`, plain).
 
+- A wish typed into the search counts like a filter ([one-field.md](one-field.md)).
+
 ## Deliberately not
 
 - No count in the "Ich habe noch" field per word: the words are free text; the button counts

@@ -71,6 +71,9 @@ internal sealed partial class SentenceTokens
     /// <summary>The sentence between two words, both included, as it was written.</summary>
     public string Written(int first, int last) => _text[_words[first].Index..(_words[last].Index + _words[last].Length)];
 
+    /// <summary>Where the words from one to another stand in the sentence, both included.</summary>
+    public (int Start, int End) Place(int first, int last) => (_words[first].Index, _words[last].Index + _words[last].Length);
+
     /// <summary>Whether one of the patterns starts at a word; returns how many words it covers, 0 for none.</summary>
     public int LengthAt(int index, IEnumerable<string> patterns) =>
         Longest(index, patterns) is { } words ? words[^1] - index + 1 : 0;

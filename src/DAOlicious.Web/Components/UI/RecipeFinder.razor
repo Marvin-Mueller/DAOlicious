@@ -14,12 +14,7 @@
         <input type="hidden" name="sort" value="@sort" />
     }
     <div class="finder__row">
-        <label class="search" data-tour="search">
-            <Icon Name="search" Class="search__icon" />
-            <span class="visually-hidden">@T["Home.Search"]</span>
-            <input type="search" name="q" value="@View.Query" class="input search__input" maxlength="@RecipeListView.MaxQueryLength"
-                   placeholder="@T["Home.Search.Placeholder"]" autocomplete="off" enterkeyhint="search" spellcheck="false" />
-        </label>
+        <AskField Query="@View.Query" Tour="search" />
         <button type="button" class="btn btn--secondary finder__toggle" popovertarget="filter-sheet" data-tour="filter-sheet"
                 aria-label="@FilterLabel">
             <Icon Name="filter" /><span class="finder__toggle-text">@T["Home.Filter"]</span>
@@ -30,11 +25,7 @@
         </button>
     </div>
 
-    @* Recent searches while the field is empty and focused (js/recent-searches.js, this device only). *@
-    <div class="recent-searches" hidden data-recent>
-        <p class="recent-searches__title">@T["Home.Search.Recent"]</p>
-        <div class="chip-choices" data-recent-list></div>
-    </div>
+    <AskStarters />
 
     <div id="filter-sheet" popover class="sheet filter-sheet" aria-labelledby="filter-sheet-title">
         <div class="sheet__head">

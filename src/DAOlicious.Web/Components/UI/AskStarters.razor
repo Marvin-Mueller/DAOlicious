@@ -1,0 +1,19 @@
+@* Under the one field while it is empty and focused (js/recent-searches.js): what it understands, as chips
+   to tap, then the last searches, which stay on this device. *@
+<div class="recent-searches" hidden data-recent>
+    <div class="chip-choices">
+        @foreach (var example in Examples)
+        {
+            <button type="button" class="chip" data-recent-word>@T.Text(example)</button>
+        }
+    </div>
+    <div hidden data-recent-own>
+        <p class="recent-searches__title">@T["Home.Search.Recent"]</p>
+        <div class="chip-choices" data-recent-list></div>
+    </div>
+</div>
+
+@code {
+    // Each is read by recipe-words.json in its language (WishTests).
+    internal static readonly TextRef[] Examples = [new TextRef("Home.Ask.Quick"), new TextRef("Home.Wish.NoOven"), new TextRef("Home.Filter.Season"), new TextRef("Home.Filter.Pantry")];
+}

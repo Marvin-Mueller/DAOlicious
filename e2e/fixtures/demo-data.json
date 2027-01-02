@@ -3541,11 +3541,15 @@
    "techniques_json": [],
    "step_media_json": null,
    "step_tags_json": [
+    [
+     "oven"
+    ],
     [],
     [],
     [],
-    [],
-    [],
+    [
+     "oven"
+    ],
     []
    ],
    "source_hash": "77ca2a2c001af46639d596bbaad75135f8faf0fa8a1a81e664a4d6f996afd224",

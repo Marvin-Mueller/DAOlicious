@@ -2,11 +2,14 @@
 @using System.Globalization
 @using DAOlicious.Data
 @using DAOlicious.Web.Diary
+@using DAOlicious.Web.Accounts
 @using DAOlicious.Web.Household
 @using DAOlicious.Web.Planning
+@using DAOlicious.Web.Recipes
 @inject AudienceResolver Audiences
 @inject DiaryStore Diary
 @inject FeatureAreaStore Areas
+@inject WishReader Wishes
 
 @* The start page (docs/features/start-page.md): what matters today, in the order of the day.
    Tonight's dish, how you are, the diary and eating out one tap away, one idea. The recipe list
@@ -25,57 +28,70 @@
 <HiddenAreaNotice Hidden="@Hidden" Choice="_areas" />
 
 <div class="narrow">
+    @* One field for everything (docs/features/one-field.md); what it finds takes the place of the day. *@
+    <form method="get" action="/" data-enhance data-live-search class="ask" role="search">
+        <AskField Query="@_asked.Query" Tour="today-ask" />
+        <AskStarters />
+    </form>
+
     <div class="page-toolbar__row home-party">
         <AudiencePicker DropFromReturnUrl="@([DiaryEndpoints.SavedParam, FeatureAreaEndpoints.HiddenParam])" />
     </div>
 
-    <CookTogetherJoin />
-    <CookMoveOffers />
-    <SetupHint DropFromReturnUrl="@([DiaryEndpoints.SavedParam, FeatureAreaEndpoints.HiddenParam])" />
-    <NewsHint />
-    <TodayShopping />
-    <TodayTakeAlong />
-    <TodayCard />
-    <TodayWeekProposal />
-
-    @if (_person is not null)
+    @if (_asked.HasQuery)
     {
-        <DiaryToday Person="_person" Mood="_mood" Marks="_marks" Today="_today" Now="_now" OnStart />
+        <TodayAnswers View="_asked" />
     }
+    else
+    {
+        <CookTogetherJoin />
+        <CookMoveOffers />
+        <SetupHint DropFromReturnUrl="@([DiaryEndpoints.SavedParam, FeatureAreaEndpoints.HiddenParam])" />
+        <NewsHint />
+        <TodayShopping />
+        <TodayTakeAlong />
+        <TodayCard />
+        <TodayWeekProposal />
 
-    <div data-moves="today">
-        @if (Places is { Count: > 0 } places)
+        @if (_person is not null)
         {
-            <div class="list today-places" data-row-key="places">
-                @foreach (var place in places)
-                {
-                    @if (place == FeatureArea.Diary)
-                    {
-                        <SettingsRow @key="place" Href="@DiaryEndpoints.PagePath" Icon="notebook" Title="@T["Nav.Diary"]" Meta="@Meals" MetaCount="meals" Tour="nav-diary">
-                            <Trailing>
-                                @if (_areas.Settling?.NewOn(_today) == SettlingPart.Diary)
-                                {
-                                    <span class="news-hint__badge settling-new">@T["News.Hint.Badge"]</span>
-                                }
-                            </Trailing>
-                        </SettingsRow>
-                    }
-                    else
-                    {
-                        @* The allergy card: it is what you need at the table, also without a signal. *@
-                        <SettingsRow @key="place" Href="/eating-out" Icon="utensils" Title="@T["Tour.EatingOut.Name"]" Tour="nav-eating-out" />
-                    }
-                }
-            </div>
+            <DiaryToday Person="_person" Mood="_mood" Marks="_marks" Today="_today" Now="_now" OnStart />
         }
 
-        <div data-row-key="idea"><TodayIdea /></div>
-        <UnusedArea />
-    </div>
+        <div data-moves="today">
+            @if (Places is { Count: > 0 } places)
+            {
+                <div class="list today-places" data-row-key="places">
+                    @foreach (var place in places)
+                    {
+                        @if (place == FeatureArea.Diary)
+                        {
+                            <SettingsRow @key="place" Href="@DiaryEndpoints.PagePath" Icon="notebook" Title="@T["Nav.Diary"]" Meta="@Meals" MetaCount="meals" Tour="nav-diary">
+                                <Trailing>
+                                    @if (_areas.Settling?.NewOn(_today) == SettlingPart.Diary)
+                                    {
+                                        <span class="news-hint__badge settling-new">@T["News.Hint.Badge"]</span>
+                                    }
+                                </Trailing>
+                            </SettingsRow>
+                        }
+                        else
+                        {
+                            @* The allergy card: it is what you need at the table, also without a signal. *@
+                            <SettingsRow @key="place" Href="/eating-out" Icon="utensils" Title="@T["Tour.EatingOut.Name"]" Tour="nav-eating-out" />
+                        }
+                    }
+                </div>
+            }
 
-    @if (_areas.Settling is { BringsMore: true })
-    {
-        <ShowEverything Choice="_areas" />
+            <div data-row-key="idea"><TodayIdea /></div>
+            <UnusedArea />
+        </div>
+
+        @if (_areas.Settling is { BringsMore: true })
+        {
+            <ShowEverything Choice="_areas" />
+        }
     }
 </div>
 
@@ -86,6 +102,7 @@
 
     [SupplyParameterFromQuery(Name = FeatureAreaEndpoints.HiddenParam)] private string? Hidden { get; set; }
 
+    private RecipeListView _asked = new();
     private FeatureAreaChoice _areas = FeatureAreaChoice.AllOn;
     private AreaUses _uses = new(default, []);
     private PersonProfile? _person;
@@ -115,6 +132,14 @@
 
     protected override void OnParametersSet()
     {
+        // Only the text: filters belong to the recipe list.
+        _asked = Wishes.Read(new RecipeListView(RecipeListView.From(HttpContext?.Request.Query).Query), T.Language);
+        if (_asked.HasQuery && HttpContext is { Response.HasStarted: false } context)
+        {
+            // The app keeps "/" for offline use; what was typed is not the start page.
+            context.Response.Headers[OneTimeSecret.OnceHeader] = "1";
+        }
+
         _areas = Areas.Get();
         _uses = Areas.Used();
         _today = Audiences.Today();
