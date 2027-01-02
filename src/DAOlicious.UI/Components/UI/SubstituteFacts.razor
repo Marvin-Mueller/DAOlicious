@@ -47,7 +47,7 @@
         @foreach (var other in Others)
         {
             <li>
-                <span class="swap-sheet__name">
+                <span>
                     @(other.LabelCheck ? T["Swap.Sheet.LabelCheck", other.ToDisplay] : other.ToDisplay)
                     @if (T.SwapDetail(other) is { } detail)
                     {

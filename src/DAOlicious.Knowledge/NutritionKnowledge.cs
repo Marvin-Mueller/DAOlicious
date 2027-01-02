@@ -92,9 +92,6 @@ public sealed partial class NutritionKnowledge
     /// <summary>All mapping entries (for tests).</summary>
     public IReadOnlyList<NutritionFoodEntry> Entries { get; }
 
-    /// <summary>Ids of the foods in the table (for tests).</summary>
-    public IReadOnlyCollection<string> FoodIds => _foods.Keys;
-
     /// <summary>
     /// The food table at <paramref name="tablePath"/>; null without a path, so no nutrition is
     /// stored (production never falls back to the demo excerpt). A path that was given but does

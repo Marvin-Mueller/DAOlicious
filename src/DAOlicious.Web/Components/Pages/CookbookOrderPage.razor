@@ -35,7 +35,7 @@
 {
     <ol class="steps-list">
         <li>
-            <div class="steps-list__body">
+            <div>
                 <h2 class="section__title">@T["Cookbook.Order.File"]</h2>
                 @if (file.SkippedPhotos > 0)
                 {
@@ -45,7 +45,7 @@
             </div>
         </li>
         <li>
-            <div class="steps-list__body">
+            <div>
                 <h2 class="section__title">@T["Cookbook.Order.Printer"]</h2>
                 @if (!file.Gift)
                 {
@@ -89,7 +89,7 @@
             </div>
         </li>
         <li>
-            <div class="steps-list__body">
+            <div>
                 <h2 class="section__title">@T["Cookbook.Order.Facts"]</h2>
                 <dl class="facts" data-testid="cookbook-order-facts">
                     <dt>@T["Cookbook.Order.Format"]</dt><dd>@T["Cookbook.Order.Format.Value"]</dd>

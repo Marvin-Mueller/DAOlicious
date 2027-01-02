@@ -26,7 +26,7 @@
         @if (_person is not null)
         {
             <div class="page-header__tools">
-                <a class="icon-btn diary__report" href="@($"{DiaryReport.ReportPath}?person={Uri.EscapeDataString(_person.Id)}")"
+                <a class="icon-btn" href="@($"{DiaryReport.ReportPath}?person={Uri.EscapeDataString(_person.Id)}")"
                    aria-label="@T["Diary.Report"]" title="@T["Diary.Report"]" data-tour="diary-report"><Icon Name="printer" /></a>
             </div>
         }
@@ -144,7 +144,7 @@ else
 {
     @PhaseCard
 }
-<a class="btn btn--quiet btn--sm diary__month" href="@($"{DiaryEndpoints.PageHref(_person.Id)}&month={MonthReview.Format(MonthReview.MonthOf(_today))}#diary-month")" data-tour="diary-month"><Icon Name="calendar" />@T["Diary.Month.Open"]</a>
+<a class="btn btn--quiet btn--sm" href="@($"{DiaryEndpoints.PageHref(_person.Id)}&month={MonthReview.Format(MonthReview.MonthOf(_today))}#diary-month")" data-tour="diary-month"><Icon Name="calendar" />@T["Diary.Month.Open"]</a>
 <p class="hint diary__visibility"><Icon Name="info" />@(_private ? T["Diary.Visible.Private"] : T["Diary.Visible.Household", _person.Name])</p>
 <KeptDiaries />
 </div>

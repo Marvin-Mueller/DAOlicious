@@ -6,7 +6,7 @@
    pasted before it is added; without JavaScript the file button and the field do the work.
    On a phone the running picture fills the screen and the ways lie on it as icons; "type" brings
    back the page below it with everything else (css/scan-any.css, js/pages/scan-any.js). *@
-<div class="scan-any__entry" data-scan-full="@(Full ? "" : null)" data-scan-sheet data-scan-any="@(Recipe ? "recipe" : "")" data-page-script="@Assets["js/pages/scanner.js"]">
+<div class="scan-any__entry" data-scan-full="@(Full ? "" : null)" data-scan-sheet data-scan-any="@(Recipe ? "recipe" : "")" data-page-script="@Assets["js/pages/scanner.js"]" data-scan-worker="@($"/{Assets["js/pages/scan-worker.js"]}")">
     <div class="scan-any__start" data-scan-start data-page-script="@Assets["js/pages/scan-calm.js"]">
         @if (Reading.Enabled || !Recipe)
         {

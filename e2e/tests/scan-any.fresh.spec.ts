@@ -202,6 +202,21 @@ test('Scan: a barcode in the picture gets a frame and its answer without a tap, 
   await expectNoHorizontalScroll(page);
 });
 
+// An iPhone has no reader of its own for a page. Each browser hands over the picture the best way it can.
+for (const missing of [[], ['VideoFrame'], ['VideoFrame', 'OffscreenCanvas']]) {
+  test(`Scan: the picture is read beside the page, so nothing stutters${missing.map(m => `, without ${m}`).join('')}`, async ({ page }) => {
+    await page.addInitScript(names => names.forEach(n => Reflect.deleteProperty(window, n)), ['BarcodeDetector', ...missing]);
+    await withBarcodes(page);
+    await withCamera(page);
+    await page.goto('/scan');
+    await expect(page.locator('[data-scan-view][data-state="live"]')).toBeVisible();
+    await page.evaluate(() => { window.cameraShows = window.drawBarcode('2000000000015'); });
+    await expect(page.locator('[data-keep-now]').getByRole('heading', { name: 'Tomatensauce Demo' })).toBeVisible({ timeout: 15_000 });
+    expect(page.workers().filter(w => /\/js\/pages\/scan-worker\.\w+\.js$/.test(w.url())).length).toBeGreaterThan(0);
+    expect(await page.evaluate(() => 'ZXingWASM' in window)).toBe(false);
+  });
+}
+
 test('Scan: the picture fills the screen, typing brings the page back', async ({ page }) => {
   await withCamera(page);
   await page.goto('/scan');

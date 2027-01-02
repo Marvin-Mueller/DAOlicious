@@ -54,7 +54,7 @@
         @if (Item.Amounts is [_])
         {
             <label for="@(SheetId)-below" class="field__label">@T["Pantry.Staple.Below", Unit ?? ""]</label>
-            <input id="@(SheetId)-below" name="below" class="input pantry-sheet__below" inputmode="decimal" autocomplete="off"
+            <input id="@(SheetId)-below" name="below" class="input" inputmode="decimal" autocomplete="off"
                    value="@Below" />
             <p class="hint">@T["Pantry.Staple.Below.Hint"]</p>
         }

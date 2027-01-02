@@ -106,7 +106,7 @@ gap, and it marks the recipe as book text that stays in the household.
    earlier books (no new component). The source line is a `.recipe__meta` line with an
    icon, as the translation hint above it. Nothing new for the catalogue.
 4. **Code architecture:** fields as a component `RecipeBookFields.razor` next to
-   `RecipeTimesFields` (both pages use it); the line as `RecipeBookSource.razor`; a pure
+   `RecipeTimesFields` (both pages use it); the line as `RecipeBookLine.razor`; a pure
    `BookReference` record (clean, limits, display text) in `Recipes/`; the save job writes
    the extras after the import (`ImportJobs` already knows the recipe id). The ingest only
    adds an optional `book_page` to the read-out; `import_draft` ignores `book`. Runtime

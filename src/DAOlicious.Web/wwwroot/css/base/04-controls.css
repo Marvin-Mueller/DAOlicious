@@ -32,8 +32,6 @@
 
 .btn--primary { background: var(--color-ink); color: var(--color-on-ink); }
 .btn--primary:hover { background: var(--color-ink-hover); color: var(--color-on-ink); }
-.btn--accent { background: var(--color-accent); color: var(--color-on-accent); }
-.btn--accent:hover { background: var(--color-accent-hover); color: var(--color-on-accent); }
 
 .btn--secondary { background: var(--color-surface-2); color: var(--color-text); }
 .btn--secondary:hover { color: var(--color-text); background: var(--color-line); }

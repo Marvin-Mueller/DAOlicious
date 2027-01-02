@@ -336,7 +336,7 @@ public sealed class FreeWordChoiceTests
     [InlineData("veganes oder normales hackfleisch", "500 g veganes oder normales Hackfleisch")]
     public void MeatOfOneKind_IsTheAnimalOfTheTitle(string name, string line)
     {
-        var recipe = Knowledge.ForTitle("Hähnchen-Curry")!;
+        var recipe = Knowledge.ForRecipe("Hähnchen-Curry", null)!;
 
         var profile = recipe.LookupProfile(name, line)!;
 

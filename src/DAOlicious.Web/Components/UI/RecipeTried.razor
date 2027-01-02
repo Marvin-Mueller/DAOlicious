@@ -27,7 +27,7 @@
             var sheet = $"tried-sheet-{i}";
             <li class="tried__row">
                 <div class="tried__who">
-                    <strong class="tried__name">@person.Name</strong>
+                    <strong>@person.Name</strong>
                     @if (entry is { Withdrawn: false })
                     {
                         <span class="tried__state @(entry.Tolerated ? "tried__state--ok" : "tried__state--no")">

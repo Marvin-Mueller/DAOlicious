@@ -163,7 +163,7 @@ with the verdicts the tests pin for different people:
 |---|---|
 | Per-line and per-recipe rule | `src/DAOlicious.Domain/VerdictRule.cs` |
 | Knowledge gaps | `src/DAOlicious.Domain/KnowledgeGapRule.cs` |
-| Doses, heat, traits | `TraitDoseRule.cs`, `TraitHeatRule.cs`, `Traits.cs` in the Domain |
+| Doses, heat, traits | `TraitDose.cs`, `TraitHeatRule.cs`, `Traits.cs` in the Domain |
 | Collecting flags at ingest | `RecipeScorer.CollectFlags` (Domain), run by `DAOlicious.Ingest.Cli` |
 | Stored form of a flag | [data-contract.md](data-contract.md) (`flags_json`) |
 | Reading flags at runtime | `src/DAOlicious.Runtime/RecipeEvaluation.cs` |

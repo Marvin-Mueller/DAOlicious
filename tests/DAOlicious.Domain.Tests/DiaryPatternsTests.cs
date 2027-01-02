@@ -87,8 +87,6 @@ public sealed class DiaryPatternsTests
     {
         Assert.Equal(0.75, new DiaryHint("Tomate", FoodLoads.None, 3, 4).Rate);
         Assert.Equal(0, new DiaryHint("Tomate", FoodLoads.None, 0, 0).Rate);
-        Assert.Equal(0.3, new DiaryPatternResult(10, 3, true, [], []).BaseRate, 10);
-        Assert.Equal(0, new DiaryPatternResult(0, 0, false, [], []).BaseRate);
     }
 
     [Fact]

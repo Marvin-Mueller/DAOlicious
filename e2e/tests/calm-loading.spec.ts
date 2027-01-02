@@ -52,7 +52,7 @@ test('A photo fades in once and is simply there the next time', async ({ page })
     const img = document.createElement('img');
     img.id = id;
     img.alt = '';
-    img.setAttribute('data-calm-photo', '');
+    img.className = 'row__thumb';
     img.width = 56;
     img.height = 56;
     img.src = '/calm-loading-test.png';

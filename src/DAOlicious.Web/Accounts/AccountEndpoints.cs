@@ -21,12 +21,6 @@ public static class AccountEndpoints
     /// <summary>Where the access settings live.</summary>
     public const string SettingsPath = "/profile";
 
-    /// <summary>
-    /// Former page "Zugang". Access now lives with each person (their page in the settings);
-    /// this address forwards to your own person, so old links and bookmarks keep working.
-    /// </summary>
-    public const string AccessPath = SettingsPath + "/access";
-
     /// <summary>Your own page in the settings: your person, or the overview while you have none.</summary>
     public static string MinePath(string? profileId) =>
         profileId is null ? SettingsPath : $"{SettingsPath}/person/{Uri.EscapeDataString(profileId)}";
@@ -94,9 +88,6 @@ public static class AccountEndpoints
         }).AllowAnonymous();
 
         _ = app.MapPost("/account/passkey/save", SavePasskeyAsync).AllowAnonymous();
-
-        _ = app.MapGet(AccessPath, (HttpContext ctx, AccountStore store, UserManager<Account> users, Profiles.ProfileStore people) =>
-            Results.LocalRedirect(MinePath(KnownPerson(AccessEndpoints.Me(ctx, store, users), people))));
 
         app.MapAccessEndpoints();
         return app;

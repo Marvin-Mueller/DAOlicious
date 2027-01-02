@@ -20,7 +20,7 @@
 else
 {
     <div class="journey">
-        <div class="journey__top">
+        <div>
             <JourneyMap Cooked="_journey.Cooked" Week="@_journey.ThisWeek?.Country.Code" />
             @if (_journey.ThisWeek is { } week)
             {
@@ -68,7 +68,7 @@ else
     private RenderFragment Row(JourneyStop stop) =>
         @<li data-country="@stop.Country.Code">
             <RecipeRow Recipe="stop.Recipe with { TotalTimeMinutes = null }" Season="false">
-                <span class="journey__country">@CountryName(stop)</span>
+                <span>@CountryName(stop)</span>
                 @if (stop.Cooked is { } on)
                 {
                     <span class="journey__cooked"><Icon Name="check" />@T["Journey.Cooked", on.ToString("d", T.Language.Culture)]</span>

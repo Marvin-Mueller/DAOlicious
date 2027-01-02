@@ -68,16 +68,6 @@ public sealed class SettingsLinksTests : IDisposable
     }
 
     [Fact]
-    public async Task OldAccessAddress_ForwardsToTheSettings()
-    {
-        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
-        using var response = await client.GetAsync(new Uri("/profile/access", UriKind.Relative));
-
-        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Equal("/profile", response.Headers.Location?.OriginalString);
-    }
-
-    [Fact]
     public async Task Settings_SitBehindTheTopButton_EatingOutIsARowOnToday()
     {
         var html = await _client.GetStringAsync(new Uri("/", UriKind.Relative));
