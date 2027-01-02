@@ -122,6 +122,9 @@ internal sealed class ProfileTestFactory(IRecipeQuery query, ProfileStore store)
             _ = services.AddSingleton(new PersonPhotoStore(
                 new DAOlicious.Web.Household.HouseholdFolder(Path.GetDirectoryName(store.FilePath)!)));
             // Next to the people, never in the repo's data/ (ADR 0078's areas are read on every page).
+            _ = services.RemoveAll<DAOlicious.Web.Kitchens.KitchenStore>();
+            _ = services.AddSingleton(new DAOlicious.Web.Kitchens.KitchenStore(
+                new DAOlicious.Web.Household.HouseholdFolder(Path.GetDirectoryName(store.FilePath)!)));
             _ = services.RemoveAll<DAOlicious.Web.Household.FeatureAreaStore>();
             _ = services.AddSingleton(new DAOlicious.Web.Household.FeatureAreaStore(
                 new DAOlicious.Web.Household.HouseholdFolder(Path.GetDirectoryName(store.FilePath)!))
