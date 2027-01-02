@@ -1,6 +1,6 @@
 # Shopping abroad: allowances, export slips, stocking up
 
-> Stages 1 to 4 are built, except the comparison by kind of food (2c). Stage 5 is open.
+> All stages are built, except the comparison by kind of food (2c).
 
 ## Problem
 Households near a border often shop on the other side. What they may bring home free of duty, from which
@@ -45,7 +45,7 @@ same sheet at any time. No new page.
 | 3b | Reading the stamped slip with the round button, the digital slip | built |
 | 3c | The reminder before leaving, on the start page and as a daily reminder | built |
 | 4 | What to stock up on, how much and when | built |
-| 5 | Is the trip worth it, holidays abroad, cold chain | open |
+| 5 | Is the trip worth it, holidays abroad, cold chain | built |
 
 ### 1. Allowances and the distance to the slip
 - **Country of a market** (`MarketCountry`): postcode and place first, a chain that exists in one country only is
@@ -196,17 +196,32 @@ The app cannot learn from customs what became of a slip.
 - Open: spreading more meat over several days, packs with two units, cans (not in the list yet).
 
 ### 5. The trip itself
-Savings against the usual prices minus travel cost; public holidays of the shop's country before the
-trip; chilled food last, then portion and freeze at once (matters most with histamine).
+- **Is it worth it?** (`TripGain`, pure): what the goods of the list cost less than the household's cheapest price at home,
+  per kilogram, litre or piece and after the VAT that comes back, minus duty and home VAT (on everything the list knows
+  a price of), minus the car. It needs a price on both sides, from the last half year, for at least two and for half of the
+  items; else nothing is shown. The result stands behind the sum on the row, the sheet has a bar each on one scale.
+- **The way** is never asked for: from the middle (median) of the shops at home to the farthest shop abroad and back, times 1.3
+  for roads. The rate is data (`car` in the rules): the variable part of the TCS sample car, because the car is there
+  anyway. "By car" in the sheet is one tap and remembered (`BorderTrip.NoCar`); without a place on the map there is no way.
+- **Holidays:** the row names the next day within six on which a shop of the trip is closed although it is usually open.
+  Only a holiday that surely holds at the shop counts. `PublicHolidays` knows the regional days of Baden-Württemberg and Bavaria by the postcode, since most people who cross
+  the Swiss border shop there. The reminder to take slips along does not count such a day as a shopping day.
+- **Cold chain:** the list ends with chilled and frozen food anyway, unless the household's own way through the shop says
+  otherwise, and the cool bag is part of what to take along. When fresh meat or fish from abroad has gone home, the
+  shopping page names it and says to freeze it at once; cured, cooked, tinned and frozen goods do not count, and in doubt it is named (`fresh` in `stock-foods.json`).
 
 ## Sources (checked 2026-12-25)
 - Swiss allowances: [BAZG](https://www.bazg.admin.ch/en/duty-free-allowances-foodstuffs-alcohol-and-tobacco),
   value limit: [BAZG](https://www.bazg.admin.ch/de/wertfreigrenze-mehrwertsteuer-einreise-150-franken).
 - German export slip: [zoll.de](https://www.zoll.de/DE/Privatpersonen/Reisen/Reisen-nach-Deutschland-aus-einem-nicht-eu-Staat/Zoll-und-Steuern/Tax-free-einkaufen/tax-free-einkaufen_node.html).
   The 50 euro limit ends on 2028-12-31 (tax act 2026, passed by both chambers; promulgation was pending).
+- Car: [TCS, 2026](https://www.tcs.ch/assets/docs/presse/2026/250106-medienmitteilung-kilometerkosten.pdf), 74 centimes a
+  kilometre, 4,135 of 11,112 francs a year variable: 28 centimes (checked 2027-01-02).
+- Regional holidays: [Baden-Württemberg](https://im.baden-wuerttemberg.de/de/service/feiertage),
+  [Bavaria](https://www.gesetze-bayern.de/Content/Document/BayFTG-1?view=Print) (checked 2027-01-02).
 
 ## Tests
-`CurrencyTests` (currencies, rate, job, sums). `BorderCountTests` (country, words, sums, slip, party, store), `BorderPageTests` (row, sheet, hiding).
+`TripGainTests` (stage 5), `PublicHolidaysTests` (regions). `CurrencyTests` (currencies, rate, job, sums). `BorderCountTests` (country, words, sums, slip, party, store), `BorderPageTests` (row, sheet, hiding).
 
 ## Out of scope
 Austria, France and Italy as shop countries only lack their refund rule; other home countries lack all rules. Tobacco.

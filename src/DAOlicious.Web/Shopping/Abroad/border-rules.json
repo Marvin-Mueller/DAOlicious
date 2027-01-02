@@ -1,5 +1,5 @@
 {
-  "note": "Rules for shopping abroad and bringing it home, per country the household lives in. Every value is copied from the official page in 'source', on the day in 'checked'. 'chains' is only asked when postcode and place say nothing, so it lists no chain with shops on both sides of the Swiss border, except Swiss ones: a wrong guess then shows nothing instead of a false warning. 'words', 'except' and 'exceptHead' are regular expressions over the (German) item name in lower case with ae, oe, ue, ss and without accents: a line belongs to the first group whose 'words' match the head of the name (without the amount in front, before a comma, bracket, 'in' or 'mit'). 'except' looks at the whole name, 'exceptHead' at the head. The fish of the meat group follows ingest's departments.json, a test compares them.",
+  "note": "Rules for shopping abroad and bringing it home, per country the household lives in. Every value is copied from the official page in 'source', on the day in 'checked'. 'chains' is only asked when postcode and place say nothing, so it lists no chain with shops on both sides of the Swiss border, except Swiss ones: a wrong guess then shows nothing instead of a false warning. 'words', 'except' and 'exceptHead' are regular expressions over the (German) item name in lower case with ae, oe, ue, ss and without accents: a line belongs to the first group whose 'words' match the head of the name (without the amount in front, before a comma, bracket, 'in' or 'mit'). 'except' looks at the whole name, 'exceptHead' at the head. 'car' is the variable part of the TCS sample car (4,135 of 11,112 francs a year at 74 centimes a kilometre, so about 15,000 km). The fish of the meat group follows ingest's departments.json, a test compares them.",
   "chains": {
     "edeka": "DE", "rewe": "DE", "kaufland": "DE", "tegut": "DE", "budni": "DE", "biocompany": "DE",
     "migros": "CH", "denner": "CH", "volg": "CH", "landi": "CH", "manor": "CH",
@@ -13,6 +13,7 @@
       "currency": "CHF",
       "valueLimit": 150, "vat": 2.6, "vatSource": "https://www.estv.admin.ch/de/mwst-steuersaetze-schweiz",
       "rate": { "euro": 0.9249, "on": "2026-12-24", "source": "https://www.ecb.europa.eu/stats/shared/pdf/eurofxref.pdf" },
+      "car": { "perKm": 0.28, "by": "TCS", "on": "2026-01-06", "source": "https://www.tcs.ch/assets/docs/presse/2026/250106-medienmitteilung-kilometerkosten.pdf" },
       "groups": [
         {
           "key": "meat", "perPerson": 1, "unit": "kg", "duty": 17,

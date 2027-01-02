@@ -15,8 +15,11 @@ namespace DAOlicious.Web.Shopping.Abroad;
 public sealed class BorderView(
     ShoppingListStore list, MarketStore markets, ShoppingPriceStore prices, BorderTripStore trips, ExportSlipStore slips,
     ProfileStore profiles, GroupStore groups, FeatureAreaStore areas, AudienceResolver audiences, ExchangeRates rates, Texts texts, TimeProvider time,
-    HistoryStore history)
+    HistoryStore history, PriceBook book)
 {
+    /// <summary>Within these days the weekday alone names the day.</summary>
+    private const int ClosingDays = 6;
+
     private readonly Lazy<BorderCount?> _count = new(() =>
     {
         var favourites = markets.Favourites();
@@ -34,6 +37,41 @@ public sealed class BorderView(
     /// <summary>What an item costs in the end, on either side of the border.</summary>
     public FinalPrices Final => field ??= new FinalPrices(
         MarketCountry.Home(texts.Language, markets.Favourites()), markets.Favourites(), Count, Party, audiences.Today(), rates.Franc);
+
+    /// <summary>Whether the trip pays off; null while too few prices are known on both sides.</summary>
+    public TripGain? Gain => Count is { } count && areas.Shows(FeatureArea.Budget) && book.Purse.Own is { } own
+        ? field ??= TripGain.Of(count, Final, book.ByItem(), markets.Favourites(), amount => book.Purse.Convert(amount, count.Rules.Currency, own), ByCar)
+        : null;
+
+    /// <summary>The fresh meat and fish that came the long way home: histamine grows with every hour it is warm.</summary>
+    public IReadOnlyList<string> BroughtFresh(IEnumerable<ShoppingEntry> home) =>
+        [.. home.Where(e => StockFoods.Default.IsFreshMeatOrFish(e.Name, e.Department) && markets.Favourites().Any(m => m.Id == e.BoughtAt && Final.IsAbroad(m)))
+            .Select(e => e.Name).Distinct(StringComparer.OrdinalIgnoreCase)];
+
+    /// <summary>The household drives there.</summary>
+    public bool ByCar => !trips.Get().NoCar;
+
+    /// <summary>
+    /// The next public holiday of the coming days on which a shop of this trip abroad stays closed although it is usually
+    /// open then, while something is left to buy there. Today is no news: the market's own line says so.
+    /// </summary>
+    public (Market Shop, DateOnly Day)? Closing
+    {
+        get
+        {
+            if (Count is not { OpenAbroad.Count: > 0 })
+            {
+                return null;
+            }
+
+            var today = audiences.Today();
+            return ShoppingMarketEndpoints.TripMarkets(list, markets.Favourites()).Where(Final.IsAbroad)
+                .SelectMany(m => Enumerable.Range(1, ClosingDays).Select(d => (Shop: m, Day: today.AddDays(d))))
+                .Where(x => PublicHolidays.Closes(x.Shop, x.Day))
+                .OrderBy(x => x.Day)
+                .Select(x => ((Market, DateOnly)?)x).FirstOrDefault();
+        }
+    }
 
     /// <summary>
     /// The slips that still matter: not redeemed yet, or only today (so a wrong tap can be taken back),

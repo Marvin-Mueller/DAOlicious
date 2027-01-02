@@ -25,6 +25,7 @@ public sealed class Departure(
         var shops = slips.All()
             .Where(s => s is { Earns: true, Waits: true, Digital: false } && s.Day < audiences.Today())
             .Select(s => s.MarketId)
+            .Except(markets.Favourites().Where(m => PublicHolidays.Closes(m, day)).Select(m => m.Id))
             .ToHashSet(StringComparer.Ordinal);
         if (shops.Count == 0 || !GoesTo(shops, day))
         {

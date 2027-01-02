@@ -507,8 +507,11 @@ def test_order_matches_the_runtime_list() -> None:
     ).read_text(encoding="utf-8")
     block = source[source.index("Order { get; } =") :]
     block = block[: block.index("];")]
-    keys = re.findall(r'"([a-z-]+)"', block)
-    assert (*keys, OTHER) == departments.departments()
+    # An entry is either the key itself or the name of a constant that holds it.
+    named = dict(re.findall(r'const string (\w+) = "([a-z-]+)"', source))
+    entries = re.findall(r'"([a-z-]+)"|\b([A-Z]\w+)\b', block.split("[", 1)[1])
+    keys = [key or named[name] for key, name in entries]
+    assert tuple(keys) == departments.departments()
 
 
 def _display_names(node: object) -> set[str]:

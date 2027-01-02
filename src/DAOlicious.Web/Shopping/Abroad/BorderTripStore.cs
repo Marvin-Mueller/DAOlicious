@@ -10,9 +10,10 @@ namespace DAOlicious.Web.Shopping.Abroad;
 /// <param name="Hidden">The household does not want to see the allowances.</param>
 /// <param name="Packed">What lies ready to take along (keys of <see cref="TakeAlong"/>).</param>
 /// <param name="PackedAt">When something was last packed; from before the running trip it no longer counts.</param>
+/// <param name="NoCar">The household does not drive there, so the way costs nothing.</param>
 public sealed record BorderTrip(
     IReadOnlyList<string> Persons, int Others = 0, DateTimeOffset? ChosenAt = null, bool Hidden = false,
-    IReadOnlyList<string>? Packed = null, DateTimeOffset? PackedAt = null)
+    IReadOnlyList<string>? Packed = null, DateTimeOffset? PackedAt = null, bool NoCar = false)
 {
     /// <summary>Nothing chosen yet.</summary>
     public static BorderTrip None { get; } = new([]);
@@ -69,6 +70,15 @@ public sealed class BorderTripStore(HouseholdFolder household)
             var trip = Load();
             var kept = TakeAlong.Packed(trip, since).Where(p => p != item);
             _file.Save([trip with { Packed = packed ? [.. kept, item] : [.. kept], PackedAt = at }]);
+        }
+    }
+
+    /// <summary>Remembers whether the household drives there.</summary>
+    public void Drive(bool byCar)
+    {
+        lock (_gate)
+        {
+            _file.Save([Load() with { NoCar = !byCar }]);
         }
     }
 

@@ -87,5 +87,6 @@
   "stamp": { "icon": "stamp" },
   "coins": { "icon": "hand-coins" },
   "id-card": { "icon": "identification-card" },
-  "snowflake": { "icon": "snowflake" }
+  "snowflake": { "icon": "snowflake" },
+  "car": { "icon": "car" }
 }

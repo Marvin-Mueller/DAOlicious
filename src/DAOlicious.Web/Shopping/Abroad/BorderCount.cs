@@ -121,6 +121,9 @@ public sealed record BorderValue(decimal Sum, IReadOnlyList<string> Unpriced, de
 public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Uses, ExportSlipRule? Slip, IReadOnlyDictionary<string, decimal> Sums,
     IReadOnlyDictionary<(string Market, string Line), decimal> Parts, BorderValue? Value, IReadOnlySet<string> OpenAbroad, IReadOnlyList<BorderShop> Shops)
 {
+    /// <summary>Everything bought abroad on this trip, ticked or not, with its shop.</summary>
+    public IReadOnlyList<(ShoppingEntry Entry, Market Shop)> Bought { get; init; } = [];
+
     /// <summary>
     /// Counts the list, or null when nothing is bought abroad: the trip's current market is at home
     /// (or unknown) and no line waits for a market abroad.
@@ -197,7 +200,10 @@ public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Us
             rules, Count(rules, [.. bought.Select(b => b.Entry)], party), slip,
             shops.Zip(costs).ToDictionary(x => x.First.Id, x => x.Second.Sum, StringComparer.Ordinal),
             shops.Zip(costs).SelectMany(x => x.Second.Parts.Select(p => (Shop: x.First.Id, Line: p.Key, p.Value))).ToDictionary(p => (p.Shop, p.Line), p => p.Value), value.Sum > 0 ? value : null,
-            bought.Where(b => !b.Entry.Done).Select(b => ShoppingList.KeyOf(b.Entry.Name)).ToHashSet(StringComparer.Ordinal), perShop);
+            bought.Where(b => !b.Entry.Done).Select(b => ShoppingList.KeyOf(b.Entry.Name)).ToHashSet(StringComparer.Ordinal), perShop)
+        {
+            Bought = bought.ConvertAll(b => (b.Entry, b.Market!)),
+        };
 
         ExportSlipRule? SlipOf(string? country)
         {
@@ -247,6 +253,12 @@ public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Us
     private static PackSize? SizeOf(ShoppingEntry entry) =>
         (PackSize.OfLine(entry.Amount, entry.Unit) ?? LineSize.Of(entry.Name)) is { Unit: not PackSize.Pieces } size ? size : null;
 
+    /// <summary>As the sum counts it: also what is usually at home, and with the amount an own line has in its name.</summary>
+    internal static ShoppingEntry Sized(ShoppingEntry entry) =>
+        entry.Amount is null && LineSize.Of(entry.Name) is { } named
+            ? entry with { Basic = false, Amount = (double)named.Amount, Unit = named.Unit }
+            : entry with { Basic = false };
+
     /// <summary>Only prices paid at this market, in its currency.</summary>
     private static (decimal Sum, IReadOnlyDictionary<string, decimal> Parts, IReadOnlyList<string> Unpriced) CostAt(Market shop, IEnumerable<ShoppingEntry> entries, IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> prices, bool ambiguous)
     {
@@ -260,8 +272,7 @@ public sealed record BorderCount(HomeRules Rules, IReadOnlyList<AllowanceUse> Us
             }
         }
 
-        var bought = entries.Select(e => e with { Basic = false })
-            .Select(e => e.Amount is null && LineSize.Of(e.Name) is { } named ? e with { Amount = (double)named.Amount, Unit = named.Unit } : e).ToList();
+        var bought = entries.Select(Sized).ToList();
         return (
             ShoppingCost.Of(bought, paidHere).Sum,
             bought.Where(e => !e.Done).GroupBy(e => ShoppingList.KeyOf(e.Name), StringComparer.Ordinal)

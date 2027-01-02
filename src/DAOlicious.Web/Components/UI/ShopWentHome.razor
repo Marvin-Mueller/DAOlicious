@@ -7,6 +7,10 @@
    The history keeps it for longer. *@
 <div class="went-home" data-went-home>
     <a href="@PantryEndpoints.PagePath" class="went-home__what" aria-label="@T.Plural("Shopping.WentHome", Count)"><HistoryPicture Entry="Entry" /><span class="went-home__count" aria-hidden="true"><Icon Name="home" />+@Count</span></a>
+    @if (Freeze.Count > 0)
+    {
+        <span class="went-home__freeze"><Icon Name="snowflake" /><span class="went-home__foods">@T["Shopping.Abroad.Freeze", string.Join(", ", Freeze)]</span></span>
+    }
     @if (History.CanUndo(Entry))
     {
         <form method="post" action="@HistoryEndpoints.UndoPath" data-enhance>
@@ -21,6 +25,9 @@
 @code {
     /// <summary>The history entry of the trip (<see cref="TripPutAway.Latest"/>).</summary>
     [Parameter, EditorRequired] public HistoryEntry Entry { get; set; } = null!;
+
+    /// <summary>Fresh meat and fish that came the long way from abroad.</summary>
+    [Parameter] public IReadOnlyList<string> Freeze { get; set; } = [];
 
     /// <summary>How many foods it was.</summary>
     [Parameter, EditorRequired] public int Count { get; set; }

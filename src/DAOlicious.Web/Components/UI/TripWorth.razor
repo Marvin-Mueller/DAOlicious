@@ -1,0 +1,62 @@
+@using DAOlicious.Web.Shopping.Abroad
+@using DAOlicious.Web.Shopping.Currencies
+@inject BorderView Border
+@inject PriceBook Prices
+@* Whether the trip pays off (docs/plans/shopping-abroad.md, stage 5): what is left, and a bar each for what the goods
+   cost less than at home, customs and the car, all on one scale. Without a car the way costs nothing: one tap. *@
+@if (Border.Gain is not { } gain)
+{
+    return;
+}
+<section class="trip-worth" aria-labelledby="trip-worth" data-testid="trip-worth">
+    <div class="trip-worth__head">
+        <h3 id="trip-worth" class="field__label">@T["Shopping.Abroad.Gain"]</h3>
+        <span class="trip-worth__net" data-gain="@(gain.Net > 0 ? "" : null)" data-count-roll="trip-worth-net">@Signed(gain.Net, Prices)</span>
+    </div>
+    <ul class="abroad__rules">
+        <li class="abroad__use" data-reached="@(gain.Saved > 0 ? "" : null)"><ShareRow Symbol="coins" Name="@T["Shopping.Abroad.Gain.Saved"]" Count="@Signed(gain.Saved, Prices)" Value="Share(gain.Saved)" Of="100" Roll="trip-worth-saved" /></li>
+        @if (gain.Customs > 0)
+        {
+            <li class="abroad__use" data-over><ShareRow Symbol="stamp" Name="@T["Shopping.Abroad.Gain.Customs"]" Count="@Signed(-gain.Customs, Prices)" Value="Share(gain.Customs)" Of="100" Roll="trip-worth-customs" /></li>
+        }
+        @if (gain is { Km: { } km, Car: > 0 })
+        {
+            <li class="abroad__use"><ShareRow Symbol="car" Name="@T["Shopping.Abroad.Gain.Car", km]" Count="@Signed(-gain.Car, Prices)" Value="Share(gain.Car)" Of="100" Roll="trip-worth-car" /></li>
+        }
+    </ul>
+    <div class="trip-worth__foot">
+        @if (gain.Km is not null)
+        {
+            <form method="post" data-enhance action="@BorderEndpoints.CarPath">
+                <AntiforgeryToken />
+                <button type="submit" class="chip" name="car" value="@(Border.ByCar ? "0" : "1")" aria-pressed="@(Border.ByCar ? "true" : "false")"><Icon Name="car" />@T["Shopping.Abroad.Gain.ByCar"]</button>
+            </form>
+        }
+        @if (gain.Compared < gain.Items)
+        {
+            <span class="abroad__note">@T["Shopping.Abroad.Gain.Compared", gain.Compared, gain.Items]</span>
+        }
+    </div>
+</section>
+
+@code {
+    /// <summary>A whole amount with its sign: "+12 CHF"; an estimate has no cents.</summary>
+    internal static string Signed(decimal amount, PriceBook prices)
+    {
+        var whole = TripGain.Whole(amount);
+        return (whole > 0 ? "+" : whole < 0 ? "\u2212" : "") + Whole(amount, prices);
+    }
+
+    /// <summary>The same without a sign.</summary>
+    internal static string Whole(decimal amount, PriceBook prices)
+    {
+        ArgumentNullException.ThrowIfNull(prices);
+        return $"{TripGain.Whole(Math.Abs(amount)):0}\u00a0{(prices.Purse.Own == Currency.Euro ? "€" : prices.Purse.Own)}";
+    }
+
+    private int Share(decimal amount)
+    {
+        var most = Border.Gain is { } gain ? Math.Max(Math.Max(Math.Abs(gain.Saved), gain.Customs), gain.Car) : 0;
+        return most == 0 ? 0 : (int)(Math.Max(0, amount) * 100 / most);
+    }
+}

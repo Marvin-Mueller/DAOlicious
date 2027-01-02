@@ -13,6 +13,7 @@
 @inject AudienceResolver Audiences
 @inject ShoppingListIcons Icons
 @inject TimeProvider Time
+@inject DAOlicious.Web.Shopping.Abroad.BorderView Border
 @inject FeatureAreaStore Areas
 @inject IServiceProvider Services
 
@@ -59,7 +60,7 @@
 <ShopViewSwitch />
 @if (_trippedHome is { } trip)
 {
-    <ShopWentHome Entry="trip" Count="_home.Count" />
+    <ShopWentHome Entry="trip" Count="_home.Count" Freeze="Border.BroughtFresh(TripPutAway.Lines(trip))" />
 }
 @if (_lines.Count > 0 || _markets.Count > 0)
 {

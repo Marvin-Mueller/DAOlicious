@@ -91,10 +91,10 @@ public sealed class FinalPrices(
     /// <summary>Starts a round of suggestions, which together must respect the limits.</summary>
     public BorderRoom Room() => new(this);
 
-    private bool IsOld(PaidPrice price) => DateOnly.FromDateTime(price.At.UtcDateTime).AddDays(MaxAgeDays) < today;
+    internal bool IsOld(PaidPrice price) => DateOnly.FromDateTime(price.At.UtcDateTime).AddDays(MaxAgeDays) < today;
 
     /// <summary>Equal or unknown packs compare as they are, different sizes per kilogram, litre or piece.</summary>
-    private static (decimal There, decimal Here, string? Unit)? Divisors(PackSize? there, PackSize? here) => (there, here) switch
+    internal static (decimal There, decimal Here, string? Unit)? Divisors(PackSize? there, PackSize? here) => (there, here) switch
     {
         (null, _) or (_, null) => (1, 1, null),
         var (a, b) when a == b => (1, 1, null),
@@ -122,7 +122,7 @@ public sealed class FinalPrices(
     private Market? MarketOf(PaidPrice price) => favourites.FirstOrDefault(m => ShoppingPriceStore.IsFrom(price, m.Name, MarketCountry.Currency(m)));
 
     /// <summary>A shop that is no favourite any more still tells by its money which side it is on.</summary>
-    private bool IsAbroad(PaidPrice price) =>
+    internal bool IsAbroad(PaidPrice price) =>
         MarketOf(price) is { } market ? IsAbroad(market) : _rules is not null && price.Paid is { } paid && paid.Currency != _rules.Currency;
 
     internal bool IsAbroad(Market market) => _rules is not null && MarketCountry.Of(market) is { } country && country != home;

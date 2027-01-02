@@ -7,6 +7,9 @@ import { test, expect, expectNoHorizontalScroll, afterPost, addOwnLine, openItem
 // shop abroad joins the markets, and the list counts what may come home without duty. The test puts
 // the household back at the end, so a retry starts from the same state.
 
+// Receipts are dated with the household's day, which begins before the runner's (UTC).
+process.env.TZ = 'Europe/Zurich';
+
 const shop = 'Testladen Konstanz';
 const line = 'Hackfleisch 900 g';
 
@@ -382,6 +385,10 @@ test('A scanned export slip: a new one is saved as its stamp says, a known one i
   const before = await readFile(walks, 'utf8').catch(() => '[]');
   const favourites = JSON.parse(await readFile(join(process.env.E2E_FRESH_DATA!, 'market-favourites.json'), 'utf8')) as { id: string; name: string }[];
   const marketId = favourites.find(m => m.name === shop)!.id;
+  // Open every day, so that the test does not depend on whether tomorrow is a public holiday there.
+  const openDaily = favourites.map(m => m.id === marketId
+    ? { ...m, hours: [0, 1, 2, 3, 4, 5, 6].map(day => ({ day, from: '08:00', to: '20:00' })) } : m);
+  await writeFile(join(process.env.E2E_FRESH_DATA!, 'market-favourites.json'), JSON.stringify(openDaily));
   const trips = [6, 13, 20].flatMap(days => [0, 1, 2, 3, 4].map(n => (
     { marketId, item: `ding${n}`, department: 'other', at: new Date(Date.now() - days * 86_400_000 + n * 1000).toISOString() })));
   await writeFile(walks, JSON.stringify([...JSON.parse(before), ...trips]));
@@ -558,4 +565,57 @@ test('Shopping abroad: what is bought every week and keeps long is suggested in 
   await expect(stock).toHaveCount(0);
   await unfoldTrip(page);
   for (const name of [home, there]) await removeShop(page, name);
+});
+
+test('Shopping abroad: what the trip saves, and the way there counts only by car', async ({ page }) => {
+  const swiss = 'Testladen Zürich';
+  const items = ['Testseife', 'Testkerzen'];
+  // Lines other specs left behind have no price, and the trip is only judged when half of the list has one.
+  const list = join(process.env.E2E_FRESH_DATA!, 'shopping-list.json');
+  const before = await readFile(list, 'utf8').catch(() => '[]');
+  await writeFile(list, '[]');
+  await addShop(page, shop, 'Beispielplatz 1, 78462 Konstanz', 47.66, 9.17);
+  await addShop(page, swiss, 'Beispielweg 2, 8000 Zürich', 47.38, 8.54);
+  await page.goto('/shopping');
+  for (const item of items) await addOwnLine(page, item);
+  await pickMarket(page, new RegExp(`einkaufen \\(${swiss}\\)`));
+  for (const item of items) await notePrice(page, item, '40,00');
+  await pickMarket(page, new RegExp(`einkaufen \\(${shop}\\)`));
+  await expect(page.locator('.abroad__gain')).toHaveCount(0);
+  for (const item of items) await notePrice(page, item, '10,00');
+
+  // The row says what is left, the sheet where it comes from.
+  const row = page.locator('button.abroad');
+  await expect(row.locator('.abroad__gain')).toContainText(/\+\d+\sCHF/);
+  await row.click();
+  const worth = page.getByTestId('trip-worth');
+  const net = async () => Number(/\+(\d+)/.exec(await worth.locator('.trip-worth__net').innerText())?.[1]);
+  await expect(worth.locator('.share-row')).toHaveCount(2);
+  const driven = await net();
+  await expectNoHorizontalScroll(page);
+
+  // On foot or by train the way costs nothing; the sheet stays open, and the next visit remembers it.
+  const car = worth.getByRole('button', { name: 'Mit dem Auto' });
+  await expect(car).toHaveAttribute('aria-pressed', 'true');
+  await afterPost(page, () => car.click());
+  await expect(car).toHaveAttribute('aria-pressed', 'false');
+  await expect(worth).toBeVisible();
+  await expect(worth.locator('.share-row')).toHaveCount(1);
+  expect(await net()).toBeGreaterThan(driven);
+  await page.goto('/shopping');
+  await row.click();
+  await expect(car).toHaveAttribute('aria-pressed', 'false');
+  await afterPost(page, () => car.click());
+  await expect(worth.locator('.share-row')).toHaveCount(2);
+
+  // Back to the empty state.
+  await page.goto('/shopping');
+  for (const item of items) await tickLine(page, item);
+  await openDone(page);
+  await afterPost(page, () => page.locator('form[action="/shopping/remove-done"] button').click());
+  await unfoldTrip(page);
+  await afterPost(page, () => page.getByRole('button', { name: 'Ohne Markt' }).click());
+  await removeShop(page, swiss);
+  await removeShop(page, shop);
+  await writeFile(list, before);
 });
