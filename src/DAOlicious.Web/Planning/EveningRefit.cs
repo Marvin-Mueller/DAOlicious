@@ -39,7 +39,7 @@ public sealed class EveningRefit(
         var all = extras.GetAll();
         var filter = new RecipeFilter(HideRed: false, Audience: [.. table], Language: language);
         IReadOnlyList<RecipeListItem> evaluated = [.. recipes.Query(filter).Where(r => !(all.TryGetValue(r.Id, out var e) && e.DeletedAt is not null))];
-        var bought = list.GetAll().Where(e => e.Done && e.RecipeId is not null).Select(e => e.RecipeId!).ToHashSet(StringComparer.Ordinal);
+        var bought = list.GetAll().Where(e => e.Done).Select(e => e.RecipeId).OfType<string>().ToHashSet(StringComparer.Ordinal);
         var done = 0;
         foreach (var exchange in EveningMenu.Refit(evaluated, all, plan.GetAll(), [.. chosen], day, meal).Where(x => !bought.Contains(x.Goes.RecipeId)))
         {
