@@ -15,7 +15,7 @@
     </div>
     @if (_match is { Count: > 0 } match)
     {
-        <fieldset class="field diary-plate__found">
+        <fieldset class="field">
             <legend class="field__label">@T["Diary.Plate.Found"]</legend>
             <div class="chip-choices">
                 @foreach (var (id, title) in match)
@@ -33,7 +33,7 @@
     else if (_guess is { } guess)
     {
         <div class="diary-plate">
-            <a href="@PlateDishEndpoints.PageHref(PlateId!)" class="btn btn--primary btn--block diary-plate__guess">@T["Diary.Plate.Guess.Check", guess]</a>
+            <a href="@PlateDishEndpoints.PageHref(PlateId!)" class="btn btn--primary btn--block">@T["Diary.Plate.Guess.Check", guess]</a>
             <p class="hint">@T["Diary.Plate.Guess.Hint"]</p>
         </div>
     }

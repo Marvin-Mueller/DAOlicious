@@ -21,7 +21,7 @@
         <ShopItemAisle Market="AisleMarket" />
     }
     <h3 class="shop-move__label">@T["Shopping.Item.Aisle"]</h3>
-    <form method="post" data-enhance data-close-sheet action="@ShoppingEndpoints.MovePath" class="shop-move__form">
+    <form method="post" data-enhance data-close-sheet action="@ShoppingEndpoints.MovePath">
         <AntiforgeryToken />
         <input type="hidden" name="key" value="" data-move-key />
         <ul class="shop-move__list">

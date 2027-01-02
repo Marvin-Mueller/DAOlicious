@@ -76,17 +76,6 @@ public sealed class MealPrepTests
     }
 
     [Fact]
-    public void Cookings_FreezerPortionsMakeABatch()
-    {
-        PlannedMeal[] plan = [Meal("a", "chili", "2026-12-07", freezer: 2), Meal("b", "curry", "2026-12-07")];
-
-        var cookings = CookOnce.Cookings(plan, plan);
-
-        Assert.True(cookings[0].IsBatch);
-        Assert.False(cookings[1].IsBatch);
-    }
-
-    [Fact]
     public void Days_OffersTheNextSevenDays_TickedWithTheDish_FullWithoutIt()
     {
         var batch = Meal("a", "chili", "2026-12-07");

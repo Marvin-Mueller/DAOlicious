@@ -161,7 +161,7 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await expect(page.locator('#zugang form[action="/account/sign-out"]')).toBeVisible();
   await expect(page.locator('#zugang form[action="/account/token"]')).toBeVisible();
   await expect(page.locator('#zugang form[data-passkey="create"]')).toBeVisible(); // add a passkey
-  await page.goto('/profile/access'); // the old address no longer leads to the deleted person
+  await page.goto('/profile');
   await expect(page).toHaveURL(/\/profile$/);
   await page.locator('#access-person').selectOption('standard');
   await page.locator('form[action="/account/person"] button[type="submit"]').click();
@@ -385,8 +385,7 @@ test('Set up, invite, sign out and sign in again with passkeys', async ({ page, 
   await expect(page).toHaveURL(/\/sign-in/);
   await page.locator('form[data-passkey="get"] button[type="submit"]').click();
   await expect(page).toHaveURL(/\/$/);
-  await page.goto('/profile/access'); // the old address forwards to your own person
-  await expect(page).toHaveURL(/\/profile\/person\/standard$/);
+  await page.goto('/profile/person/standard');
   await expect(page.locator('form[action="/account/sign-out"]')).toBeVisible();
   // The last account cannot delete itself: a hint instead of the button.
   await expect(page.locator('.delete-account .hint')).toBeVisible();

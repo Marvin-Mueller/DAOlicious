@@ -24,7 +24,7 @@
             @foreach (var alternative in Fitting)
             {
                 <li>
-                    <span class="swap-sheet__name">
+                    <span>
                         @alternative.ToDisplay@(" ")
                         @if (T.Taste(alternative) is { } taste)
                         {

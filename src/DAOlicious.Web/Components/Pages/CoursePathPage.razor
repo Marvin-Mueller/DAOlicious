@@ -42,7 +42,7 @@ else
             {
                 var step = _path.Steps[i];
                 <li data-path-step="@(i + 1)">
-                    <div class="steps-list__body">
+                    <div>
                         <p class="steps-list__why">@_text.Why[i]</p>
                         @if (step.Article is { } articleId && ArticleCatalog.Shared.Find(articleId) is { } article)
                         {

@@ -32,7 +32,7 @@
             @if (_suggested.Count > 0)
             {
                 @* One tap fills the field (js/diary-test.js); the list above knows these names too. *@
-                <div class="chip-choices test-sheet__suggestions" role="group" aria-label="@T["Diary.Test.Suggestions"]" data-test-suggestions>
+                <div class="chip-choices" role="group" aria-label="@T["Diary.Test.Suggestions"]" data-test-suggestions>
                     @foreach (var word in _suggested)
                     {
                         <button type="button" class="chip" data-test-suggest="@word">@DiaryText.TestFood(word, T)</button>

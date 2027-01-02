@@ -25,9 +25,6 @@ public static class DiaryPhases
     /// <summary>Recommended length of the avoidance phase in days (from, to).</summary>
     public static readonly (int From, int To) AvoidanceDays = (10, 14);
 
-    /// <summary>Recommended longest test phase in days.</summary>
-    public const int TestingDays = 42;
-
     /// <summary>The phase of the latest phase entry, or null when none was started or the diet was ended.</summary>
     public static CurrentPhase? Current(IEnumerable<DiaryEntry> entries)
     {

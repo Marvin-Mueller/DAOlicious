@@ -125,11 +125,11 @@
         }
         @if (Unknown > 0)
         {
-            <p class="hint diary-hints__unknown">@T.Plural("Diary.Hints.Unknown", Unknown)</p>
+            <p class="hint">@T.Plural("Diary.Hints.Unknown", Unknown)</p>
         }
         @if (Result.LeftOut > 0)
         {
-            <p class="hint diary-hints__left-out">@T.Plural("Diary.Hints.LeftOut", Result.LeftOut, T.Plural("Diary.Hints.LeftOutDays", Result.LeftOutDays))</p>
+            <p class="hint">@T.Plural("Diary.Hints.LeftOut", Result.LeftOut, T.Plural("Diary.Hints.LeftOutDays", Result.LeftOutDays))</p>
         }
         <p class="hint">@T["Diary.Hints.NoDiagnosis"]</p>
         <details class="diary-hints__more" open="@Open">

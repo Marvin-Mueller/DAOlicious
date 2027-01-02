@@ -1,6 +1,6 @@
 // Loading without jumps (css/calm-loading.css). Progressive: without this script
 // photos simply appear and lists update as before.
-//  - Photos (recipe thumbnails in lists, own photos on the recipe page): one that is still on its way
+//  - Photos (recipe thumbnails in lists): one that is still on its way
 //    shows the calm placeholder and fades in once. A photo already shown in this tab (going
 //    back, a filter change, the next visit to the recipe) is simply there: the service worker
 //    keeps it cached (sw.js), so it never fades or pulses a second time.
@@ -9,7 +9,7 @@
 // Delegated and observed, so it survives Blazor's enhanced navigation.
 (() => {
     // The recipe page's big photo has its own tinted place and scroll motion (css/recipe-hero.css).
-    const PHOTOS = 'img.row__thumb, .media__photos img, img[data-calm-photo]';
+    const PHOTOS = 'img.row__thumb';
     const KEY = 'dao-photos-seen';
     const MAX_SEEN = 400;
 
