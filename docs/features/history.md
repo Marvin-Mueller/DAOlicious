@@ -7,7 +7,9 @@ nobody has to watch for one.
 1. **What is noted.** A new recipe, a recipe or a week put on the shopping list, bought lines moved
    home, a scanned product put into the pantry, a scanned or pasted shopping list, a receipt (prices
    and what the app learned from it), what cooking took out of the pantry, a line the app put on the
-   list by itself, a meal from a photo. A line typed by hand is
+   list by itself, a meal from a photo, an evening set up from one sentence (its occasion, invitation,
+   planned dishes and their lines; the plan's stores are compared only for a write that asks for
+   them, so a cooking never takes a planned dish along). A line typed by hand is
    not: it is visible where it was typed, and has its own delete.
 2. **Ways in.** The last thing as a small picture beside the shutter on the camera page
    (`<HistoryLast>`), like the last photo in a phone's camera: a recipe's picture or an icon, never

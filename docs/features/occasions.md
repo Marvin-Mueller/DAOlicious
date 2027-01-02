@@ -67,6 +67,11 @@ computed without guessing, and how far ahead it can be planned.
    times and steps, exported rule rows, today's date. No network, no LLM, no estimate of
    unknown times.
 
+7. **Expected guests count for the amounts.** `Occasion.Expected` holds how many guests the household
+   expects ([plans/evening.md](../plans/evening.md)). Until they answer the slot's invitation, each
+   eats one portion in the shopping list and the "cook … portions" hint (`Evening.Waiting`); an
+   answer replaces one of them with the person.
+
 ## Consequences
 - One small household file, one optional field on `PlannedMeal` (older files read
   unchanged), one pure helper, one sheet and the occasion block on `/week`.
