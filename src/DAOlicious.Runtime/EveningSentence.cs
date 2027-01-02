@@ -12,6 +12,12 @@ public sealed record EveningWords
     /// <summary>Groups of a fixed size ("Eltern"), keyed by the size.</summary>
     public required IReadOnlyDictionary<int, IReadOnlyList<string>> Groups { get; init; }
 
+    /// <summary>Two words before an hour that add half an hour ("half past").</summary>
+    public IReadOnlyList<string> HalfPast { get; init; } = [];
+
+    /// <summary>Words behind an hour that add half an hour ("y media").</summary>
+    public IReadOnlyList<string> HalfAfter { get; init; } = [];
+
     /// <summary>People counted only by their number ("sechs Leute"); no proof of guests alone.</summary>
     public required IReadOnlyList<string> Heads { get; init; }
 
@@ -78,12 +84,15 @@ public static class EveningSentence
     private static readonly TimeOnly Breakfast = new(10, 0);
 
     /// <summary>The usual serving time of a meal.</summary>
-    public static TimeOnly UsualTime(MealSlot meal) => meal switch
+    public static TimeOnly UsualTime(MealSlot meal)
     {
-        MealSlot.Breakfast => Breakfast,
-        MealSlot.Lunch => Lunch,
-        _ => Dinner,
-    };
+        if (meal == MealSlot.Breakfast)
+        {
+            return Breakfast;
+        }
+
+        return meal == MealSlot.Lunch ? Lunch : Dinner;
+    }
 
     /// <summary>Reads a sentence; null unless it clearly plans a meal with guests.</summary>
     /// <param name="text">The sentence as typed.</param>
@@ -111,12 +120,12 @@ public static class EveningSentence
 
         var today = DateOnly.FromDateTime(now);
         var day = SentenceDates.Read(tokens, diary, ahead, today);
-        var clock = Clock(tokens, diary);
+        var clock = Clock(tokens, words, diary);
         var known = people.Where(p => all.Exists(i => !tokens.IsTaken(i) && tokens.Is(i, [p.Name]))).Select(p => p.Id).ToList();
         var occasion = all.Where(i => tokens.Is(i, words.Occasions)).Select(i => (int?)i).FirstOrDefault();
         var comes = all.Exists(i => tokens.Is(i, words.Come));
-        var counted = Count(tokens, words, diary, comes || occasion is not null || known.Count > 0);
-        var isHosting = (counted.Proven || known.Count > 0) && (day is not null || comes);
+        var (guests, proven) = Count(tokens, words, diary, comes || occasion is not null || known.Count > 0);
+        var isHosting = (proven || known.Count > 0) && (day is not null || comes);
         if (!isHosting && !(occasion is not null && day is not null))
         {
             return null;
@@ -135,7 +144,7 @@ public static class EveningSentence
         }
 
         var table = words.Table.Where(t => all.Exists(i => tokens.Is(i, t.Value))).Select(t => (int?)t.Key).FirstOrDefault();
-        return new(date, day is not null, meal, time, counted.Guests, table, known, occasion is { } o ? tokens.Written(o, o) : null);
+        return new(date, day is not null, meal, time, guests, table, known, occasion is { } o ? tokens.Written(o, o) : null);
     }
 
     /// <summary>
@@ -210,8 +219,8 @@ public static class EveningSentence
         return null;
     }
 
-    /// <summary>"Um 19 Uhr", "19:30", "um halb acht", "at 7 pm"; takes its words.</summary>
-    private static TimeSpan? Clock(SentenceTokens tokens, DiaryWords diary)
+    /// <summary>"Um 19 Uhr", "19:30", "um halb acht", "at half past seven", "a las ocho y media"; takes its words.</summary>
+    private static TimeSpan? Clock(SentenceTokens tokens, EveningWords words, DiaryWords diary)
     {
         for (var i = 0; i < tokens.Count; i++)
         {
@@ -221,12 +230,18 @@ public static class EveningSentence
             }
 
             var half = tokens.Is(i - 1, diary.HalfTo);
-            var lead = half ? i - 2 : i - 1;
-            var at = tokens.LengthAt(lead - 1, diary.At) == 2 ? 2 : tokens.LengthAt(lead, diary.At.Except(diary.DateLead)) == 1 ? 1 : 0;
+            var past = tokens.LengthAt(i - 2, words.HalfPast) == 2;
+            var lead = i - 1 - (half ? 1 : 0) - (past ? 2 : 0);
+            var at = tokens.LengthAt(lead - 1, diary.At) == 2 ? 2 : 0;
+            if (at == 0 && tokens.LengthAt(lead, diary.At.Except(diary.DateLead)) == 1)
+            {
+                at = 1;
+            }
+
             var unit = Math.Max(tokens.LengthAt(i + 1, diary.Clock), Math.Max(tokens.LengthAt(i + 1, diary.Am), tokens.LengthAt(i + 1, diary.Pm)));
             var parts = tokens[i].Split(':', '.');
             var isWritten = parts.Length == 2 && tokens[i].Contains(':', StringComparison.Ordinal);
-            if ((at == 0 && unit == 0 && !half && !isWritten) || parts.Length > 2
+            if ((at == 0 && unit == 0 && !half && !past && !isWritten) || parts.Length > 2
                 || (parts.Length == 1 ? SentenceDates.Number(tokens, diary, i) : SentenceDates.Whole(parts[0])) is not (>= 0 and <= 24 and var hour)
                 || (parts.Length == 2 ? SentenceDates.Whole(parts[1]) : 0) is not (>= 0 and < 60 and var minute))
             {
@@ -244,6 +259,13 @@ public static class EveningSentence
             {
                 minute = more;
                 unit++;
+            }
+
+            var after = tokens.LengthAt(i + 1 + unit, words.HalfAfter);
+            if (parts.Length == 1 && minute == 0 && (past || after > 0))
+            {
+                minute = 30;
+                unit += after;
             }
 
             var start = lead + 1 - at;

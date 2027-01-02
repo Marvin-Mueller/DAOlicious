@@ -43,10 +43,12 @@ public sealed class EveningSentenceTests
     [Theory]
     [InlineData("en", "Saturday four friends are coming for dinner", "01-09 Dinner 18:30 4")]
     [InlineData("en", "Tomorrow my parents come over at 7 pm", "01-07 Dinner 19:00 2")]
+    [InlineData("en", "Four friends are coming on Friday at half past seven", "01-08 Dinner 19:30 4")]
     [InlineData("en", "Birthday party on the 14th with 8 guests", "01-14 Dinner 18:30 8")]
     [InlineData("en", "Having two friends over for lunch on Friday", "01-08 Lunch 12:30 2")]
     [InlineData("es", "El sábado vienen cuatro amigos a cenar", "01-09 Dinner 18:30 4")]
     [InlineData("es", "Mañana vienen mis padres a las 8", "01-07 Dinner 20:00 2")]
+    [InlineData("es", "El viernes vienen seis amigos a cenar a las ocho y media", "01-08 Dinner 20:30 6")]
     public void OtherLanguages_AreRead(string language, string text, string expected) => Assert.Equal(expected, Shown(Read(text, language)));
 
     [Theory]
