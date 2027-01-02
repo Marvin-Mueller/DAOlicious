@@ -171,7 +171,7 @@ public sealed class HistoryUndo(
             ? DiaryAccess.Visible(Context, Household.People.GetAll()).Select(p => p.Id).ToHashSet(StringComparer.Ordinal)
             : [];
         var shopping = areas.Shows(FeatureArea.Shopping);
-        return entries.Where(e => e.PersonId is { } person ? diaries.Contains(person) : e.Source is HistorySource.RecipeAdded or HistorySource.Evening || shopping);
+        return entries.Where(e => e.PersonId is { } person ? diaries.Contains(person) : e.Source is HistorySource.RecipeAdded or HistorySource.Evening or HistorySource.MenuRefit || shopping);
     }
 
     private (HistoryItem? Item, HistoryPlan? Plan) Look(HouseholdStores household, HistoryEntry entry, HistoryPlanner planner, DateTimeOffset now)

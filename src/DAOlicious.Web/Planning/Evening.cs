@@ -126,17 +126,19 @@ public sealed class Evening(
         var menu = GuestMenu.Suggest(evaluated, all, plan.GetAll(), day, meal);
         var key = string.Join(',', table.Select(p => p.Id));
         List<string> planned = [.. menu.Dishes.Where(d => host.Plan(day, meal, d.Recipe.Id, d.Recipe.Title, key, today)).Select(d => d.Recipe.Id)];
-        if (planned.Count == 0 || !areas.Get().Shows(FeatureArea.Shopping))
+        if (planned.Count == 0)
         {
             return;
         }
 
-        // The whole week's amounts of these dishes, under the week's own key: "Add the week" later replaces them, never doubles.
-        var weekStart = MealPlan.WeekStart(day);
-        var cookings = MealPlanEndpoints.Upcoming(plan.GetAll(), weekStart, today, recipes, language, audiences);
-        foreach (var (recipeId, entries) in MealPlan.ShoppingEntries(cookings, StoreText.NewId, id => extras.Get(id).Servings).Where(r => planned.Contains(r.Key)))
+        if (occasions.Find(day, meal) is { } occasion)
         {
-            list.SetRecipe(recipeId, entries, $"week:{MealPlanEndpoints.Iso(weekStart)}");
+            occasions.Choose(occasion.Id, plan.GetAll().Where(m => m.Day == day && m.Meal == meal && planned.Contains(m.RecipeId)).Select(m => m.Id));
+        }
+
+        if (areas.Get().Shows(FeatureArea.Shopping))
+        {
+            _ = EveningRefit.ToList(planned, day, today, language, plan, recipes, extras, list, audiences);
         }
     }
 

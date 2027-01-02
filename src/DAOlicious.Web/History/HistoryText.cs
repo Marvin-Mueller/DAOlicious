@@ -39,7 +39,7 @@ public static class HistoryText
         ArgumentNullException.ThrowIfNull(entry);
         return entry.Source switch
         {
-            HistorySource.RecipeAdded or HistorySource.Meal or HistorySource.Slip => null,
+            HistorySource.RecipeAdded or HistorySource.Meal or HistorySource.Slip or HistorySource.MenuRefit => null,
             HistorySource.Evening => Keys(entry, "plan", c => c.After is not null),
             HistorySource.RecipeOnList or HistorySource.WeekOnList => Keys(entry, "list", IsBought),
             HistorySource.Receipt => Keys(entry, "prices", c => c.After is not null),
@@ -62,6 +62,7 @@ public static class HistoryText
             HistorySource.Meal => t["History.Diary"],
             HistorySource.Slip => t["History.Slip"],
             HistorySource.Evening => t.Plural("History.Evening", Count(entry) ?? 0),
+            HistorySource.MenuRefit => t["History.Refit"],
             HistorySource.Restock => t["History.Restock"],
             HistorySource.PutAway or HistorySource.Scan or HistorySource.None or _ => entry.Changes.Any(c => c.Store == "pantry") ? t["History.ToPantry"] : t["History.OnList"],
         };
@@ -79,7 +80,7 @@ public static class HistoryText
             HistorySource.Restock => "refresh",
             HistorySource.Meal => "notebook",
             HistorySource.Slip => "stamp",
-            HistorySource.Evening => "users",
+            HistorySource.Evening or HistorySource.MenuRefit => "users",
             HistorySource.PutAway => "home",
             HistorySource.RecipeOnList or HistorySource.WeekOnList or HistorySource.Scan or HistorySource.None or _ =>
                 entry.Changes.Any(c => c.Store == "pantry") ? "home" : "bag",
@@ -95,7 +96,7 @@ public static class HistoryText
             { Source: HistorySource.RecipeAdded, RecipeId: { } id } => RecipeEndpoints.RecipePath(id),
             { Source: HistorySource.Meal, PersonId: { } person } => DiaryEndpoints.PageHref(person),
             { Source: HistorySource.Cooked or HistorySource.PutAway } => PantryEndpoints.PagePath,
-            { Source: HistorySource.Evening } => Planning.MealPlanEndpoints.WeekUrl(DayOf(entry) ?? DateOnly.FromDateTime(entry.At.UtcDateTime)),
+            { Source: HistorySource.Evening or HistorySource.MenuRefit } => Planning.MealPlanEndpoints.WeekUrl(DayOf(entry) ?? DateOnly.FromDateTime(entry.At.UtcDateTime)),
             { Source: HistorySource.Scan } when entry.Changes.Any(c => c.Store == "pantry") => PantryEndpoints.PagePath,
             _ => ShoppingEndpoints.PagePath,
         };

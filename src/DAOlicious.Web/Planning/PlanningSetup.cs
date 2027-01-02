@@ -14,6 +14,7 @@ public static class PlanningSetup
         _ = services.AddTransient<MenuBookletBuilder>();
         _ = services.AddTransient<WeekFiller>();
         _ = services.AddTransient<Evening>();
+        _ = services.AddTransient<EveningRefit>();
         return services;
     }
 

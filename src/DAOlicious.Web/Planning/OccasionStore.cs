@@ -20,6 +20,10 @@ namespace DAOlicious.Web.Planning;
 /// Guests the household expects (docs/plans/evening.md); 0 = not said. Until they answer the
 /// invitation they count for the amounts like guests without a profile.
 /// </param>
+/// <param name="Chosen">
+/// Ids of the planned dishes the app chose for this meal itself. Only these may be exchanged when a
+/// guest's answer turns one Red; a dish the household planned is never touched. Null when there are none.
+/// </param>
 public sealed record Occasion(
     string Id,
     DateOnly Day,
@@ -28,7 +32,8 @@ public sealed record Occasion(
     TimeOnly ServeAt,
     int MainGap = Occasion.DefaultMainGap,
     int DessertGap = Occasion.DefaultDessertGap,
-    int Expected = 0)
+    int Expected = 0,
+    IReadOnlyList<string>? Chosen = null)
 {
     /// <summary>Minutes from the starter to the main dish when nothing else is set.</summary>
     public const int DefaultMainGap = 30;
@@ -112,6 +117,22 @@ public sealed class OccasionStore(HouseholdFolder household)
             if (index >= 0)
             {
                 all[index] = all[index] with { Expected = Math.Clamp(guests, 0, Portions.MaxGuests) };
+                _file.Save(all);
+            }
+        }
+    }
+
+    /// <summary>Notes dishes the app chose itself for an occasion (<see cref="Occasion.Chosen"/>), next to those noted before.</summary>
+    public void Choose(string id, IEnumerable<string> plannedIds)
+    {
+        lock (_gate)
+        {
+            var all = Load();
+            var index = all.FindIndex(o => o.Id == id);
+            List<string> chosen = index >= 0 ? [.. (all[index].Chosen ?? []).Union(plannedIds, StringComparer.Ordinal)] : [];
+            if (chosen.Count > (index >= 0 ? all[index].Chosen?.Count ?? 0 : 0))
+            {
+                all[index] = all[index] with { Chosen = chosen };
                 _file.Save(all);
             }
         }

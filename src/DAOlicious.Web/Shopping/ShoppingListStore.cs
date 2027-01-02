@@ -292,6 +292,9 @@ public sealed partial class ShoppingListStore(string filePath, Lock? gate = null
     /// <summary>Removes every entry of one recipe.</summary>
     public void RemoveRecipe(string? recipeId) => Change(all => all.RemoveAll(e => e.RecipeId == recipeId));
 
+    /// <summary>Removes what one origin put on the list for a recipe; lines the household added for it alone stay.</summary>
+    public void RemoveRecipe(string recipeId, string batch) => Change(all => all.RemoveAll(e => e.RecipeId == recipeId && e.Batch == batch));
+
     /// <summary>Removes an own line; what recipes need under the same name stays.</summary>
     public void RemoveOwn(string? key) =>
         Change(all =>

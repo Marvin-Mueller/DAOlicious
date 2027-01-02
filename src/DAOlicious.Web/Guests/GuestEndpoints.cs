@@ -63,11 +63,15 @@ public static class GuestEndpoints
             return Results.LocalRedirect(MealPlanEndpoints.WeekUrl(audiences.Today()));
         });
 
-        _ = app.MapPost("/week/guests/remove", (IFormCollection form, GuestInviteStore invites, GuestHost host, AudienceResolver audiences) =>
+        _ = app.MapPost("/week/guests/remove", (IFormCollection form, HttpContext ctx, GuestInviteStore invites, GuestHost host, AudienceResolver audiences, EveningRefit menu) =>
         {
             if (invites.GetAll().FirstOrDefault(i => i.Id == form["invite"].ToString()) is { } invite)
             {
-                _ = host.Remove(invite, form["guest"].ToString());
+                if (host.Remove(invite, form["guest"].ToString()))
+                {
+                    _ = menu.Run(invite.Day, invite.Meal, LanguagePreference.Resolve(ctx).Content);
+                }
+
                 return Results.LocalRedirect(MealPlanEndpoints.WeekUrl(invite.Day));
             }
 
@@ -116,7 +120,7 @@ public static class GuestEndpoints
             return Results.LocalRedirect("/profile#gaeste");
         });
 
-        _ = app.MapPost($"{GuestPath}/{{token}}", (string token, IFormCollection form, HttpContext ctx, GuestInviteStore invites, GuestHost host, LoginThrottle throttle) =>
+        _ = app.MapPost($"{GuestPath}/{{token}}", (string token, IFormCollection form, HttpContext ctx, GuestInviteStore invites, GuestHost host, LoginThrottle throttle, EveningRefit menu) =>
         {
             NoTrace(ctx);
             var client = LoginThrottle.ClientKey(ctx);
@@ -153,6 +157,7 @@ public static class GuestEndpoints
                 return Results.LocalRedirect(PageUrl(token));
             }
 
+            _ = menu.Run(invite.Day, invite.Meal, HostLanguage(invite));
             ctx.Response.Cookies.Append(EditCookiePrefix + invite.Id, secret, new CookieOptions
             {
                 Path = GuestPath,
@@ -189,11 +194,12 @@ public static class GuestEndpoints
             return Results.LocalRedirect(notice == VoteEndpoints.NotCast ? $"{PageUrl(token)}?{VoteEndpoints.TooFewParam}={notice}" : PageUrl(token));
         }).AllowAnonymous();
 
-        _ = app.MapPost($"{GuestPath}/{{token}}/withdraw", (string token, IFormCollection _, HttpContext ctx, GuestInviteStore invites, GuestHost host) =>
+        _ = app.MapPost($"{GuestPath}/{{token}}/withdraw", (string token, IFormCollection _, HttpContext ctx, GuestInviteStore invites, GuestHost host, EveningRefit menu) =>
         {
             NoTrace(ctx);
             if (invites.Lookup(token) is { Invite: var invite } && OwnGuest(ctx, invite, host) is { } mine && host.Remove(invite, mine.Id))
             {
+                _ = menu.Run(invite.Day, invite.Meal, HostLanguage(invite));
                 ctx.Response.Cookies.Delete(EditCookiePrefix + invite.Id, new CookieOptions { Path = GuestPath });
             }
 
@@ -237,4 +243,7 @@ public static class GuestEndpoints
         ctx.Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
         ctx.Response.Headers["Referrer-Policy"] = "no-referrer";
     }
+
+    /// <summary>The household's language for what a guest's answer changes on its lists: the host's when the link was made.</summary>
+    private static ContentLanguage? HostLanguage(GuestInvite invite) => DAOlicious.UI.Localization.UiLanguage.Find(invite.Language)?.Content;
 }
