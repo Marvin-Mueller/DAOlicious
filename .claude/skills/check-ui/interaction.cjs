@@ -128,6 +128,7 @@ const paths = [
   // Menu to print: another look and the verdict switch keep the page in place. A look can move the
   // text inside the preview (photo or drawing): a small cls there is that layout, not a flicker.
   ['Plan dish', '/recipe/yellow-kartoffelgratin', p => p.locator('form[action="/week/plan"] button[type=submit]'), p => p.locator('.section-dock [data-tour="plan"]').click()],
+  ['Evening sentence', '/week', p => p.locator('#evening-ask .diary-sentence button[type=submit]'), async p => { await openSheet(p, 'plan-more'); await openSheet(p, 'evening-ask'); await p.fill('#evening-ask input[name="Sentence"]', 'Am 14. Geburtstag mit 6 Gästen'); }],
   ['Menu design', '/week/menu', p => p.locator('.menu-designs__item', { hasText: 'Sommer' })],
   ['Menu verdicts', '/week/menu', p => p.locator('input[name="tolerance"][role="switch"]'), p => p.locator('#menu-adjust .fold__summary').click()],
   ['Menu sentence', '/week/menu', p => p.locator('.menu-own__form > button[type=submit]'), p => p.fill('#menu-own-text', 'Herbst')],

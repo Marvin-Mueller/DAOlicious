@@ -42,7 +42,7 @@ diary sentence: same sentence, same result, no model, no network.
   "am 14.", "14.2.", "14. Februar" (the next such date). It reuses the day, weekday, month and
   number lists of `diary-words.json` and leaves `SentenceTimes`, which only looks back, untouched.
   The search field uses the same reader for "Lasagne am Freitag". No day in the sentence: today
-  while the meal is still ahead, else tomorrow, marked `DayGuessed`.
+  while the meal is still ahead, else tomorrow (`DaySaid` is false then).
 - **Meal and time:** a meal word or day part picks the slot, a clock time ("um 19 Uhr", "19:30",
   "halb acht") the serving time and, without a meal word, the slot. Defaults: dinner 18:30,
   lunch 12:30, breakfast and brunch 10:00.
@@ -60,12 +60,12 @@ One request, one history entry ("Evening planned", undo takes all of it back):
 2. Known visitors join the party of the slot.
 3. `GuestInviteStore.Open` makes the link when anyone is left to ask; it shows once as QR code
    and share button (`InviteCode`), because sending it is the one thing only the host can do.
-4. `GuestMenu.Suggest` plans starter, main and dessert for the table known so far. The occasion
-   remembers which dishes the app chose itself (`Occasion.Chosen`, planned-meal ids) and how
-   many guests are expected (`Occasion.Expected`); both are additive fields, older files read
-   unchanged.
-5. The menu's lines go onto the shopping list for the expected table (`MealPlan.ShoppingEntries`),
-   under the evening's own source key so they can be exchanged later.
+4. `GuestMenu.Suggest` plans starter, main and dessert for the table known so far, only into
+   courses that are still empty. The occasion remembers how many guests are expected
+   (`Occasion.Expected`, an additive field, older files read unchanged); guests who have not
+   answered yet count for the amounts (`Evening.Waiting`).
+5. The menu's lines go onto the shopping list for the expected table, under the week's batch key
+   (`week:<start>`), so "add the week" later replaces them and never doubles them.
 6. Back to `/week` on that day: the occasion block holds everything else that already exists,
    timeline ("Ablauf") and menu card.
 
@@ -75,7 +75,8 @@ undo is the generic one.
 ### The menu stays right (stage 2)
 Guests' verdicts come only from what they entered themselves on the form, rated by the same
 `VerdictRule` as everyone. When a guest answers, changes the answer or is removed, the evening is
-looked at again (`EveningMenu.Refit`, pure over the evaluated list):
+looked at again (`EveningMenu.Refit`, pure over the evaluated list). For that the occasion
+remembers which dishes the app chose itself (`Occasion.Chosen`, planned-meal ids):
 - A dish the app chose that is now Red for the table is exchanged for the best dish of the same
   course, and its open shopping lines with it. One history entry per exchange.
 - **Never behind the host's back once it costs something:** a dish the host planned or changed
@@ -95,7 +96,7 @@ looked at again (`EveningMenu.Refit`, pure over the evaluated list):
 ## Stages
 | Stage | What | State |
 |---|---|---|
-| 1 | `SentenceDates`, `EveningSentence`, word file, `EveningCard`, `POST /evening`, history rows, own entry on the week | in progress |
+| 1 | `SentenceDates`, `EveningSentence`, word file, `EveningCard`, `POST /evening`, history rows, own entry on the week | built |
 | 2 | Menu refits on every answer, exchange rules, ring of answers, portions | open |
 | 3 | One block, Today card, wishes through `RecipeWish`, native app | open |
 
@@ -103,10 +104,12 @@ looked at again (`EveningMenu.Refit`, pure over the evaluated list):
 - `EveningSentenceTests`: per language a table of sentences with day, slot, time, guests, name;
   the neighbours that must stay null (recipe searches, questions, past days); the systematic
   probe of the diary sentence (every guest and occasion word in recipe-search shapes).
-- `SentenceDatesTests`: every weekday from every weekday, month ends, 29 February, "nächsten".
+- Days ahead are covered in the same table (weekdays, "nächsten", dates, month names); a table of
+  their own for month ends and 29 February comes with the search field, the second caller.
 - Web tests for `POST /evening` (everything planned, undo restores every store, second post of
   the same sentence changes nothing twice), isolation between households.
-- One Playwright spec: sentence on the week, block appears, link sheet opens.
+- One Playwright spec (`evening.fresh.spec.ts`): sentence on the week, card, block appears, link
+  sheet opens, undo.
 
 ## Risks
 - **A misread date plans the wrong day.** The card shows the date before anything happens, and
