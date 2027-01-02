@@ -15,6 +15,15 @@
         <AudiencePillText People="_audience.People" Label="@_audience.Label" Guests="_audience.Guests"
                           Midnight="@(Audiences.LocalNow().Hour < AudienceResolver.ResetHour)" />
     </button>
+    @if (OffersFewer && _start is { Away: { Count: > 0 } away })
+    {
+        @* Only asks: fewer people also means fewer intolerances, and that takes a tap. *@
+        <form method="get" action="/for/choose" data-enhance class="audience__without">
+            <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+            <button type="submit" name="group" value="@string.Join(',', _audience.People.Except(away).Select(p => p.Id))"
+                    class="chip chip--quiet" data-testid="audience-without">@T["Audience.Without", TextRef.List(away.Select(p => p.Name))]</button>
+        </form>
+    }
     @if (_audience.People.Count == 1)
     {
         <span id="@($"{LabelId}-locked")" class="visually-hidden">@T["Audience.KeepOne"]</span>
@@ -27,7 +36,7 @@
         <form method="get" action="/for/choose" data-enhance class="audience__form">
             <input type="hidden" name="returnUrl" value="@ReturnUrl" />
             <AudienceChoices People="_people" Groups="_groups" Chosen="@([.. _audience.People.Select(p => p.Id)])" GroupId="@_audience.GroupId"
-                             IsEveryone="_audience.IsEveryone" Guests="_audience.Guests" LabelId="@LabelId" LockedId="@($"{LabelId}-locked")" AddLink="@AddLink" />
+                             IsEveryone="_audience.IsEveryone" Guests="_audience.Guests" LabelId="@LabelId" LockedId="@($"{LabelId}-locked")" AddLink="@AddLink" Joined="@(_start?.Joined ?? [])" />
         </form>
         @* Guests who enter what they cannot eat themselves: a link per planned meal (week plan). *@
         <a href="/week" class="audience__invite">@T["Audience.InviteGuests"]</a>
@@ -44,6 +53,9 @@
     /// <summary>Query keys that only describe the last action and must not survive a new choice.</summary>
     [Parameter] public IReadOnlyList<string> DropFromReturnUrl { get; set; } = [];
 
+    /// <summary>Asks beside the pill whether somebody who probably stays away is left out today.</summary>
+    [Parameter] public bool OffersFewer { get; set; }
+
     private string SheetId => SheetIdFor(LabelId);
 
     /// <summary>Id of the sheet of the picker with this <see cref="LabelId"/> (default: the page's one picker).</summary>
@@ -52,6 +64,7 @@
     private IReadOnlyList<PersonProfile> _people = [];
     private IReadOnlyList<CookingGroup> _groups = [];
     private ActiveAudience _audience = null!;
+    private PartyStart? _start;
 
     private string AddLink => $"/profile/person/new?{PersonSettings.TodayKey}=1&returnUrl={Uri.EscapeDataString(DAOlicious.Web.Profiles.ProfileEndpoints.SafeReturnUrl(ReturnUrl))}";
 
@@ -62,5 +75,6 @@
         _people = Audiences.People;
         _groups = Audiences.Groups;
         _audience = Audiences.Resolve(HttpContext);
+        _start = Audiences.TodaysStart(HttpContext);
     }
 }

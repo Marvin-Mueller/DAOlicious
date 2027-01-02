@@ -5,7 +5,7 @@
 
 ## How it works
 1. **One button.** "Woche füllen" plans one dinner per open evening of the shown week for the party
-   under "Today for" (`POST /week/fill`, `WeekFill`). It never touches a planned dish.
+   under "Today for", or without a choice everybody who eats on one of those evenings ([today-for](today-for.md)) (`POST /week/fill`, `WeekFill`). It never touches a planned dish.
 2. **What may come** (`WeekFillMode.For`): every green dinner, plus a yellow one when everyone of the
    party gave it 4 or 5 stars; they cooked it with its substitutes before. Red never. What somebody of
    the party answered "Tolerated it?" with "no", or whose "yes" was taken back by complaints, never comes, whatever its verdict. Deleted recipes,

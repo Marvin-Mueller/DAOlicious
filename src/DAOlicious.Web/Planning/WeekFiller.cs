@@ -18,6 +18,12 @@ public sealed class WeekFiller(
     /// <summary>Open evenings from which a proposal is worth showing.</summary>
     private const int MinProposal = 2;
 
+    /// <summary>Everybody who eats on one of the week's open evenings (<see cref="AudienceResolver.ForDays"/>).</summary>
+    /// <param name="context">The request.</param>
+    /// <param name="weekStart">Monday of the week.</param>
+    public ActiveAudience Party(HttpContext? context, DateOnly weekStart) =>
+        audiences.ForDays(context, WeekFill.OpenEvenings(plan.GetAll(), weekStart, audiences.Today()));
+
     /// <summary>A fitting dinner for every open evening of the week, for the party.</summary>
     /// <param name="audience">People the dishes are for.</param>
     /// <param name="language">Language of the titles.</param>
@@ -50,7 +56,7 @@ public sealed class WeekFiller(
     /// The finished week shown before the usual shopping day (<see cref="ShoppingDay"/>); null when it
     /// is not the time, or the week is planned already.
     /// </summary>
-    public WeekProposal? Proposal(ActiveAudience audience, ContentLanguage language, IRecipeQuery? from = null)
+    public WeekProposal? Proposal(HttpContext? context, ContentLanguage language, IRecipeQuery? from = null)
     {
         var today = audiences.Today();
         if (ShoppingDay.WeekToPlan(ShoppingDay.Usual(walks.TickTimes().Select(audiences.LocalDate), today), today) is not { } week
@@ -59,7 +65,7 @@ public sealed class WeekFiller(
             return null;
         }
 
-        var dishes = Fill(audience, language, week, from: from).Picks;
+        var dishes = Fill(Party(context, week), language, week, from: from).Picks;
         return dishes.Count < MinProposal ? null : new WeekProposal(week, dishes);
     }
 }

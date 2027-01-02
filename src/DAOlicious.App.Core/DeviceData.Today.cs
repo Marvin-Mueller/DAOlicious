@@ -19,7 +19,16 @@ public sealed partial class DeviceData
         }
 
         var choice = StoredChoice();
-        return new DeviceParty(household, household.Party(choice.Key), choice.Guests);
+        if (choice.Key.Length > 0)
+        {
+            return new DeviceParty(household, household.Party(choice.Key), choice.Guests, []);
+        }
+
+        // Cooked dishes stay on the server; the plan with its past days is here.
+        var start = PartyStart.For(
+            DateOnly.FromDateTime(_time.GetLocalNow().DateTime.AddHours(-PartySelection.ResetHour)),
+            household.OwnPersonId, household.People, household.Groups, WeekPlan()?.Meals ?? [], []);
+        return new DeviceParty(household, start.Party, choice.Guests, start.Joined);
     }
 
     private TodayChoice StoredChoice() =>
@@ -70,4 +79,5 @@ public sealed partial class DeviceData
 /// <param name="Household">The household the party belongs to.</param>
 /// <param name="Party">The chosen people.</param>
 /// <param name="Guests">Guests who only count for the amounts.</param>
-public sealed record DeviceParty(DeviceHousehold Household, PartySelection Party, int Guests);
+/// <param name="Joined">Who came along by the plan or the habit, not by a tap.</param>
+public sealed record DeviceParty(DeviceHousehold Household, PartySelection Party, int Guests, IReadOnlyList<PartyJoin> Joined);

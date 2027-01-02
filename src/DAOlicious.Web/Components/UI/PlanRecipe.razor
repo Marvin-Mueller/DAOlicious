@@ -8,7 +8,7 @@
 @if (Planned is { } planned)
 {
     <Notice Kind="success" Toast>
-        <span>@T["Plan.Planned", PlanDates.Relative(planned, _today, T, inline: true), Audience.Label]</span>
+        <span>@T["Plan.Planned", PlanDates.Relative(planned, _today, T, inline: true), Audiences.ForDay(HttpContext, planned).Label]</span>
         <div class="notice__action"><a class="btn" href="@MealPlanEndpoints.WeekUrl(planned)">@T["Plan.Open"]</a></div>
     </Notice>
 }

@@ -34,8 +34,8 @@ public static class DataStamp
     public const string SecondsHeader = "X-DAO-Stamp-Seconds";
 
     /// <summary>
-    /// <c>1</c> on a page made for people or guests chosen for today, or for a household that is
-    /// settling in, else <c>0</c>. The choice ends with the day, so the service worker never opens
+    /// <c>1</c> on a page made for people or guests chosen for today, for a household whose table
+    /// changes with the day (<see cref="AudienceResolver.ChangesWithTheDay"/>) or that is settling in, else <c>0</c>. The choice ends with the day, so the service worker never opens
     /// such a copy on a later one: its verdicts are for other people, or parts are missing. Always sent, so that a copy from before this header is recognised as one.
     /// </summary>
     public const string DayChoiceHeader = "X-DAO-Day-Choice";
@@ -107,7 +107,8 @@ public static class DataStamp
             context.Response.Headers[SecondsHeader] = seconds.ToString(CultureInfo.InvariantCulture);
             context.Response.Headers[DeviceLook.Header] = DeviceLook.Of(context);
             var cookies = context.Request.Cookies;
-            var chosen = cookies.ContainsKey(AudienceResolver.CookieName) || cookies.ContainsKey(AudienceResolver.GuestCookieName);
+            var chosen = cookies.ContainsKey(AudienceResolver.CookieName) || cookies.ContainsKey(AudienceResolver.GuestCookieName)
+                || context.RequestServices.GetRequiredService<AudienceResolver>().ChangesWithTheDay(context);
             // A part that joins a new household overnight (ADR 0099) must not push into yesterday's copy either.
             var brings = context.RequestServices.GetRequiredService<FeatureAreaStore>().Get().Settling is { BringsMore: true };
             context.Response.Headers[DayChoiceHeader] = chosen || brings ? "1" : "0";

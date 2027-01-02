@@ -2,7 +2,6 @@
 @using DAOlicious.Web.Household
 @using DAOlicious.Web.Planning
 @inject WeekFiller Filler
-@inject AudienceResolver Audiences
 @inject FeatureAreaStore Areas
 @inject ILoggerFactory Logs
 
@@ -32,7 +31,7 @@
 
         try
         {
-            _proposal = Filler.Proposal(Audiences.Resolve(HttpContext), T.Language.Content);
+            _proposal = Filler.Proposal(HttpContext, T.Language.Content);
         }
         catch (DbException ex)
         {

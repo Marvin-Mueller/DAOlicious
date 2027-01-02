@@ -9,6 +9,10 @@
 .audience__pill-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-2); }
 .audience__pill-text strong { color: var(--color-text); font-weight: var(--weight-strong); }
 .audience__pill-guests { flex: none; color: var(--color-accent); font-weight: var(--weight-strong); font-variant-numeric: tabular-nums; }
+/* "Ohne Robin?" beside the pill, and why somebody is at the table already. */
+.audience:has(> .audience__without) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.audience__why { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-3) 0 0; font: var(--type-footnote); color: var(--color-text-2); }
+.audience__why .icon { flex: none; width: 1rem; height: 1rem; }
 .audience__form { margin-top: var(--space-4); }
 .audience__label {
     font: var(--type-caption);
