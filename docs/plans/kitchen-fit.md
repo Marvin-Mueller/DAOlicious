@@ -82,7 +82,7 @@ Amounts of ingredients already follow the party (scaling, `StepAmounts`).
 - **Household store `kitchen.json`** (ADR 0012 pattern, one small file per household): `oven`
   (`fan`, `conventional` or absent), later `airFryer`, and the devices the household said it
   lacks. Endpoint `POST /kitchen/oven` (antiforgery) from the chip's sheet, back to the same
-  screen.
+  screen (`js/kitchen.js` puts the open step into the return address).
 - **The chip and its sheet.** A temperature with a named mode is a chip: mode symbol and the
   number. A tap opens a sheet with one picture tile per way to cook the step (oven with two
   bars "200°", oven with fan "180°", later the air fryer "180° · 16 Min."); the recipe's own
@@ -92,8 +92,9 @@ Amounts of ingredients already follow the party (scaling, `StepAmounts`).
   the air fryer gets a scene of its own (stage 2).
 - **Motion.** After a choice the page returns to the same screen and the chip's number counts
   to the new value (CSS, reduced motion: none).
-- **Settings.** One folded row "Eure Küche" under the household's settings: what was learned as
-  symbols, a tap changes it. Empty households do not see the row.
+- **Settings.** "Euer Ofen" under Settings → Sprache, below the measures (`OvenPicker`): as in the
+  recipe, top and bottom heat, or fan. The place to change or forget what a tap in a step set. It
+  grows into "Eure Küche" with the next devices.
 - **Native app.** `CookingContent` is shared; the app passes no kitchen until `/api/app/v1`
   carries it (own stage), so the app shows the recipe as written.
 
@@ -101,7 +102,7 @@ Amounts of ingredients already follow the party (scaling, `StepAmounts`).
 
 | Stage | Content | State |
 |---|---|---|
-| 1 | Frame (`StepKitchen`, `kitchen.json`, chip, sheet, settings row) and A1 oven mode, fan symbol in the oven scene | in work |
+| 1 | Frame (`StepKitchen`, `kitchen.json`, chip, sheet, picker in the settings) and A1 oven mode, fan or bars in the oven scene | built |
 | 2 | A2 air fryer with its scene and changed timers, C1 preheating | open |
 | 3 | B1 tin size, B2 serving counts, B3 mark on scaled times | open |
 | 4 | A3 devices a recipe needs (tags of `step_appliances.py`), filter "with what we have" for the search | open, after the search thread's PR |
