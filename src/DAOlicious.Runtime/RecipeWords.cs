@@ -30,6 +30,9 @@ public sealed record RecipeWords
     /// <summary>Names of the hour.</summary>
     public required IReadOnlyList<string> Hours { get; init; }
 
+    /// <summary>"And a half", behind a number or its hour.</summary>
+    public required IReadOnlyList<string> Half { get; init; }
+
     /// <summary>"Unter", "bis": in front of a time.</summary>
     public required IReadOnlyList<string> UpTo { get; init; }
 
@@ -42,13 +45,13 @@ public sealed record RecipeWords
     /// <summary>"Aus dem Ofen".</summary>
     public required IReadOnlyList<string> FromOven { get; init; }
 
-    /// <summary>"Ohne Backen": no oven without naming it.</summary>
+    /// <summary>"Ofenfrei": no oven in one word.</summary>
     public required IReadOnlyList<string> NoOven { get; init; }
 
-    /// <summary>"Ohne", "kein".</summary>
+    /// <summary>"Ohne", "kein", "frei von".</summary>
     public required IReadOnlyList<string> No { get; init; }
 
-    /// <summary>Small words between "ohne" and what it is about.</summary>
+    /// <summary>Words between "ohne" and what it is about, which change nothing about it ("die", "frische").</summary>
     public required IReadOnlyList<string> Article { get; init; }
 
     /// <summary>"Free", behind a word of its own ("gluten free").</summary>

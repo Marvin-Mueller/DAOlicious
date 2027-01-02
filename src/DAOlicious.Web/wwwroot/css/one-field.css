@@ -17,3 +17,9 @@ body:has(form[data-live-search] .search__input:focus) .active-filters > li {
     transition: opacity var(--dur-fast) var(--ease-enter), scale var(--dur-fast) var(--ease-enter);
     @starting-style { opacity: 0; scale: 0.9; }
 }
+
+/* On "Today" what was found fades in over the day, and the day over what was found; on a page load nothing moves. */
+body:has(.ask .search__input:focus, .ask ~ .active-filters a:focus) .ask ~ :not(.home-party, .active-filters) {
+    transition: opacity var(--dur) var(--ease-enter);
+    @starting-style { opacity: 0; }
+}

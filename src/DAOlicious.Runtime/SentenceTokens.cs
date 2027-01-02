@@ -61,6 +61,9 @@ internal sealed partial class SentenceTokens
         ? _text[(_words[index - 1].Index + _words[index - 1].Length).._words[index].Index]
         : "";
 
+    /// <summary>What stands between a word and the one before, or the start of the sentence.</summary>
+    public string Ahead(int index) => index == 0 && Count > 0 ? _text[.._words[0].Index] : Before(index);
+
     /// <summary>Whether a comma or a full stop stands before a word.</summary>
     public bool BreaksBefore(int index) => Break().IsMatch(Before(index));
 

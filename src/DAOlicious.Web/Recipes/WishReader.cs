@@ -29,7 +29,7 @@ public sealed class WishReader(IRecipeQuery recipes)
         var foods = new Lazy<IReadOnlyList<string>>(() => recipes.IngredientNames());
         var translated = new Lazy<IReadOnlyList<string>>(() =>
             language.Content.IsOriginal ? [] : recipes.TranslatedIngredientNames(language.Content));
-        var sentence = RecipeSentence.Read(text, RecipeWords.For(language.BaseLanguage), IsFood, FreeOf);
+        var sentence = RecipeSentence.Read(text, RecipeWords.For(language.BaseLanguage), IsFood, word => FreeOf(word, IsFood));
         if (sentence.IsPlain)
         {
             return view;
@@ -43,20 +43,25 @@ public sealed class WishReader(IRecipeQuery recipes)
             Wish = new RecipeWish(
                 text,
                 sentence,
-                [.. terms.Where(t => t.Term is not { Keys.Count: > 0 }).Select(t => Names(t.Word, t.Term?.Food))],
+                [.. terms.Where(t => t.Term is not { Keys.Count: > 0 }).Select(t => new LeftOut(Names(t.Word, t.Term?.Food), t.Term is null && !IsGerman(t.Word)))],
                 settings.Length == 0 ? null : Suiting(settings, language.Content)),
         };
+
+        bool IsGerman(string word)
+        {
+            return foods.Value.Any(name => TasteRule.Matches(word, name));
+        }
 
         bool IsFood(string word)
         {
             return Vocabulary.Value.Term(PersonVocabulary.Key(word)) is not null
-                || foods.Value.Any(name => TasteRule.Matches(word, name))
+                || IsGerman(word)
                 || translated.Value.Any(name => TasteRule.MatchesTranslated(word, name));
         }
     }
 
-    /// <summary>"Gluten" for "glutenfreier"; null for a word that is free of nothing the app rates.</summary>
-    private static string? FreeOf(string word)
+    /// <summary>"Gluten" for "glutenfreier", "Sahne" for "sahnefrei"; null for a word that is free of nothing the app knows.</summary>
+    private static string? FreeOf(string word, Func<string, bool> isFood)
     {
         var key = PersonVocabulary.Key(word);
         if (Array.Exists(FreeEndings, e => key.EndsWith(e, StringComparison.Ordinal)))
@@ -64,7 +69,8 @@ public sealed class WishReader(IRecipeQuery recipes)
             key = key[..^2];
         }
 
-        return Vocabulary.Value.FreeStems(key).FirstOrDefault(stem => Vocabulary.Value.Term(stem) is not null);
+        var stems = Vocabulary.Value.FreeStems(key);
+        return stems.FirstOrDefault(stem => Vocabulary.Value.Term(stem) is not null) ?? stems.FirstOrDefault(isFood);
     }
 
     /// <summary>The word as typed, and the food's German names, which recipes are matched with.</summary>

@@ -107,7 +107,9 @@
 
     private IReadOnlyList<WishPart> Parts => View.Wish?.Sentence.Parts ?? [];
 
-    private string Label(WishPart part) => part.Kind switch
+    private string Label(WishPart part) => part.Or ? T["Home.Wish.Or", Name(part)] : Name(part);
+
+    private string Name(WishPart part) => part.Kind switch
     {
         WishKind.Time => T["Home.Filter.UpTo", T.Minutes(part.Minutes)],
         WishKind.NoOven => T["Home.Wish.NoOven"],

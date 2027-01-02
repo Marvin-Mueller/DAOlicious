@@ -54,7 +54,7 @@
     // Live search patches the page (enhanced navigation), which puts the server markup back:
     // show the chips again if the field is still focused and empty.
     const hook = () => {
-        if (window.Blazor?.addEventListener) window.Blazor.addEventListener('enhancedload', render);
+        if (window.Blazor?.addEventListener) window.Blazor.addEventListener('enhancedload', () => { refocus(); render(); });
         else setTimeout(hook, 100);
     };
     hook();
@@ -69,5 +69,17 @@
         field.dispatchEvent(new Event('input', { bubbles: true }));
         save(field.value);
     });
+    // A chip taken away is gone from the page: the focus goes to the next one, or back to the field.
+    let removed = -1;
+    const chips = () => [...document.querySelectorAll('.active-filters a')];
+    document.addEventListener('click', e => {
+        removed = e.target instanceof Element ? chips().indexOf(e.target.closest('.active-filters a')) : -1;
+    });
+    const refocus = () => {
+        if (removed < 0) return;
+        const left = chips();
+        (left[Math.min(removed, left.length - 1)] ?? input())?.focus({ preventScroll: true });
+        removed = -1;
+    };
     document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target === input()) save(e.target.value); });
 })();

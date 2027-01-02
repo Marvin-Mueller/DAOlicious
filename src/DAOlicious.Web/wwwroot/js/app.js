@@ -241,12 +241,14 @@
     const searchDelayMs = 250;
     let searchTimer;
     let typed = null;
+    let asked = null; // the text last searched for
     const searchInput = () => document.querySelector('form[data-live-search] input[type="search"]');
 
     const liveSearch = form => {
         const params = new URLSearchParams();
         for (const [key, value] of new FormData(form)) if (value !== '') params.append(key, value);
         const query = params.toString();
+        asked = form.querySelector('input[type="search"]').value;
         remember();
         Blazor.navigateTo(new URL(form.action).pathname + (query ? '?' + query : ''), { replaceHistoryEntry: true });
     };
@@ -277,13 +279,17 @@
     const keepTyped = () => {
         const input = searchInput();
         if (!input || typed === null) return;
+        // The server tidies spaces; that is still the same search.
+        const answered = input.value.trim() === typed.trim();
         if (input.value !== typed) {
             input.value = typed;
             input.setSelectionRange(typed.length, typed.length);
-            scheduleSearch(input.form);
-        } else {
-            typed = null;
         }
+        // Searched for exactly this and got another page: a stored copy, and the next try would bring it again.
+        const stored = !answered && asked === typed;
+        if (stored) showError(text('offline'), text('offlineSearch'));
+        if (answered || stored) typed = null;
+        else scheduleSearch(input.form);
     };
 
     // Photos (input[data-resize]) are shrunk to at most 1600 px (or the number in the attribute) as JPEG before they are sent:

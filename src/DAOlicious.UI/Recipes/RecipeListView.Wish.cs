@@ -25,7 +25,8 @@ public sealed partial record RecipeListView
     /// <summary>The same view without one understood part (its chip's remove link).</summary>
     public RecipeListView WithoutPart(WishPart part)
     {
-        var rest = RecipeSentence.Without(Query ?? "", part);
+        // Filler left alone ("mit dem") asks for nothing and would be searched as it stands.
+        var rest = Wish is { Words: null, Sentence.Parts.Count: 1 } ? "" : RecipeSentence.Without(Query ?? "", part);
         return this with { Query = rest.Length == 0 ? null : rest };
     }
 

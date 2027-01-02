@@ -19,6 +19,7 @@ test('A wish on Today finds dishes in place of the day', async ({ page }) => {
   // × takes the words out of the field; the emptied field brings the day back.
   await page.locator('.chip--unread').click();
   await expect(ask).toHaveValue('ohne Ofen, mit Zucchini');
+  await expect(page.locator('.active-filters a')).toBeFocused();
   await ask.fill('');
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator('[data-moves="today"]')).toBeVisible();
@@ -37,4 +38,31 @@ test('Without milk shows only what is rated fine as written', async ({ page }) =
   await page.goto('/recipes?q=' + encodeURIComponent('ohne Milch'));
   await expect(page.locator('[data-results]')).toContainText('Hähnchen mit Basmatireis');
   await expect(page.locator('[data-results]')).not.toContainText('Crème fraîche');
+});
+
+test('Chips fill the row, and a list behind "ohne" never turns into a search', async ({ page }) => {
+  await page.goto('/recipes?q=' + encodeURIComponent('schnell, vegetarisch, ohne Ofen, Sahne und Eier'));
+  const chips = page.locator('.active-filters li');
+  await expect(chips).toHaveCount(5);
+  await expect(page.locator('main .row__title', { hasText: /Sahne/ })).toHaveCount(0);
+  const rows = new Set(await chips.evaluateAll(all => all.map(li => Math.round(li.getBoundingClientRect().top))));
+  expect(rows.size).toBeLessThan(5);
+});
+
+test('Without a connection the search says so and stops asking', async ({ page, context }) => {
+  await page.goto('/');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  const ask = page.locator('[data-tour="today-ask"] input');
+  await expect(ask).toBeVisible();
+  await context.setOffline(true);
+  const searches: string[] = [];
+  page.on('request', r => { if (r.url().includes('/?q=')) searches.push(r.url()); });
+  await ask.fill('Lasagne');
+  await expect(page.locator('.notice--client')).toContainText('Zum Suchen braucht es eine Verbindung');
+  await expect(ask).toHaveValue('Lasagne');
+  const asked = searches.length;
+  await page.waitForTimeout(1000); // four times the delay after which the next search would go out
+  expect(searches.length).toBe(asked);
+  await context.setOffline(false);
 });
