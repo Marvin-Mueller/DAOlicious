@@ -10,8 +10,11 @@ README](../design/README.md).
   front of the person. A sheet never opens on load for another reason. `/profile/language` stays as an
   address of its own.
 - **Permissions** (`SettingsPermissionsSheet`, `js/permissions.js`): notifications and camera with the
-  state the browser reports, followed while the page is open. The sheet never asks for a permission;
-  the features ask when they are used. Where the browser does not tell, it says "Unbekannt".
+  state the browser reports, followed while the page is open. Where the browser does not tell, it says
+  "Unbekannt". The location is a switch without a state ("list opens in the shop", `js/in-store.js`),
+  because Safari reports "not asked yet" for it also where it is allowed. Nothing in the sheet asks for
+  a permission, the features ask when they are used; switching this one on is such a use and asks for
+  the location right there.
 - **Person page**: one form, one "Speichern". The sheets sit inside the form, so a closed sheet still
   sends its fields. A row whose sheet holds unsaved changes says so (`js/settings-sheets.js`). A field
   the browser finds invalid opens its closed sheet, otherwise saving would fail without a word.

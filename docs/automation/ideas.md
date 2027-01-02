@@ -412,6 +412,7 @@ Rows with an open auto PR are reserved.
 | `account-delete-in-app` | **Delete one's own account in the settings**: instead of via feedback, with the household data that only this account holds (idea from #718) | 2 | 0 | 2 | 1 | 0.7 |  |
 | `label-photo-nutrition` | **Nutrition from the label photo**: the label photo also reads per-100 g nutrition values (#465) | 1 | 0 | 1 | 1 | 0.5 |  |
 | `household-pause` | **Pause a household**: "Other households" shows the operator each household's size and lets them pause it, the last open stage of [plans/public-readiness.md](../plans/public-readiness.md), needed only before going public (feature map gaps, 2026-12-22) | 1 | 0 | 2 | 0 | 0.5 |  |
+| `settings-book-tiles` | **Cookbooks as cover tiles**: a household's cookbooks, and later collections, as tiles with their cover, a count and a dashed "+" tile (last stage of the settings plan, not built; needs a list of a household's books first) | 1 | 0 | 2 | 0 | 0.5 |  |
 
 ## Parked breadth ideas
 
