@@ -12,11 +12,23 @@ public sealed record EveningWords
     /// <summary>Groups of a fixed size ("Eltern"), keyed by the size.</summary>
     public required IReadOnlyDictionary<int, IReadOnlyList<string>> Groups { get; init; }
 
-    /// <summary>Two words before an hour that add half an hour ("half past").</summary>
-    public IReadOnlyList<string> HalfPast { get; init; } = [];
+    /// <summary>Two words before an hour that move it, keyed by the minutes ("half past" 30, "viertel vor" -15).</summary>
+    public IReadOnlyDictionary<int, IReadOnlyList<string>> MinutesBefore { get; init; } = new Dictionary<int, IReadOnlyList<string>>();
 
-    /// <summary>Words behind an hour that add half an hour ("y media").</summary>
-    public IReadOnlyList<string> HalfAfter { get; init; } = [];
+    /// <summary>Words behind an hour that move it, keyed by the minutes ("y media" 30, "menos cuarto" -15).</summary>
+    public IReadOnlyDictionary<int, IReadOnlyList<string>> MinutesAfter { get; init; } = new Dictionary<int, IReadOnlyList<string>>();
+
+    /// <summary>Number words beside those of the diary: hours as people say them ("achti"), numbers above twelve.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> Numbers { get; init; } = new Dictionary<string, IReadOnlyList<string>>();
+
+    /// <summary>Words for "half to" beside those of the diary ("haubi").</summary>
+    public IReadOnlyList<string> HalfTo { get; init; } = [];
+
+    /// <summary>Words between two numbers that leave the number open ("de cuatro a seis").</summary>
+    public IReadOnlyList<string> Between { get; init; } = [];
+
+    /// <summary>Negations of the diary that say nothing against an evening: a wish ("ohne Fisch").</summary>
+    public IReadOnlyList<string> Without { get; init; } = [];
 
     /// <summary>People counted only by their number ("sechs Leute"); no proof of guests alone.</summary>
     public required IReadOnlyList<string> Heads { get; init; }
@@ -106,17 +118,24 @@ public static class EveningSentence
 
         var tokens = new SentenceTokens(text);
         var words = EveningWords.For(language);
-        var diary = DiaryWords.For(language);
+        var diary = WithOwnNumbers(DiaryWords.For(language), words);
         var ahead = AheadWords.For(language);
         var all = Enumerable.Range(0, tokens.Count).ToList();
+        // "Es kommen keine Gäste" plans nothing; a negation is never worth a guess.
+        var no = diary.No.Except(words.Without, StringComparer.Ordinal).ToList();
         if (tokens.Count < 2 || tokens.IsQuestion || SentenceDates.LooksBack(tokens, ahead)
-            || all.Exists(i => tokens.Is(i, words.Not) || tokens.Is(i, words.Past)))
+            || all.Exists(i => tokens.Is(i, words.Not) || tokens.Is(i, words.Past) || tokens.Is(i, no)))
         {
             return null;
         }
 
         var today = DateOnly.FromDateTime(now);
         var day = SentenceDates.Read(tokens, diary, ahead, today);
+        if (day is { IsNoDay: true })
+        {
+            return null;
+        }
+
         var clock = Clock(tokens, words, diary);
         var known = people.Where(p => all.Exists(i => !tokens.IsTaken(i) && tokens.Is(i, [p.Name]))).Select(p => p.Id).ToList();
         var occasion = all.Where(i => tokens.Is(i, words.Occasions)).Select(i => (int?)i).FirstOrDefault();
@@ -143,6 +162,15 @@ public static class EveningSentence
         var table = words.Table.Where(t => all.Exists(i => tokens.Is(i, t.Value))).Select(t => (int?)t.Key).FirstOrDefault();
         return new(date, day is not null, meal, time, guests, table, known, occasion is { } o ? tokens.Written(o, o) : null);
     }
+
+    private static DiaryWords WithOwnNumbers(DiaryWords diary, EveningWords words) => diary with
+    {
+        HalfTo = [.. diary.HalfTo, .. words.HalfTo],
+        Numbers = diary.Numbers.Keys.Union(words.Numbers.Keys, StringComparer.Ordinal).ToDictionary(
+            k => k,
+            k => (IReadOnlyList<string>)[.. diary.Numbers.GetValueOrDefault(k) ?? [], .. words.Numbers.GetValueOrDefault(k) ?? []],
+            StringComparer.Ordinal),
+    };
 
     /// <summary>
     /// The guests the sentence counts. Null when any of them has no number ("Freunde", "ein paar
@@ -209,14 +237,15 @@ public static class EveningSentence
 
             if (!tokens.IsTaken(i) && SentenceDates.Number(tokens, diary, i) is { } number)
             {
-                return i > 0 && tokens.Is(i - 1, words.Vague) ? 0 : number;
+                var isRange = i > 1 && tokens.Is(i - 1, words.Between) && SentenceDates.Number(tokens, diary, i - 2) is not null;
+                return (i > 0 && tokens.Is(i - 1, words.Vague)) || isRange ? 0 : number;
             }
         }
 
         return null;
     }
 
-    /// <summary>"Um 19 Uhr", "19:30", "um halb acht", "at half past seven", "a las ocho y media"; takes its words.</summary>
+    /// <summary>"Um 19 Uhr", "19:30", "um halb acht", "viertel vor acht", "at half past seven", "a las ocho y media"; takes its words.</summary>
     private static TimeSpan? Clock(SentenceTokens tokens, EveningWords words, DiaryWords diary)
     {
         for (var i = 0; i < tokens.Count; i++)
@@ -227,7 +256,8 @@ public static class EveningSentence
             }
 
             var half = tokens.Is(i - 1, diary.HalfTo);
-            var past = tokens.LengthAt(i - 2, words.HalfPast) == 2;
+            var before = words.MinutesBefore.FirstOrDefault(m => tokens.LengthAt(i - 2, m.Value) == 2);
+            var past = before.Value is not null;
             var lead = i - 1 - (half ? 1 : 0) - (past ? 2 : 0);
             var at = tokens.LengthAt(lead - 1, diary.At) == 2 ? 2 : 0;
             if (at == 0 && tokens.LengthAt(lead, diary.At.Except(diary.DateLead)) == 1)
@@ -258,17 +288,18 @@ public static class EveningSentence
                 unit++;
             }
 
-            var after = tokens.LengthAt(i + 1 + unit, words.HalfAfter);
-            if (parts.Length == 1 && minute == 0 && (past || after > 0))
+            var after = words.MinutesAfter.Select(m => (Minutes: m.Key, Length: tokens.LengthAt(i + 1 + unit, m.Value))).FirstOrDefault(m => m.Length > 0);
+            var shift = 0;
+            if (parts.Length == 1 && minute == 0 && (past || after.Length > 0))
             {
-                minute = 30;
-                unit += after;
+                shift = past ? before.Key : after.Minutes;
+                unit += after.Length;
             }
 
             var start = lead + 1 - at;
             tokens.Take(Math.Max(0, start), i + 1 + unit - Math.Max(0, start));
-            var time = new TimeSpan(hour % 24, minute, 0);
-            return half ? time - TimeSpan.FromMinutes(30) : time;
+            var time = new TimeSpan(hour % 24, minute, 0) + TimeSpan.FromMinutes(shift - (half ? 30 : 0));
+            return time < TimeSpan.Zero ? time + TimeSpan.FromHours(24) : time;
         }
 
         return null;

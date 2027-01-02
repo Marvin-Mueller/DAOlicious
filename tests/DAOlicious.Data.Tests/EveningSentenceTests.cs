@@ -38,6 +38,19 @@ public sealed class EveningSentenceTests
     [InlineData("Am Samschtig chömed vier Fründe zum Znacht", "01-09 Dinner 18:30 4")]
     [InlineData("Freunde kommen zum Essen", "01-06 Dinner 18:30 ?")]
     [InlineData("Mittwoch kommen zwei Freunde zum Znacht", "01-06 Dinner 18:30 2")]
+    [InlineData("Am Samschtig chöme vier Fründe am haubi achti", "01-09 Dinner 19:30 4")]
+    [InlineData("Am Samschtig chömed vier Fründe am halbi achti", "01-09 Dinner 19:30 4")]
+    [InlineData("Morn chömed füf Fründe und d Eltere", "01-07 Dinner 18:30 7")]
+    [InlineData("Samstag kommen vier Freunde um viertel nach sieben", "01-09 Dinner 19:15 4")]
+    [InlineData("Samstag kommen vier Freunde um viertel vor acht", "01-09 Dinner 19:45 4")]
+    [InlineData("Nächste Woche Samstag kommen vier Freunde", "01-16 Dinner 18:30 4")]
+    [InlineData("Samstag nächste Woche kommen vier Freunde", "01-16 Dinner 18:30 4")]
+    [InlineData("Samstag in einer Woche kommen vier Freunde", "01-16 Dinner 18:30 4")]
+    [InlineData("Samstag kommen zwei Freunde mit 3 Kindern", "01-09 Dinner 18:30 5")]
+    [InlineData("Samstag kommen vier Freunde und zwei Kinder", "01-09 Dinner 18:30 6")]
+    [InlineData("Samstag kommen dreizehn Gäste", "01-09 Dinner 18:30 13")]
+    [InlineData("Samstag kommen zwanzig Gäste", "01-09 Dinner 18:30 20")]
+    [InlineData("Samstag kommen vier Freunde, ohne Fisch", "01-09 Dinner 18:30 4")]
     public void German_IsRead(string text, string expected) => Assert.Equal(expected, Shown(Read(text)));
 
     [Theory]
@@ -49,6 +62,14 @@ public sealed class EveningSentenceTests
     [InlineData("es", "El sábado vienen cuatro amigos a cenar", "01-09 Dinner 18:30 4")]
     [InlineData("es", "Mañana vienen mis padres a las 8", "01-07 Dinner 20:00 2")]
     [InlineData("es", "El viernes vienen seis amigos a cenar a las ocho y media", "01-08 Dinner 20:30 6")]
+    [InlineData("en", "Four friends are coming on Saturday at quarter past seven", "01-09 Dinner 19:15 4")]
+    [InlineData("en", "Saturday next week four friends are coming", "01-16 Dinner 18:30 4")]
+    [InlineData("en", "Saturday fifteen guests are coming", "01-09 Dinner 18:30 15")]
+    [InlineData("es", "Pasado mañana vienen cuatro amigos", "01-08 Dinner 18:30 4")]
+    [InlineData("es", "Invitamos a cuatro amigos el sábado", "01-09 Dinner 18:30 4")]
+    [InlineData("es", "El sábado vienen de cuatro a seis amigos", "01-09 Dinner 18:30 ?")]
+    [InlineData("es", "El sábado vienen cuatro amigos a las ocho y cuarto", "01-09 Dinner 20:15 4")]
+    [InlineData("es", "El sábado vienen cuatro amigos a las ocho menos cuarto", "01-09 Dinner 19:45 4")]
     public void OtherLanguages_AreRead(string language, string text, string expected) => Assert.Equal(expected, Shown(Read(text, language)));
 
     [Theory]
@@ -68,7 +89,22 @@ public sealed class EveningSentenceTests
     [InlineData("Essen für 6 Personen am Samstag")]
     [InlineData("Darf Kim Erdnüsse essen")]
     [InlineData("Milch kommt auf die Liste")]
+    [InlineData("Samstag kommen keine Gäste")]
+    [InlineData("Samstag kommen zwei Freunde nicht")]
+    [InlineData("Am Samstag kommt niemand, auch keine Freunde")]
+    [InlineData("Am 31.2. kommen vier Freunde")]
+    [InlineData("Am 14.2.2026 kommen vier Freunde")]
+    [InlineData("Nächste Woche kommen vier Freunde")]
     public void OtherSentences_AreLeftToTheirReaders(string text) => Assert.Null(Read(text));
+
+    [Theory]
+    [InlineData("en", "Saturday no guests are coming")]
+    [InlineData("en", "Nobody is coming on Saturday, not even friends")]
+    [InlineData("en", "Two friends are not coming on Saturday")]
+    [InlineData("es", "El sábado no vienen invitados")]
+    [InlineData("es", "El sábado no viene nadie")]
+    [InlineData("es", "Dos amigos no vienen el sábado")]
+    public void ANegation_PlansNothing(string language, string text) => Assert.Null(Read(text, language));
 
     [Fact]
     public void PeopleTheHouseholdKeeps_AreNamedNotCounted()

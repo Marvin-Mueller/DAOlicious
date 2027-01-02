@@ -20,6 +20,9 @@ public sealed record AheadWords
     /// <summary>"In" as in "in zwei Wochen".</summary>
     public required IReadOnlyList<string> In { get; init; }
 
+    /// <summary>The calendar week after this one ("nächste Woche"), before or behind a weekday.</summary>
+    public IReadOnlyList<string> NextWeek { get; init; } = [];
+
     /// <summary>Words that look back ("gestern", "letzten").</summary>
     public required IReadOnlyList<string> Past { get; init; }
 
@@ -31,7 +34,11 @@ public sealed record AheadWords
 /// <param name="Day">The day.</param>
 /// <param name="Hour">The hour a joined word names as well ("Samstagabend"), else null.</param>
 /// <param name="IsWeekday">Named by its weekday alone, so said on that weekday it may mean a week later.</param>
-internal sealed record SentenceDay(DateOnly Day, int? Hour = null, bool IsWeekday = false);
+/// <param name="IsNoDay">
+/// The sentence names a day nothing can be planned for: a date that does not exist or is over
+/// ("31.2.", "14.2.2026"), or a week without its day ("nächste Woche"). A guess would plan the wrong day.
+/// </param>
+internal sealed record SentenceDay(DateOnly Day, int? Hour = null, bool IsWeekday = false, bool IsNoDay = false);
 
 /// <summary>
 /// The day ahead a sentence names: "morgen", "am Samstag", "nächsten Freitag", "am 14.", "14.2.",
@@ -62,12 +69,13 @@ internal static class SentenceDates
             }
         }
 
-        return null;
+        // A week that was left without its day.
+        return Enumerable.Range(0, tokens.Count).Any(i => !tokens.IsTaken(i) && tokens.Is(i, ahead.NextWeek)) ? new(today, IsNoDay: true) : null;
     }
 
-    /// <summary>Whether the sentence looks back ("gestern", "letzten Samstag").</summary>
+    /// <summary>Whether the sentence looks back ("gestern", "letzten Samstag"); "pasado mañana" does not.</summary>
     public static bool LooksBack(SentenceTokens tokens, AheadWords ahead) =>
-        Enumerable.Range(0, tokens.Count).Any(i => tokens.Is(i, ahead.Past));
+        Enumerable.Range(0, tokens.Count).Any(i => tokens.Is(i, ahead.Past) && !ahead.Days.Values.Any(day => tokens.Is(i, day)));
 
     /// <summary>"14.2.", "14.2.2027", "14. Februar", "February 14", "am 14.".</summary>
     private static SentenceDay? Date(SentenceTokens tokens, DiaryWords words, int i, DateOnly today)
@@ -157,27 +165,60 @@ internal static class SentenceDates
                 continue;
             }
 
+            var coming = (weekday - (int)today.DayOfWeek + 7) % 7;
+            if (InNextWeek(tokens, ahead, i) is var (first, last))
+            {
+                // "Samstag nächste Woche": the Saturday of the calendar week after this one.
+                var monday = ((int)DayOfWeek.Monday - (int)today.DayOfWeek + 7) % 7 is > 0 and var until ? until : 7;
+                return Take(tokens, first, last, today.AddDays(monday + ((weekday + 6) % 7))) with { Hour = part?.Hour };
+            }
+
+            // "Samstag in einer Woche": so many weeks after the coming one.
+            if (Counted(tokens, words, ahead, i + 1, today) is { } later && (later.Day.DayNumber - today.DayNumber) % 7 == 0)
+            {
+                tokens.Take(i, 1);
+                return new(later.Day.AddDays(coming), part?.Hour);
+            }
+
             var weeks = tokens.Is(i - 1, ahead.AfterNext) ? 1 : 0;
             var start = weeks > 0 || tokens.Is(i - 1, ahead.Next) ? i - 1 : i;
-            var days = ((weekday - (int)today.DayOfWeek + 7) % 7) + (7 * weeks);
-            return Take(tokens, start, i, today.AddDays(days)) with { Hour = part?.Hour, IsWeekday = true };
+            return Take(tokens, start, i, today.AddDays(coming + (7 * weeks))) with { Hour = part?.Hour, IsWeekday = true };
         }
 
         return null;
     }
 
-    private static SentenceDay Take(SentenceTokens tokens, int start, int end, DateOnly day)
+    /// <summary>The words from a "next week" before the weekday at <paramref name="i"/> or behind it, through the weekday.</summary>
+    private static (int First, int Last)? InNextWeek(SentenceTokens tokens, AheadWords ahead, int i)
+    {
+        if (tokens.LengthAt(i + 1, ahead.NextWeek) is > 0 and var behind)
+        {
+            return (i, i + behind);
+        }
+
+        foreach (var length in Enumerable.Range(1, 4))
+        {
+            if (tokens.LengthAt(i - length, ahead.NextWeek) == length)
+            {
+                return (i - length, i);
+            }
+        }
+
+        return null;
+    }
+
+    private static SentenceDay Take(SentenceTokens tokens, int start, int end, DateOnly? day)
     {
         tokens.Take(start, end - start + 1);
-        return new(day);
+        return day is { } date ? new(date) : new(default, IsNoDay: true);
     }
 
     /// <summary>How many words of a lead ("am", "on the") stand right before a word.</summary>
     private static int LeadBefore(SentenceTokens tokens, IEnumerable<string> leads, int index) =>
         Math.Max(tokens.LengthAt(index - 2, leads) == 2 ? 2 : 0, tokens.LengthAt(index - 1, leads) == 1 ? 1 : 0);
 
-    /// <summary>The next such date from today on; today itself when there is none ("31.2.").</summary>
-    private static DateOnly NextDate(DateOnly today, int day, int? month, int? year)
+    /// <summary>The next such date from today on; null when there is none ("31.2.", a year that is over).</summary>
+    private static DateOnly? NextDate(DateOnly today, int day, int? month, int? year)
     {
         // Eight years hold every 29 February.
         for (var ahead = 0; ahead <= 8 * 12; ahead++)
@@ -190,7 +231,7 @@ internal static class SentenceDates
             }
         }
 
-        return today;
+        return null;
     }
 
     private static int MonthAt(SentenceTokens tokens, DiaryWords words, int index) =>
