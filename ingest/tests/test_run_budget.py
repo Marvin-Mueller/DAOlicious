@@ -15,6 +15,7 @@ import pytest
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts/run-budget.sh"
 NOW = datetime(2026, 12, 10, 12, 0, tzinfo=UTC)
+OWNER = "Marvin-Mueller"
 FIRE = "<!-- auto-fire kind=dev run=a -->"
 
 GH = """#!{python}
@@ -67,8 +68,13 @@ class Ledger:
 
     def fires(self, issue: int, *minutes: float) -> None:
         self.data["comments"][str(issue)] = [
-            {"body": FIRE, "created_at": self.at(age)} for age in minutes
+            {"body": FIRE, "created_at": self.at(age), "user": {"login": OWNER}} for age in minutes
         ]
+
+    def comment(self, issue: int, body: str, author: str = OWNER) -> None:
+        self.data["comments"].setdefault(str(issue), []).append(
+            {"body": body, "created_at": self.at(20), "user": {"login": author}}
+        )
 
     def run(self, *args: str) -> tuple[int, str]:
         self.state.write_text(json.dumps(self.data), encoding="utf-8")
@@ -162,3 +168,43 @@ def test_nothing_is_fired_when_a_full_ledger_gets_no_successor(ledger: Ledger) -
     ledger.issue(40, 2500)
     ledger.data["down"] = "POST"
     assert ledger.run()[0] == 1
+
+
+@pytest.mark.parametrize(
+    ("until", "active"),
+    [
+        ("2026-12-10T12:10:00Z", 1),
+        ("2026-12-10T12:10Z", 1),
+        ("2026-12-10T12:10:00.5Z", 1),
+        ("2026-12-10T11:50Z", 0),
+        ("2026-99-99T12:10:00Z", 0),
+        ("soon", 0),
+    ],
+)
+def test_a_slip_in_a_heartbeat_stops_no_other_run(ledger: Ledger, until: str, active: int) -> None:
+    ledger.issue(40, 10)
+    ledger.comment(40, f"<!-- auto-review-active run=rev-a until={until} -->")
+    _, line = ledger.run()
+    assert f"review_active={active}/" in line
+    assert "broke" not in line
+
+
+def test_a_check_that_breaks_allows_nothing(ledger: Ledger) -> None:
+    ledger.issue(40, 10)
+    ledger.comment(40, "<!-- auto-usage pct=1.2.3 resets=1 -->")
+    code, line = ledger.run()
+    assert code == 1
+    assert "new_work=no finish_only=yes fire=no" in line
+
+
+def test_only_comments_of_the_owner_count(ledger: Ledger) -> None:
+    ledger.issue(40, 10)
+    ledger.fires(40, 10)
+    ledger.comment(40, FIRE, author="somebody")
+    assert fired(ledger.run()[1]) == "1 1"
+
+
+def test_a_closed_ledger_gets_no_successor(ledger: Ledger) -> None:
+    ledger.issue(40, 2400, state="closed")
+    assert ledger.run()[0] == 1
+    assert ledger.posts == []

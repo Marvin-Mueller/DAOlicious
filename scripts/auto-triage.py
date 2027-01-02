@@ -70,6 +70,15 @@ def ts(value: str) -> datetime:
     return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
 
+def utc_time(value: str) -> datetime | None:
+    """A time written by hand into a marker; None when it is no time."""
+    try:
+        time_read = ts(value)
+    except ValueError:
+        return None
+    return time_read if time_read.tzinfo else time_read.replace(tzinfo=UTC)
+
+
 def age_min(value: str) -> float:
     return (NOW - ts(value)).total_seconds() / 60
 
@@ -106,14 +115,20 @@ def limit(row: str) -> int:
 
 
 def budget(kind: str, passthrough: list[str]) -> dict[str, str]:
+    """The line of run-budget.sh. What it leaves out counts as used up: a check that broke
+    must not read as "no limits" and lift the finish-only switch."""
     res = subprocess.run(
         [str(ROOT / "scripts/run-budget.sh"), kind, *passthrough],
         capture_output=True,
         text=True,
     )
     line = (res.stdout.strip().splitlines() or [""])[-1]
+    values = dict(re.findall(r"(\w+)=(\S+)", line))
     print(f"budget: {line}")
-    return dict(re.findall(r"(\w+)=(\S+)", line))
+    if "new_work" not in values or "broke" in line:
+        reason = (res.stderr.strip().splitlines() or ["no reason given"])[-1]
+        print(f"budget check failed (exit {res.returncode}: {reason}): nothing new, fire nothing")
+    return {"new_work": "no", "finish_only": "yes", "fire": "no"} | values
 
 
 def trusted(pr: dict) -> bool:
@@ -224,7 +239,8 @@ def free_entries(open_prs: list[dict]) -> tuple[list[tuple[str, str]], int, list
     reserved, taken = set(), set()
     for c in ledger_comments(minutes=30):
         m = re.match(r"<!-- auto-fanout slug=(\S+) run=\S+ until=(\S+) -->", c["body"])
-        if m and ts(m.group(2)) > NOW:
+        # An unreadable time keeps the entry reserved; the 30 minutes above end that.
+        if m and ((until := utc_time(m.group(2))) is None or until > NOW):
             reserved.add(m.group(1))
         # Taken by the fired run, whose draft PR may not be open yet: still not free.
         m = re.match(r"<!-- auto-fanout taken slug=(\S+)", c["body"])
@@ -274,7 +290,12 @@ def ledger_comments(minutes: int) -> list[dict]:
     one is full."""
     path = f"repos/{REPO}/issues?labels=auto:ledger&state=all&sort=created&direction=desc&per_page=100"
     ledgers = [i["number"] for i in api(path) if age_min(i["updated_at"]) < minutes]
-    return [c for number in sorted(ledgers) for c in recent_comments(number, minutes)]
+    return [
+        c
+        for number in sorted(ledgers)
+        for c in recent_comments(number, minutes)
+        if c["user"]["login"] in TRUSTED
+    ]
 
 
 # --- roles -----------------------------------------------------------------------------
@@ -345,13 +366,8 @@ def waits_for_proof(issue: dict) -> bool:
     if not markers:
         return False
     value, written = markers[-1]
-    try:
-        until = ts(value)
-    except ValueError:
-        return False
-    if until.tzinfo is None:
-        until = until.replace(tzinfo=UTC)
-    return min(until, written + timedelta(days=2)) > NOW
+    until = utc_time(value)
+    return until is not None and min(until, written + timedelta(days=2)) > NOW
 
 
 def handbacks(prs: list[dict], tries: int = 1) -> list[str]:
@@ -483,7 +499,7 @@ def dev(passthrough: list[str]) -> list[str]:
     print(f"open_auto_prs={len(auto_open)}/{max_open} in_progress={in_progress}/{max_parallel}")
     print(f"free_entries={len(entries)} free_ready={ready_free} feedback_issues={len(feedback)}")
     capacity = (
-        b.get("new_work", "yes") == "yes" and len(auto_open) < max_open and in_progress < max_parallel
+        b.get("new_work") == "yes" and len(auto_open) < max_open and in_progress < max_parallel
     )
     if capacity and (entries or feedback):
         work.append("new work: " + ("feedback issue" if feedback else entries[0][0]))

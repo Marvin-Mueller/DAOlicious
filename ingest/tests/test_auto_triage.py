@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import subprocess
 from datetime import timedelta
 from pathlib import Path
 from types import ModuleType
@@ -11,7 +12,13 @@ from typing import Any
 import pytest
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts/auto-triage.py"
-BUDGET = {"max_parallel": "12", "fired_60m": "3/30", "fired_24h": "255/300", "fire": "yes"}
+BUDGET = {
+    "max_parallel": "12",
+    "new_work": "yes",
+    "fired_60m": "3/30",
+    "fired_24h": "255/300",
+    "fire": "yes",
+}
 
 LEDGER = 1300
 FULL_LEDGER = 322
@@ -431,3 +438,33 @@ def test_full_tests_started_again_count_once_they_are_done(
         {"id": 4, "name": "full / .NET web tests", "conclusion": again},
     ]
     assert result(github, capsys) == f"handback_fires={waiting}"
+
+
+@pytest.mark.parametrize("line", ["", "ledger unreadable: fire=no"])
+def test_a_budget_check_without_an_answer_allows_nothing_new(
+    triage: ModuleType,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    line: str,
+) -> None:
+    broken = subprocess.CompletedProcess([], 5, stdout=line, stderr="jq: error: no date")
+    monkeypatch.setattr(triage.subprocess, "run", lambda *_, **__: broken)
+    answer = triage.budget("dev", [])
+    assert (answer["new_work"], answer["finish_only"], answer["fire"]) == ("no", "yes", "no")
+    assert "budget check failed (exit 5: jq: error: no date)" in capsys.readouterr().out
+
+
+def test_no_backlog_entry_is_offered_without_a_budget(
+    github: GitHub, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    entries = ([("some-entry", "| row |")], 1, [], "track=wishes")
+    monkeypatch.setattr(github.t, "free_entries", lambda _: entries)
+    assert github.t.dev([]) == ["new work: some-entry"]
+    github.budget.clear()
+    assert github.t.dev([]) == []
+
+
+@pytest.mark.parametrize("value", ["x", "2026-99-99T10:00Z", ""])
+def test_a_marker_without_a_readable_time_is_none(triage: ModuleType, value: str) -> None:
+    assert triage.utc_time(value) is None
+    assert triage.utc_time("2026-12-10T10:00Z") == triage.utc_time("2026-12-10T10:00")
