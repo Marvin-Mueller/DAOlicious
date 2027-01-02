@@ -148,9 +148,11 @@ html body:has(.cook, .cook-away) .fsearch { display: none; }
 .oven-tile:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 /* Also on a short screen, where the steps give up their pictures: here the picture is the choice. */
 .oven-tile .step-picture { display: block; width: 100%; height: auto; margin: 0; padding: var(--space-3); }
-.oven-tile__degrees { font: var(--type-headline); font-variant-numeric: tabular-nums; }
-.oven-tile__name { display: inline-flex; align-items: center; gap: var(--space-1); padding-inline: var(--space-2); color: var(--color-text-2); text-align: center; overflow-wrap: anywhere; }
-.oven-tile__name .icon { flex: none; width: 1.1em; height: 1.1em; }
+.oven-tile__degrees { display: inline-flex; align-items: center; gap: var(--space-1); font: var(--type-headline); font-variant-numeric: tabular-nums; }
+.oven-tile__degrees .icon { flex: none; width: 1.1em; height: 1.1em; }
+.oven-tile__name { padding-inline: var(--space-1); color: var(--color-text-2); font: var(--type-footnote); text-align: center; }
+/* Three choices in one row down to 320 px (the settings' "Euer Ofen"). */
+.oven-picker .segmented__item { padding-inline: var(--space-2); font: var(--type-footnote); white-space: nowrap; }
 .oven-tile__recipe {
     position: absolute;
     inset-block-start: var(--space-2);

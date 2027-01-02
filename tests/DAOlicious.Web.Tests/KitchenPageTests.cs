@@ -43,6 +43,8 @@ public sealed class KitchenPageTests : IDisposable
         Assert.Contains("id=\"oven-200-180\"", page, StringComparison.Ordinal);
         Assert.DoesNotContain("oven-175", page, StringComparison.Ordinal);
         Assert.DoesNotContain("oven-chip--own", page, StringComparison.Ordinal);
+        // Reading aloud takes the chip's text: the mode's word is in it, though only the number shows.
+        Assert.Contains("180 °C<span class=\"visually-hidden\"> Ober-/Unterhitze</span>", page.Replace("200 °C", "180 °C", StringComparison.Ordinal), StringComparison.Ordinal);
     }
 
     [Theory]

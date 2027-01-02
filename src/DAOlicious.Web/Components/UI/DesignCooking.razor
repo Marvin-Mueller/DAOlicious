@@ -9,14 +9,14 @@
     <div class="oven-sheet__modes">
         <button type="button" class="oven-tile" aria-pressed="false">
             <StepPicture Scene="StepScene.Oven" Heat="OvenMode.Conventional" Empty />
-            <span class="oven-tile__degrees">200 °C</span>
-            <span class="oven-tile__name"><Icon Name="oven-both" />Ober-/Unterhitze</span>
+            <span class="oven-tile__degrees"><Icon Name="oven-both" />200 °C</span>
+            <span class="oven-tile__name">Ober-/Unterhitze</span>
             <span class="oven-tile__recipe">Rezept</span>
         </button>
         <button type="button" class="oven-tile" aria-pressed="true">
             <StepPicture Scene="StepScene.Oven" Heat="OvenMode.Fan" Empty />
-            <span class="oven-tile__degrees">180 °C</span>
-            <span class="oven-tile__name"><Icon Name="oven-fan" />Umluft</span>
+            <span class="oven-tile__degrees"><Icon Name="oven-fan" />180 °C</span>
+            <span class="oven-tile__name">Umluft</span>
         </button>
     </div>
     @* A step in pictures (StepPicture, StepAmounts): the scene with its ingredients, amounts at their word, a substitute that opens its sheet. *@

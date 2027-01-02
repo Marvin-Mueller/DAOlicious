@@ -21,8 +21,9 @@
                 <button type="submit" name="@KitchenEndpoints.OvenField" value="@KitchenEndpoints.ValueOf(mode)" class="oven-tile"
                         aria-pressed="@(Chosen == mode ? "true" : "false")" aria-label="@($"{Name(mode)}, {label}")">
                     <StepPicture Scene="StepScene.Oven" Heat="mode" Empty />
-                    <span class="oven-tile__degrees">@label</span>
-                    <span class="oven-tile__name"><Icon Name="@StepText.OvenIcon(mode)" />@Name(mode)</span>
+                    @* The chip's own face, symbol and number: what the step will show after the tap. *@
+                    <span class="oven-tile__degrees"><Icon Name="@StepText.OvenIcon(mode)" />@label</span>
+                    <span class="oven-tile__name">@Name(mode)</span>
                     @if ((setting.Named ?? mode) == mode)
                     {
                         <span class="oven-tile__recipe">@T["Kitchen.Oven.Recipe"]</span>

@@ -134,7 +134,7 @@ public static partial class StepOven
         var after = heats.Find(h => h.Mode is null && h.Start >= word.Index + word.Length && Follows().IsMatch(step[(word.Index + word.Length)..h.Start]));
         var anew = before is not null && step.AsSpan(before.End, word.Index - before.End).Trim().Length > 0;
         var mode = word.Groups["fan"].Success ? OvenMode.Fan : OvenMode.Conventional;
-        if (word.Value.EndsWith("oven", StringComparison.OrdinalIgnoreCase) || (before ?? after) is null)
+        if (word.Value.EndsWith("oven", StringComparison.OrdinalIgnoreCase))
         {
             return false;
         }
@@ -142,13 +142,11 @@ public static partial class StepOven
         if (after is not null && (before is null || anew))
         {
             after.Take(word, mode, opened: false);
-        }
-        else
-        {
-            before!.Take(word, mode, opened: step.AsSpan(before.End, word.Index - before.End).Contains('('));
+            return true;
         }
 
-        return true;
+        before?.Take(word, mode, opened: step.AsSpan(before.End, word.Index - before.End).Contains('('));
+        return before is not null;
     }
 
     /// <summary>Two temperatures side by side for the two modes; one of them may go unnamed when it is the hotter or cooler one as it must be.</summary>
@@ -259,10 +257,13 @@ public static partial class StepOven
         internal void Take(Match word, OvenMode mode, bool opened)
         {
             (Mode, Word, Opened) = (mode, word.Value, opened);
-            Language = word.Groups["en"].Success ? "en"
-                : word.Groups["es"].Success ? "es"
-                : word.Groups["gsw"].Success ? "gsw"
-                : "de";
+            Language = (word.Groups["en"].Success, word.Groups["es"].Success, word.Groups["gsw"].Success) switch
+            {
+                (true, _, _) => "en",
+                (_, true, _) => "es",
+                (_, _, true) => "gsw",
+                _ => "de",
+            };
             (Start, End) = (Math.Min(Start, word.Index), Math.Max(End, word.Index + word.Length));
         }
 
