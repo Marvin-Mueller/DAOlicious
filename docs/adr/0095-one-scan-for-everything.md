@@ -106,7 +106,9 @@ there. So one tap leads to a page with all three, the camera already running.
    what the knowledge data does not know holds nothing here; and a plain "Teig", "Kuchen", "Boden",
    "Fett", "Dressing" or "Vinaigrette" is not asked about; and any meat of the list explains "Fleisch".
 16. **The phone decides when a page is photographed.** It looks at the running picture for rows of
-   letters (`js/pages/scan-calm.js`); nothing is sent before a page is held still. Food, plates and the
+   letters (`js/pages/scan-calm.js`); nothing is sent before a page is held still. This look and the
+   barcode reader work in `js/pages/scan-worker.js`, beside the page: on an iPhone, which has no barcode
+   reader for web pages, one reading took about 0.3 s, and everything that moves stood still meanwhile. Food, plates and the
    front of a package keep the tap, the phone cannot tell them from a table. A page that keeps the
    camera open cancels `dao:still` and takes the photo its own way.
 17. **The reader is up before the photo is, and says what it reads while it reads.** Measured live on a

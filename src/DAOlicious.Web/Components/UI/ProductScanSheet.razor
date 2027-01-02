@@ -19,7 +19,7 @@
    second job; then the answer shows the rated product.
    The step comes from the address (?scan=…), so the result survives a reload. *@
 <div id="@SheetId" popover class="sheet scan" aria-labelledby="scan-title" data-scan-sheet
-     data-page-script="@Assets["js/pages/scanner.js"]"
+     data-page-script="@Assets["js/pages/scanner.js"]" data-scan-worker="@($"/{Assets["js/pages/scan-worker.js"]}")"
      data-open="@(Scan is null ? null : "")">
     <div class="sheet__head">
         <h2 id="scan-title" class="sheet__title">@T["Scan.Title"]</h2>
