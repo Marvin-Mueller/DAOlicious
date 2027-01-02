@@ -51,7 +51,7 @@ now=${RUN_BUDGET_NOW:-$(date -u +%s)}
 since=$(date -u -d "@$((now - 86400))" +%Y-%m-%dT%H:%M:%SZ)
 
 # Boost or normal column by date (limits.md "Throughput limits").
-boost_until=$(grep -oE 'Boost until [0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2} UTC' "$readme" | head -1 | sed -E 's/Boost until (.*) UTC/\1/')
+boost_until=$(grep -oE 'Boost until [0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2} UTC' "$readme" | head -1 | sed -E 's/Boost until (.*) UTC/\1/' || true)
 col=2
 if [ -n "$boost_until" ] && [ "$now" -lt "$(date -u -d "$boost_until" +%s)" ]; then col=3; fi
 limit() { # $1 = start of the row label in the throughput table
@@ -81,7 +81,9 @@ ledger_since() { # $1 = ISO time; one JSON array per page, from every ledger tha
     while :; do
       batch=$(gh api "repos/$repo/issues/$number/comments?since=$1&per_page=100&page=$page") || return 1
       # Anyone may comment in a public repository; only the owner's entries count.
-      jq --arg owner "${repo%%/*}" 'map(select(.user.login == $owner))' <<<"$batch"
+      # An answer that is no list must not pass as an empty ledger.
+      jq -e --arg owner "${repo%%/*}" 'if type == "array" then map(select(.user.login == $owner)) else error("no list") end' \
+        <<<"$batch" || return 1
       [ "$(jq length <<<"$batch")" -eq 100 ] || break
       page=$((page + 1))
     done
@@ -163,7 +165,7 @@ fi
 if [ -n "$exception" ]; then
   was_reset=$(jq -r --arg u "$usage_arg" '
     [ .[] | select(.body | startswith("<!-- auto-usage "))
-          | { t: .created_at, pct: (.body | capture("pct=(?<p>[0-9.]+)").p | tonumber) } ]
+          | { t: .created_at, pct: (.body | capture("pct=(?<p>[0-9.]+)").p | tonumber?) } ]
     | (sort_by(.t) | map(.pct)) + (if $u != "" then [$u | tonumber] else [] end)
     | . as $p | any(range(1; length); $p[.] < $p[. - 1] - 20)' <<<"$period")
   if [ "$was_reset" = "true" ]; then exception=""; else reserve=${exception##* }; fi
@@ -173,7 +175,7 @@ usage_line=$(jq -r --argjson now "$now" --arg u "$usage_arg" --arg r "$resets_ar
   [ .[] | select(.body | startswith("<!-- auto-usage "))
         | (.body | split("\n")[0]) as $l
         | { t: (.created_at | fromdateiso8601),
-            pct: ($l | capture("pct=(?<p>[0-9.]+)").p | tonumber),
+            pct: ($l | capture("pct=(?<p>[0-9.]+)").p | tonumber?),
             resets: (($l | capture("resets=(?<r>[0-9]+)") | .r | tonumber)? // null) } ]
   | sort_by(.t) as $rs
   | (if $u != "" then { t: $now, pct: ($u | tonumber), resets: (if $r != "" then ($r | tonumber) else null end) }
@@ -214,9 +216,9 @@ review_active=$(jq -r --argjson now "$now" --arg own "$own_run" '
   [ .[] | .body | split("\n")[0]
         | select(startswith("<!-- auto-review-active "))
         | select(($own == "") or (contains("run=" + $own + " ") | not))
-        | capture("until=(?<u>[0-9TZ:.-]+)").u
-        # Written by hand: seconds may be missing, and one slip must not stop every other run.
-        | sub("\\.[0-9]+Z$"; "Z") | sub("T(?<t>[0-9]{2}:[0-9]{2})Z$"; "T\(.t):00Z")
+        # Written by hand: seconds or the zone may be missing, and one slip must not stop every other run.
+        | capture("until=(?<d>[0-9-]+T[0-9]{2}:[0-9]{2})(?<s>:[0-9]{2})?(\\.[0-9]+)?(Z|\\+00:00)?( |$)")
+        | "\(.d)\(.s // ":00")Z"
         | select((fromdateiso8601? // 0) > $now) ] | length' <<<"$comments")
 # A fired review run needs a few minutes until its heartbeat shows; count it from the start.
 review_starting=$(jq -r --argjson now "$now" '

@@ -35,6 +35,9 @@ if post:
     answer = {{"number": 900, "comments": 0, "state": "open", "locked": False,
               "updated_at": data["now"]}}
     state.write_text(json.dumps(data))
+elif comments and data["raw"] is not None:
+    print(data["raw"])
+    sys.exit()
 elif comments:
     page = int(re.search(r"[?&]page=(\\d+)", path)[1])
     answer = data["comments"].get(comments[1], [])[(page - 1) * 100 : page * 100]
@@ -53,6 +56,7 @@ class Ledger:
             "comments": {},
             "posts": [],
             "down": "",
+            "raw": None,
             "now": self.at(0),
         }
         gh = folder / "gh"
@@ -176,6 +180,8 @@ def test_nothing_is_fired_when_a_full_ledger_gets_no_successor(ledger: Ledger) -
         ("2026-12-10T12:10:00Z", 1),
         ("2026-12-10T12:10Z", 1),
         ("2026-12-10T12:10:00.5Z", 1),
+        ("2026-12-10T12:10:00+00:00", 1),
+        ("2026-12-10T12:10:00", 1),
         ("2026-12-10T11:50Z", 0),
         ("2026-99-99T12:10:00Z", 0),
         ("soon", 0),
@@ -191,10 +197,27 @@ def test_a_slip_in_a_heartbeat_stops_no_other_run(ledger: Ledger, until: str, ac
 
 def test_a_check_that_breaks_allows_nothing(ledger: Ledger) -> None:
     ledger.issue(40, 10)
-    ledger.comment(40, "<!-- auto-usage pct=1.2.3 resets=1 -->")
+    ledger.fires(40, 10)
+    ledger.data["comments"]["40"][0]["created_at"] = "no time"
     code, line = ledger.run()
     assert code == 1
     assert "new_work=no finish_only=yes fire=no" in line
+
+
+def test_an_unreadable_usage_reading_is_skipped(ledger: Ledger) -> None:
+    ledger.issue(40, 10)
+    ledger.comment(40, "<!-- auto-usage pct=40 resets=1796990400 -->")
+    ledger.comment(40, "<!-- auto-usage pct=1.2.3 resets=1796990400 -->")
+    assert "usage=40%" in ledger.run()[1]
+
+
+@pytest.mark.parametrize("body", ['[{"body": "x"', '{"message": "x"}', "{}", "null", ""])
+def test_an_answer_that_is_no_list_is_no_empty_ledger(ledger: Ledger, body: str) -> None:
+    ledger.issue(40, 10)
+    ledger.data["raw"] = body
+    code, line = ledger.run()
+    assert code == 1
+    assert line.strip() == "ledger unreadable: fire=no"
 
 
 def test_only_comments_of_the_owner_count(ledger: Ledger) -> None:
