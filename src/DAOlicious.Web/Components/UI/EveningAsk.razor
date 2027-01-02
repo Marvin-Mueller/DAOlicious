@@ -1,0 +1,47 @@
+@using DAOlicious.Data
+@using DAOlicious.Web.Planning
+@inject Evening Evening
+
+@* Guests in one sentence, from the week's "⋯" (docs/plans/evening.md): the page itself takes the
+   sentence, so it stands in no address, and answers in the same sheet with what it understood. *@
+<div id="@SheetId" popover class="sheet" aria-labelledby="@($"{SheetId}-title")" data-open="@(_asked ? "" : null)">
+    <div class="sheet__head">
+        <h2 id="@($"{SheetId}-title")" class="sheet__title">@T["Evening.Title"]</h2>
+        <button type="button" class="btn btn--quiet" popovertarget="@SheetId" popovertargetaction="hide">@T["Common.Cancel"]</button>
+    </div>
+    <form method="post" data-enhance @formname="@FormName" @onsubmit="Read" class="diary-sentence">
+        <AntiforgeryToken />
+        <input name="Sentence" value="@Sentence" class="input" required maxlength="@EveningSentence.MaxLength" autocomplete="off" enterkeyhint="go"
+               aria-label="@T["Evening.Title"]" placeholder="@T["Evening.Placeholder"]" />
+        <button type="submit" class="icon-btn" aria-label="@T["Diary.Sentence.Read"]" title="@T["Diary.Sentence.Read"]"><Icon Name="chevron-right" /></button>
+    </form>
+    @if (_offer is { } offer)
+    {
+        <EveningCard Offer="offer" Sentence="@Sentence" />
+    }
+    else if (_asked)
+    {
+        <Notice Kind="info"><span>@T["Evening.Unread"]</span></Notice>
+    }
+</div>
+
+@code {
+    private const string FormName = "evening-ask";
+
+    /// <summary>Id of the sheet, for the row that opens it.</summary>
+    public const string SheetId = "evening-ask";
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    [SupplyParameterFromForm(FormName = FormName)] private string? Sentence { get; set; }
+
+    private EveningOffer? _offer;
+    private bool _asked;
+
+    private void Read()
+    {
+        Sentence = Sentence?.Trim();
+        _asked = true;
+        _offer = Evening.Read(Sentence, HttpContext);
+    }
+}

@@ -43,7 +43,7 @@ public sealed class HistoryUndo(
         {
             var now = time.GetUtcNow();
             var all = household.History.Recent(now);
-            var planner = new HistoryPlanner(household.HistoryRows, all);
+            var planner = new HistoryPlanner(household.AllHistoryRows, all);
             return [.. Visible(all).Select(e => Look(household, e, planner, now).Item).OfType<HistoryItem>()];
         }
     }
@@ -56,7 +56,7 @@ public sealed class HistoryUndo(
         lock (household.Folder.Gate)
         {
             var now = time.GetUtcNow();
-            return Look(household, entry, new HistoryPlanner(household.HistoryRows, household.History.Recent(now)), now).Item is { CanMove: true, Undone: false };
+            return Look(household, entry, new HistoryPlanner(household.AllHistoryRows, household.History.Recent(now)), now).Item is { CanMove: true, Undone: false };
         }
     }
 
@@ -72,7 +72,7 @@ public sealed class HistoryUndo(
             var now = time.GetUtcNow();
             var all = household.History.Recent(now);
             if (Visible(all).FirstOrDefault(e => e.Id == id) is not { } entry
-                || Look(household, entry, new HistoryPlanner(household.HistoryRows, all), now) is not ({ CanMove: true } item, var plan)
+                || Look(household, entry, new HistoryPlanner(household.AllHistoryRows, all), now) is not ({ CanMove: true } item, var plan)
                 || item.Undone == undo)
             {
                 return false;
@@ -96,7 +96,7 @@ public sealed class HistoryUndo(
                     return true;
                 default:
                     var pantry = household.Pantry.All();
-                    foreach (var store in household.HistoryRows)
+                    foreach (var store in household.AllHistoryRows)
                     {
                         var rows = plan!.Rows.Where(r => r.Store == store.Name).ToDictionary(r => r.Key, r => r.After, StringComparer.Ordinal);
                         if (rows.Count > 0)
@@ -171,7 +171,7 @@ public sealed class HistoryUndo(
             ? DiaryAccess.Visible(Context, Household.People.GetAll()).Select(p => p.Id).ToHashSet(StringComparer.Ordinal)
             : [];
         var shopping = areas.Shows(FeatureArea.Shopping);
-        return entries.Where(e => e.PersonId is { } person ? diaries.Contains(person) : e.Source == HistorySource.RecipeAdded || shopping);
+        return entries.Where(e => e.PersonId is { } person ? diaries.Contains(person) : e.Source is HistorySource.RecipeAdded or HistorySource.Evening || shopping);
     }
 
     private (HistoryItem? Item, HistoryPlan? Plan) Look(HouseholdStores household, HistoryEntry entry, HistoryPlanner planner, DateTimeOffset now)

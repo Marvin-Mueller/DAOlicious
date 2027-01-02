@@ -32,6 +32,9 @@
     <PlanWeekNav WeekStart="_weekStart" Today="_today" Address="@($"{MealPlanEndpoints.PagePath}{HttpContext?.Request.QueryString}")" />
 </header>
 
+<EveningAsk />
+<EveningPlanned Entry="@EveningEntry" Back="@MealPlanEndpoints.WeekUrl(_weekStart)" />
+
 @if (NothingToShop)
 {
     <Notice Kind="info">@T["Plan.ShoppingNone"]</Notice>

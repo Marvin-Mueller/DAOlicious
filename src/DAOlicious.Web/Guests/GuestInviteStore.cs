@@ -199,6 +199,12 @@ public sealed class GuestInviteStore(string filePath, TimeProvider clock, Lock? 
         }
     }
 
+    /// <summary>
+    /// The invitations as rows of the history (docs/features/history.md), noted only by a write that
+    /// asks for the plan. One that got an answer since is no longer as the history left it and stays.
+    /// </summary>
+    internal History.IHistoryRows HistoryRows => new History.HistoryRows<GuestInvite>("invites", Gate, Load, i => i.Id, rows => _file.Save([.. rows]));
+
     /// <summary>SHA-256 of a secret, base64url (link tokens and guests' edit secrets).</summary>
     public static string Hash(string secret) =>
         Base64Url.EncodeToString(SHA256.HashData(Encoding.UTF8.GetBytes(secret)));

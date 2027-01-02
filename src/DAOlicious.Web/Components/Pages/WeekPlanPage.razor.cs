@@ -57,6 +57,8 @@ public partial class WeekPlanPage
 
     [SupplyParameterFromQuery(Name = GuestEndpoints.MenuParam)] private string? MenuRaw { get; set; }
 
+    [SupplyParameterFromQuery(Name = Evening.PlannedParam)] private string? EveningEntry { get; set; }
+
     private int? Filled => int.TryParse(FilledRaw, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : null;
 
     /// <summary>"Shop" had nothing to put on the list; otherwise it leads to the list itself.</summary>

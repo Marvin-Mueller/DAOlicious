@@ -37,6 +37,9 @@ public enum HistorySource
 
     /// <summary>The scan of an export slip marked it as stamped.</summary>
     Slip = 10,
+
+    /// <summary>A meal with guests was set up from one sentence: occasion, invitation, menu and its shopping lines.</summary>
+    Evening = 11,
 }
 
 /// <summary>One row of a store before and after; null = the row was not there.</summary>

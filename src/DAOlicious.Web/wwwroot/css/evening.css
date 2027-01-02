@@ -1,0 +1,3 @@
+/* An evening from one sentence (docs/plans/evening.md): the card that says what was understood. */
+.evening-card { display: grid; gap: var(--space-3); margin-top: var(--space-4); }
+.evening-card__name { margin: 0; overflow-wrap: anywhere; }

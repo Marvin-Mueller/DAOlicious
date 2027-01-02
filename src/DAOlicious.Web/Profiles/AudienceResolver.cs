@@ -64,6 +64,12 @@ public sealed class AudienceResolver(ProfileStore people, GroupStore groups, Tim
     /// <summary>Local hour at which a day's selection falls back to the default group.</summary>
     public const int ResetHour = PartySelection.ResetHour;
 
+    /// <summary>
+    /// Guests expected at a meal who have not answered its invitation yet (docs/plans/evening.md):
+    /// they eat a portion each, so the amounts count them before anything is known about them.
+    /// </summary>
+    public Func<DateOnly, MealSlot, int>? Waiting { get; init; }
+
     /// <summary>All people in display order.</summary>
     public IReadOnlyList<PersonProfile> People => people.GetAll();
 

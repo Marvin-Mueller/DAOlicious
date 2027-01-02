@@ -3424,5 +3424,16 @@
   "Help.Host.Q": "Was schick ich, wänn eus öpper iiladt?",
   "Help.Host.A": "Tipp under „Uswärts“ bim Allergiechärtli uf „Für Gaschtgeber“, wähl de Tag und teil de Link.\nWer für eu chochet, prüeft det ohni Konto e Zuetat, es Gricht oder es ganzes Rezept, tippt, als Link oder als Foti, und gseht, öb's passt und was z ändere isch. Drunder stönd eui Lischte, passendi Gricht und Wörter für de Iichauf, aber kei Näme.\nSie gilt bis am Änd vom Ässenstag; am gliiche Ort beändisch sie früener.",
   "Privacy.Stored.Hosts.Title": "Links für Gaschtgeber",
-  "Privacy.Stored.Hosts": "Machsch under „Uswärts“ en Link für öpper, wo für eu chochet, gseht jede mit dem Link ohni Aamäldig, was di gwählte Persone zäme nöd verträged und nöd gern händ, ohni Näme. Er gilt bis am Änd vom Ässenstag oder bis du ihn beändisch. Was det öpper prüeft, lösched mir nach es paar Stund, spötischtens bim nöchschte Start vo de App dernah. Fotis, Links und ganzi Rezept chönd defür a Claude gah. Es Rezept überchömed ihr nume, wänn die Person s mit eu teilt. Was öpper scho gseh oder kopiert het, chamer nöd zruggholle."
+  "Privacy.Stored.Hosts": "Machsch under „Uswärts“ en Link für öpper, wo für eu chochet, gseht jede mit dem Link ohni Aamäldig, was di gwählte Persone zäme nöd verträged und nöd gern händ, ohni Näme. Er gilt bis am Änd vom Ässenstag oder bis du ihn beändisch. Was det öpper prüeft, lösched mir nach es paar Stund, spötischtens bim nöchschte Start vo de App dernah. Fotis, Links und ganzi Rezept chönd defür a Claude gah. Es Rezept überchömed ihr nume, wänn die Person s mit eu teilt. Was öpper scho gseh oder kopiert het, chamer nöd zruggholle.",
+  "Evening.Title": "Gäst chömed",
+  "Evening.Placeholder": "z. B. am Samschtig chömed vier Fründe",
+  "Evening.Unread": "Säg de Tag und wer chunnt.",
+  "Evening.Visit": "Bsuech",
+  "Evening.Plan": "Plane",
+  "Evening.Facts": "Verstande",
+  "Evening.Guests.one": "{0} Gascht",
+  "Evening.Guests.other": "{0} Gäst",
+  "Evening.Planned": "Plant",
+  "History.Evening.one": "Gäst, {0} Gricht plant",
+  "History.Evening.other": "Gäst, {0} Gricht plant"
 }

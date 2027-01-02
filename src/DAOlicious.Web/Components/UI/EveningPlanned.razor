@@ -1,0 +1,25 @@
+@using DAOlicious.Web.History
+@using DAOlicious.Web.Planning
+@inject HistoryUndo History
+
+@* Right after an evening was set up from a sentence: one tap takes all of it back (docs/features/history.md). *@
+@if (Entry is { Length: > 0 } && History.Items().FirstOrDefault(i => i.Entry.Id == Entry) is { CanMove: true, Undone: false })
+{
+    <Notice Kind="success" Toast Class="notice--undo notice--short">
+        <span class="visually-hidden">@T["Evening.Planned"]</span>
+        <form method="post" action="@HistoryEndpoints.UndoPath" data-enhance class="notice__action">
+            <AntiforgeryToken />
+            <input type="hidden" name="@HistoryEndpoints.IdField" value="@Entry" />
+            <input type="hidden" name="@HistoryEndpoints.BackField" value="@Back" />
+            <button type="submit" class="btn btn--quiet">@T["Menu.Undo"]</button>
+        </form>
+    </Notice>
+}
+
+@code {
+    /// <summary>The history entry of the evening (<see cref="Evening.PlannedParam"/>).</summary>
+    [Parameter] public string? Entry { get; set; }
+
+    /// <summary>The week to return to after the undo.</summary>
+    [Parameter, EditorRequired] public string Back { get; set; } = "";
+}

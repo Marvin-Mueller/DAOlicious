@@ -258,6 +258,15 @@ public sealed class MealPlanStore(HouseholdFolder household)
         return there;
     }
 
+    /// <summary>
+    /// The planned dishes as rows of the history (docs/features/history.md), noted only by a write
+    /// that asks for the plan. A dish whose party changed since is still the same dish: guests who
+    /// answered must not keep an undo from taking it back. A cooked one stays.
+    /// </summary>
+    internal History.IHistoryRows HistoryRows => new History.HistoryRows<PlannedMeal>(
+        "plan", _gate, Load, e => e.Id, rows => _file.Save([.. rows]),
+        same: (a, b) => a.RecipeId == b.RecipeId && a.Day == b.Day && a.Meal == b.Meal && a.Cooked == b.Cooked && a.CookedIn == b.CookedIn);
+
     private void Change(DateOnly today, Action<List<PlannedMeal>> change)
     {
         lock (_gate)
