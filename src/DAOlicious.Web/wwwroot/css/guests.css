@@ -20,6 +20,9 @@
     font: var(--type-subhead);
     font-weight: var(--weight-strong);
 }
+/* On the strip's own surface the ring's track needs a line of its own. */
+.plan-guests .fill-ring > svg:first-child { stroke: var(--color-line-strong); }
+.plan-guests__count { margin-left: auto; color: var(--color-text-2); font-variant-numeric: tabular-nums; }
 .plan-guests__names { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); list-style: none; margin: 0; padding: 0; }
 .plan-guests__guest { display: flex; align-items: center; gap: var(--space-1); }
 .plan-guests__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }

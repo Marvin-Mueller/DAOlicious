@@ -7,9 +7,29 @@
 @foreach (var invite in Invites)
 {
     var guests = Guests.TryGetValue(invite.Id, out var list) ? list : [];
+    var expected = Expected.GetValueOrDefault(invite.Meal);
     <section class="plan-guests" aria-labelledby="@($"guests-{invite.Id}")" data-testid="plan-guests">
-        <h3 id="@($"guests-{invite.Id}")" class="plan-guests__title"><Icon Name="users" />@StripTitle(invite.Meal)</h3>
-        @if (guests.Count == 0)
+        <h3 id="@($"guests-{invite.Id}")" class="plan-guests__title">
+            @if (expected > 0)
+            {
+                @* How many of the expected guests answered: the ring closes with the last one. *@
+                <FillRing Symbol="users" Percent="@(Math.Min(100, guests.Count * 100 / expected))" Reached="@(guests.Count >= expected)" />
+            }
+            else
+            {
+                <Icon Name="users" />
+            }
+            @StripTitle(invite.Meal)
+            @if (expected > 0)
+            {
+                <span class="plan-guests__count" data-testid="guests-answered"><span aria-hidden="true">@guests.Count/@expected</span><span class="visually-hidden">@T["Guests.Answered", guests.Count, expected]</span></span>
+            }
+        </h3>
+        @if (guests.Count == 0 && expected > 0)
+        {
+            @* The empty ring says it. *@
+        }
+        else if (guests.Count == 0)
         {
             <p class="hint">@T["Guests.Strip.None"]</p>
         }
@@ -133,6 +153,9 @@
 
     /// <summary>Guests per invitation id, in answer order.</summary>
     [Parameter] public IReadOnlyDictionary<string, IReadOnlyList<PersonProfile>> Guests { get; set; } = new Dictionary<string, IReadOnlyList<PersonProfile>>();
+
+    /// <summary>Guests the household expects per meal of the day (<see cref="Occasion.Expected"/>); none where nothing was said.</summary>
+    [Parameter] public IReadOnlyDictionary<MealSlot, int> Expected { get; set; } = new Dictionary<MealSlot, int>();
 
     /// <summary>A link just made for this day (shown once in the sheet).</summary>
     [Parameter] public string? NewLink { get; set; }

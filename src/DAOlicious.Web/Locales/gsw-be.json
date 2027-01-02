@@ -3083,6 +3083,7 @@
   "Guests.Strip.Lunch": "Gäst zum Zmittag",
   "Guests.Strip.Dinner": "Gäst zum Znacht",
   "Guests.Strip.None": "No keni Antwort.",
+  "Guests.Answered": "{0} vo {1} hei gantwortet",
   "Guests.Strip.Open": "Giut bis am Änd vom Ässenstag. E neue Link ersetzt ne, Antworte blibe.",
   "Guests.Strip.Ended": "Link beändet. D Aagabe wärde nach em Ässe glösche.",
   "Guests.Menu": "Menü für aui vorschla",
@@ -3437,5 +3438,6 @@
   "Evening.Guests.other": "{0} Gäst",
   "Evening.Planned": "Plant",
   "History.Evening.one": "Gäst, {0} Gricht plant",
-  "History.Evening.other": "Gäst, {0} Gricht plant"
+  "History.Evening.other": "Gäst, {0} Gricht plant",
+  "History.Refit": "Menü aapasst"
 }

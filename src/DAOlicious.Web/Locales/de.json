@@ -3083,6 +3083,7 @@
   "Guests.Strip.Lunch": "Gäste zum Mittagessen",
   "Guests.Strip.Dinner": "Gäste zum Abendessen",
   "Guests.Strip.None": "Noch keine Antwort.",
+  "Guests.Answered": "{0} von {1} haben geantwortet",
   "Guests.Strip.Open": "Gilt bis zum Ende des Essenstags. Ein neuer Link ersetzt ihn, Antworten bleiben.",
   "Guests.Strip.Ended": "Link beendet. Die Angaben werden nach dem Essen gelöscht.",
   "Guests.Menu": "Menü für alle vorschlagen",
@@ -3437,5 +3438,6 @@
   "Evening.Guests.other": "{0} Gäste",
   "Evening.Planned": "Geplant",
   "History.Evening.one": "Gäste, {0} Gericht geplant",
-  "History.Evening.other": "Gäste, {0} Gerichte geplant"
+  "History.Evening.other": "Gäste, {0} Gerichte geplant",
+  "History.Refit": "Menü angepasst"
 }
