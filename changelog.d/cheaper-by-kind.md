@@ -1,5 +1,6 @@
 ---
 kind: new
+spot: /shopping shop-kind
 ---
 
 ## en

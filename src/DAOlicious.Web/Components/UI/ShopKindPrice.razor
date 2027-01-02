@@ -7,7 +7,7 @@
    prices, and only while a line below has no comparison of its own (docs/plans/shopping-abroad.md, 2-4). *@
 @if (_kind is { } kind)
 {
-    <button type="button" class="shop-kind" popovertarget="@SheetId" aria-haspopup="dialog" data-testid="shop-kind">
+    <button type="button" class="shop-kind" data-tour="shop-kind" popovertarget="@SheetId" aria-haspopup="dialog" data-testid="shop-kind">
         <span class="price-gap"><Icon Name="arrow-down" /><span class="visually-hidden">@T["Shopping.Kind.Mostly"]</span><span data-count-roll="@SheetId">@Share(kind.Percent)</span></span>
         <span class="shop-kind__shop">@Short(kind.Shop)</span>
     </button>
