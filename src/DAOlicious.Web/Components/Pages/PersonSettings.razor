@@ -253,10 +253,10 @@ else
                 @Toggle("household", _inHousehold, T["People.Household"], null, master: true)
             </div>
         }
-        @* Everything they eat as one list of rows (docs/plans/settings-as-sheets.md):
+        @* Everything they eat as one list of rows (docs/features/settings.md):
            each group opens as a sheet, the row shows the saved value. The sheets stay inside this form,
            so one "Speichern" keeps every change; a closed sheet still sends its fields. Who the person
-           is comes before what they avoid (docs/plans/kids.md). *@
+           is comes before what they avoid (docs/features/kids.md). *@
         <ul class="list settings__group" data-testid="person-rows">
             <li><SettingsRow Sheet="person-portion" Changed="@T["People.Changed"]" Icon="bowl" Title="@T["People.Age"]" Meta="@PortionMeta()" Tour="person-age-group" TestId="person-row-portion" /></li>
             <li><SettingsRow Sheet="person-intolerances" Changed="@T["People.Changed"]" Icon="shield" Title="@T["People.Intolerances"]" Meta="@IntoleranceMeta(s)" TestId="person-row-intolerances" /></li>
@@ -325,7 +325,7 @@ else
             <p id="taste-hint" class="hint">@T["People.Taste.Hint"]</p>
             <ChipInput Field="dislikes" Label="@T["People.Dislikes"]" Placeholder="@T["People.Dislikes.Placeholder"]"
                        Values="dislikes" SuggestionsId="@SuggestionsId" Small="true" HintId="taste-hint" />
-            @* Taste, like the dislikes (docs/plans/kids.md point 4): hot lines get a quiet note, never a colour. *@
+            @* Taste, like the dislikes (docs/features/kids.md point 4): hot lines get a quiet note, never a colour. *@
             <input type="hidden" name="mildShown" value="true" />
             @Toggle("mild", _shown.LikesMild(), T["People.Mild"], null)
         </SettingsSheet>

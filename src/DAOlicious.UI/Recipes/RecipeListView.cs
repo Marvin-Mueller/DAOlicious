@@ -247,7 +247,7 @@ public sealed partial record RecipeListView(
     /// <summary>
     /// The taste notes a list row shows: the dislikes (<see cref="Tastes"/>), then one hot note per
     /// person of the party who likes it mild when the ingest stamped a line of the recipe hot
-    /// (docs/plans/kids.md point 4). Only reads the stamp; never part of the verdict or the
+    /// (docs/features/kids.md point 4). Only reads the stamp; never part of the verdict or the
     /// "liked by everyone" filter, since a mild portion can be set aside before seasoning.
     /// </summary>
     public static IReadOnlyList<TasteNote> Notes(RecipeListItem recipe, IReadOnlyList<PersonProfile>? people) =>

@@ -36,7 +36,7 @@ public sealed record ActiveAudience(
 
     /// <summary>
     /// Portions eaten (scales the amounts): adults and guests one each, children by their age
-    /// band (docs/plans/kids.md).
+    /// band (docs/features/kids.md).
     /// </summary>
     public double Portions => PortionFactors.Default.Sum(People, Guests);
 

@@ -1,4 +1,4 @@
-"""Steps children can help with, tagged at ingest (docs/plans/kids.md point 5)."""
+"""Steps children can help with, tagged at ingest (docs/features/kids.md point 5)."""
 
 from __future__ import annotations
 

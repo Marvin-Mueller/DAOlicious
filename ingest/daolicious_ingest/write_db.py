@@ -113,7 +113,7 @@ _NULLABLE_COLUMNS: tuple[tuple[str, str], ...] = (
     # step_media_json: picture and video link per step, aligned with instructions_json
     # (docs/features/step-media.md, step_media.py); NULL = none, or an older row.
     ("step_media_json", "TEXT"),
-    # step_tags_json: tags per step (docs/plans/kids.md point 5, kids_steps.py); NULL = untagged.
+    # step_tags_json: tags per step (docs/features/kids.md point 5, kids_steps.py); NULL = untagged.
     ("step_tags_json", "TEXT"),
     # source_hash: hash of the recipe's text (title, raw lines, steps; variant_store.source_hash),
     # so the app can say an own version was made from an older text (docs/features/our-version.md
@@ -417,7 +417,7 @@ def upsert_recipe(
             # store it, and a vocabulary change re-tags old rows through the rules stamp.
             json.dumps(techniques.tag(enriched_recipe.get("instructions", [])), ensure_ascii=False),
             _json_or_null(enriched_recipe.get("step_media")),
-            # Steps children can help with (docs/plans/kids.md point 5), tagged the same way; the
+            # Steps children can help with (docs/features/kids.md point 5), tagged the same way; the
             # ingredient lines count too (raw meat, "gehackt").
             json.dumps(
                 kids_steps.tag(

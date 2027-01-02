@@ -13,19 +13,19 @@ public sealed record PersonProfile(string Id, string Name, IntoleranceSettings S
     public ListScore ListScore { get; init; }
 
     /// <summary>
-    /// Age band of the person (docs/plans/kids.md): children eat smaller portions. Only scales
+    /// Age band of the person (docs/features/kids.md): children eat smaller portions. Only scales
     /// amounts; intolerances and the verdict are the same as for adults.
     /// </summary>
     public AgeGroup AgeGroup { get; init; }
 
     /// <summary>
-    /// How much the person eats compared with others of their age (docs/plans/kids.md, amendment
+    /// How much the person eats compared with others of their age (docs/features/kids.md,
     /// "Appetite"): scales their portion on top of the age band. Only amounts, never the verdict.
     /// </summary>
     public Appetite Appetite { get; init; }
 
     /// <summary>
-    /// "Mag es mild" (docs/plans/kids.md point 4): lines stamped hot at ingest get a quiet taste note for
+    /// "Mag es mild" (docs/features/kids.md point 4): lines stamped hot at ingest get a quiet taste note for
     /// this person (<see cref="TasteRule.FindHot"/>). A taste, never part of the verdict.
     /// Null until the switch is saved: then the age band decides (<see cref="LikesMild"/>), so
     /// children stored before the switch existed are covered too.
@@ -34,7 +34,7 @@ public sealed record PersonProfile(string Id, string Name, IntoleranceSettings S
 
     public bool LikesMild() => Mild ?? MildByDefault(AgeGroup);
 
-    /// <summary>Whether a band starts with "Mag es mild" switched on when it is chosen (1 to 6 years, docs/plans/kids.md).</summary>
+    /// <summary>Whether a band starts with "Mag es mild" switched on when it is chosen (1 to 6 years, docs/features/kids.md).</summary>
     public static bool MildByDefault(AgeGroup group) => group is AgeGroup.Toddler or AgeGroup.Small;
 
     /// <summary>
@@ -95,7 +95,7 @@ public sealed record GuestVisit(string InviteId, DateOnly Day, bool Keep = false
 }
 
 /// <summary>
-/// How much a person eats compared with others of their age (docs/plans/kids.md, amendment "Appetite").
+/// How much a person eats compared with others of their age (docs/features/kids.md, "Appetite").
 /// <see cref="Normal"/> is the default; the factors are household data (<c>portion-factors.json</c>).
 /// </summary>
 public enum Appetite
@@ -111,7 +111,7 @@ public enum Appetite
 }
 
 /// <summary>
-/// Age band of a person (docs/plans/kids.md): the D-A-CH reference value bands for energy, so each band
+/// Age band of a person (docs/features/kids.md): the D-A-CH reference value bands for energy, so each band
 /// has one published guide value. <see cref="Adult"/> (13 and up) is the default.
 /// </summary>
 public enum AgeGroup

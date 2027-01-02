@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 namespace DAOlicious.Web.Tests;
 
 /// <summary>
-/// Plain language (docs/plans/display-settings.md, point 4): the device switch, the ".Plain"
+/// Plain language (docs/features/display-settings.md, point 4): the device switch, the ".Plain"
 /// lookup with fallback, and the plain set that must exist in every complete language.
 /// </summary>
 public sealed partial class PlainLanguageTests : IDisposable

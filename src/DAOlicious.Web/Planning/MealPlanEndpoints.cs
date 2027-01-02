@@ -287,7 +287,7 @@ public static class MealPlanEndpoints
     /// <summary>
     /// The party of the cooking day plus everyone eating from the batch; portions for all meals
     /// and the freezer (docs/features/meal-prep.md: one pot, substitutes for the union of the parties). Children
-    /// count part of a portion (docs/plans/kids.md), as on the recipe page.
+    /// count part of a portion (docs/features/kids.md), as on the recipe page.
     /// </summary>
     private static PlannedCooking Cooked(RecipeDetail recipe, Cooking cooking, AudienceResolver audiences)
     {
@@ -305,7 +305,7 @@ public static class MealPlanEndpoints
 
     /// <summary>
     /// Portions eaten by the parties of <paramref name="meals"/> plus the freezer portions: adults
-    /// count one, children by their age band (docs/plans/kids.md). Same count for the shopping list and the
+    /// count one, children by their age band (docs/features/kids.md). Same count for the shopping list and the
     /// "cook … portions" hint of the week.
     /// </summary>
     public static double PortionsFor(IEnumerable<PlannedMeal> meals, int freezerPortions, AudienceResolver audiences)

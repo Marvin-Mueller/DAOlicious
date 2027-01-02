@@ -6,7 +6,7 @@ namespace DAOlicious.Data;
 /// <summary>
 /// Read side of <c>recipe_image_tones</c> (data contract version 15, written only by the ingest,
 /// <c>image_tones.py</c>): one calm colour per recipe photo, so the page can tint the photo's
-/// place before the image is painted (docs/plans/look-and-feel.md, stage 49c).
+/// place before the image is painted (docs/design/README.md, "photo first").
 /// </summary>
 internal static partial class RecipeImageTones
 {

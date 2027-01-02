@@ -71,7 +71,7 @@ public sealed record PlannedMeal(
 /// <param name="People">The party of that meal.</param>
 /// <param name="Portions">
 /// Portions eaten from this cooking: the party's portions (children count part of a portion by
-/// their age band, docs/plans/kids.md) plus leftovers for later days and the freezer (<see cref="CookOnce"/>);
+/// their age band, docs/features/kids.md) plus leftovers for later days and the freezer (<see cref="CookOnce"/>);
 /// null means one per person.
 /// </param>
 /// <param name="Meals">

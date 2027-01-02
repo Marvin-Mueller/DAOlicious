@@ -51,6 +51,7 @@ data/shopping-prices.json
 data/recipe-extras.json
 data/groups.json
 data/area-use.json
+data/feature-areas.json
 data/accounts.json*
 data/food-diary.json
 data/recipe-photos/

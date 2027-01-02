@@ -29,6 +29,7 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 - [knowledge-articles.md](knowledge-articles.md): articles with sources, linked from the reasons
 - [course-paths.md](course-paths.md): cooking course paths, progress from "Tolerated?"
 - [rating.md](rating.md): stars per person, never part of the traffic light
+- [kids.md](kids.md): children's portions, "Mag es mild", steps children can help with, appetite
 - [learned-taste.md](learned-taste.md): what each person probably likes, learned from stars, repeats and votes; only orders
 
 **Recipes and cooking**
@@ -92,5 +93,7 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 **App**
 - [redesign.md](redesign.md): the "cookbook under glass" look: two layers, neutral buttons, motion, deliberate deviations from the prototype
 - [start-page.md](start-page.md): start page "Today", four tabs, where every feature goes
+- [settings.md](settings.md): one pattern for every setting, rows and sheets
+- [display-settings.md](display-settings.md): text size, plain language, reading aloud
 - [feature-areas.md](feature-areas.md): switching whole areas off
 - [usage-counters.md](usage-counters.md): which pages and actions are used, for merging or hiding features
