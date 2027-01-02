@@ -69,7 +69,7 @@ public sealed class PythonRecipeImporterTests
     }
 
     // -----------------------------------------------------------------------
-    // Argument list — RecipeImportHelper.BuildImportArgumentList
+    // Argument list — PythonRecipeImporter.BuildArgumentList
     // -----------------------------------------------------------------------
 
     [Fact]
@@ -79,7 +79,7 @@ public sealed class PythonRecipeImporterTests
         const string url = "https://www.chefkoch.de/rezepte/123/foo.html";
         const string dbPath = "/data/recipes.db";
 
-        var args = RecipeImportHelper.BuildImportArgumentList(module, url, dbPath);
+        var args = PythonRecipeImporter.BuildArgumentList(module, url, dbPath);
 
         Assert.Equal(["-m", module, url, "--db", dbPath, "--translate-later"], args);
     }
@@ -89,7 +89,7 @@ public sealed class PythonRecipeImporterTests
     {
         // Defense: ensure URL never bleeds into the -m or module argument.
         const string url = "https://www.chefkoch.de/rezepte/99/; rm -rf /";
-        var args = RecipeImportHelper.BuildImportArgumentList(
+        var args = PythonRecipeImporter.BuildArgumentList(
             "daolicious_ingest.import_recipes", url, "/tmp/test.db");
 
         Assert.Equal("-m", args[0]);
@@ -102,7 +102,7 @@ public sealed class PythonRecipeImporterTests
     public void BuildArgumentList_DbPathIsFifthElement()
     {
         const string dbPath = "/var/data/recipes.db";
-        var args = RecipeImportHelper.BuildImportArgumentList(
+        var args = PythonRecipeImporter.BuildArgumentList(
             "daolicious_ingest.import_recipes",
             "https://www.chefkoch.de/rezepte/1/x",
             dbPath);

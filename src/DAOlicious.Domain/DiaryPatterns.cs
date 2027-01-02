@@ -30,11 +30,7 @@ public sealed record DiaryHint(string? Food, FoodLoads Load, int WithComplaints,
 /// <param name="LeftOut">Meals not counted because their day was marked (<see cref="DiaryDays"/>).</param>
 /// <param name="LeftOutDays">The marked days those meals fell on or were followed on.</param>
 public sealed record DiaryPatternResult(
-    int Meals, int MealsWithComplaints, bool Enough, IReadOnlyList<DiaryHint> Suspects, IReadOnlyList<DiaryHint> Fine, int LeftOut = 0, int LeftOutDays = 0)
-{
-    /// <summary>Share of all meals followed by complaints.</summary>
-    public double BaseRate => Meals == 0 ? 0 : (double)MealsWithComplaints / Meals;
-}
+    int Meals, int MealsWithComplaints, bool Enough, IReadOnlyList<DiaryHint> Suspects, IReadOnlyList<DiaryHint> Fine, int LeftOut = 0, int LeftOutDays = 0);
 
 /// <summary>
 /// Pattern hints of the food diary (ADR 0025): pure, deterministic counting of logged meals

@@ -378,7 +378,7 @@ public class UnknownDishesTests
     [InlineData("Kalbs-Cordon-bleu")]
     public void CordonBleu_UnderATitleWithASpecies_MayStillHoldPork(string title)
     {
-        var profile = Kb.ForTitle(title)!.LookupProfile("cordon bleu", "2 Cordon bleu")!;
+        var profile = Kb.ForRecipe(title, null)!.LookupProfile("cordon bleu", "2 Cordon bleu")!;
         Assert.True(profile.MayContain.HasFlag(FoodTraits.Pork));
         Assert.True(profile.MayContain.HasFlag(FoodTraits.MammalMeat));
     }

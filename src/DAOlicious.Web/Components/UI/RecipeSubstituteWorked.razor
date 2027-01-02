@@ -12,7 +12,7 @@
     @* The first row carries the anchor the answer redirects to. *@
     <li id="@(i == 0 ? SubstituteWorked.Anchor : null)" class="tried__row tried__row--swap">
         <div class="tried__who">
-            <strong class="tried__name">@label</strong>
+            <strong>@label</strong>
             @if (row.Answer is { } answer)
             {
                 <span class="tried__state @(answer.Worked ? "tried__state--ok" : "tried__state--no")">

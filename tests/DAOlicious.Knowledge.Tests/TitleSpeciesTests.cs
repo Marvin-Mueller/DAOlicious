@@ -69,7 +69,7 @@ public class TitleSpeciesTests
         var plain = Kb.LookupProfile("brustfilet", "400 g Brustfilet")!;
         Assert.True(plain.MayContain.HasFlag(FoodTraits.MammalMeat));
 
-        var titled = Kb.ForTitle("Hähnchen-Curry")!;
+        var titled = Kb.ForRecipe("Hähnchen-Curry", null)!;
         var profile = titled.LookupProfile("brustfilet", "400 g Brustfilet")!;
         Assert.Equal(FoodTraits.None, profile.MayContain & MeatKinds.All);
         Assert.True(profile.Contains.HasFlag(FoodTraits.Meat));
@@ -80,7 +80,7 @@ public class TitleSpeciesTests
     [Fact]
     public void BeefTitle_MinceIsMammalMeatButNoPork()
     {
-        var profile = Kb.ForTitle("Rinds-Hackbraten")!.LookupProfile("hackfleisch", "500 g Hackfleisch")!;
+        var profile = Kb.ForRecipe("Rinds-Hackbraten", null)!.LookupProfile("hackfleisch", "500 g Hackfleisch")!;
         Assert.True(profile.Contains.HasFlag(FoodTraits.MammalMeat));
         Assert.False((profile.Contains | profile.MayContain).HasFlag(FoodTraits.Pork));
     }
@@ -88,21 +88,21 @@ public class TitleSpeciesTests
     [Fact]
     public void PorkTitle_CutIsPork()
     {
-        var profile = Kb.ForTitle("Schweinsbraten")!.LookupProfile("schnitzel", "4 Schnitzel")!;
+        var profile = Kb.ForRecipe("Schweinsbraten", null)!.LookupProfile("schnitzel", "4 Schnitzel")!;
         Assert.True(profile.Contains.HasFlag(FoodTraits.Pork));
     }
 
     [Fact]
     public void TitledKnowledge_LeavesOtherLinesAlone()
     {
-        var titled = Kb.ForTitle("Hähnchen-Curry")!;
+        var titled = Kb.ForRecipe("Hähnchen-Curry", null)!;
         Assert.Equal(Kb.LookupProfile("wurst", "200 g Wurst"), titled.LookupProfile("wurst", "200 g Wurst"));
         Assert.Equal(Kb.GapOf("tomate", "2 Tomaten"), titled.GapOf("tomate", "2 Tomaten"));
     }
 
     [Fact]
     public void TitleWithoutSpecies_HasNoTitledKnowledge() =>
-        Assert.Null(Kb.ForTitle("Spaghetti Bolognese"));
+        Assert.Null(Kb.ForRecipe("Spaghetti Bolognese", null));
 
     [Theory]
     [InlineData("Curry mit Reis", new[] { "Hauptspeise", "Geflügel" }, FoodTraits.None)]

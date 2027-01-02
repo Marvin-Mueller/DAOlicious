@@ -33,8 +33,7 @@ them.
    extension token and sign-out on your page; on someone else's page whether they sign in
    themselves (remove it there) or an invitation just for them. An invitation from a
    person page carries that person (`Invitation.ForProfileId`), so the new account becomes
-   them without a "that's me" step. The old address `/profile/access` forwards to your own
-   person.
+   them without a "that's me" step.
 6. **One household**: all accounts see the same data as today and are equal. An account
    will refer to a person in `profiles.json` (plan, stage 3). Several households are
    explicitly not part of this ADR.

@@ -32,7 +32,7 @@
             @foreach (var (dish, estimate, shown) in _estimates)
             {
                 <li class="row menu-dish">
-                    <details class="menu-dish__why">
+                    <details>
                         <summary class="menu-dish__head">
                             <span class="menu-dish__name" lang="@menu.Language">@dish.Name</span>
                             <span class="verdict verdict--@(estimate.Answer == DishAnswer.ProbablyNot ? "stop" : "warn")">
@@ -41,7 +41,7 @@
                             <span class="menu-dish__line hint">@DishWhy.Line(estimate, T)</span>
                             @foreach (var last in LastTimes(dish))
                             {
-                                <span class="menu-dish__line hint menu-dish__last">@(last.Tolerated ? T["Restaurants.LastTime.Ok", last.Person.Name] : T["Restaurants.LastTime.No", last.Person.Name])</span>
+                                <span class="menu-dish__line hint">@(last.Tolerated ? T["Restaurants.LastTime.Ok", last.Person.Name] : T["Restaurants.LastTime.No", last.Person.Name])</span>
                             }
                         </summary>
                         <div class="menu-dish__more">

@@ -6,7 +6,7 @@
 <section class="shop-product" aria-labelledby="shop-product-title">
     <h3 id="shop-product-title" class="shop-move__label">@T["Shopping.Item.Product"]</h3>
     <p class="hint" id="shop-product-hint">@T["Shopping.Item.ProductHint"]</p>
-    <form method="post" data-enhance data-close-sheet action="@ShoppingEndpoints.ProductPath" class="form shop-product__form">
+    <form method="post" data-enhance data-close-sheet action="@ShoppingEndpoints.ProductPath" class="form">
         <AntiforgeryToken />
         <input type="hidden" name="name" value="" data-move-name-field />
         <div class="field">

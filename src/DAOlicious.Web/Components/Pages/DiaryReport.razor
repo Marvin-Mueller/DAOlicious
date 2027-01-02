@@ -92,11 +92,11 @@
     @if (DiaryDays.Counts(DiaryDays.Marked(_entries, Audiences.LocalDate)) is { Count: > 0 } marked)
     {
         @* Day marks (docs/features/day-marks.md): shown, not interpreted. *@
-        <p class="diary-report__marks">@T["Diary.Report.Marks", string.Join(", ", marked.Select(m => $"{DiaryText.Factor(m.Factor, T)} {m.Days}"))]</p>
+        <p>@T["Diary.Report.Marks", string.Join(", ", marked.Select(m => $"{DiaryText.Factor(m.Factor, T)} {m.Days}"))]</p>
     }
     @if (_byKind.Count > 0)
     {
-        <ul class="diary-hints__list diary-report__kinds">
+        <ul class="diary-hints__list">
             @foreach (var (kind, count, strong) in _byKind)
             {
                 <li class="diary-hint">

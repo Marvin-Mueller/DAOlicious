@@ -99,18 +99,6 @@ public static partial class RecipeImportHelper
         PythonRecipeImporter.ValidateUrl(recipeAddress);
 
     /// <summary>
-    /// Builds the <c>ArgumentList</c> entries for a single-recipe import subprocess.
-    ///
-    /// Order: <c>-m</c>, <paramref name="module"/>,
-    ///        <paramref name="url"/>, <c>--db</c>, <paramref name="dbPath"/>.
-    ///
-    /// Each entry is a discrete argument — no shell interpolation occurs.
-    /// </summary>
-    public static IReadOnlyList<string> BuildImportArgumentList(
-        string module, string url, string dbPath) =>
-        PythonRecipeImporter.BuildArgumentList(module, url, dbPath);
-
-    /// <summary>
     /// Parses a Python CLI stdout block for the structured summary line and
     /// returns a localized display text for the web UI.
     ///

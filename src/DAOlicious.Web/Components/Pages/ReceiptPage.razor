@@ -107,7 +107,7 @@ else if (_reading is { } reading && (_slipOnly || (reading.Lines.Count > 0 && _i
         }
         @if (_slipOnly)
         {
-            <p class="slip__total">@Money(reading.Total)</p>
+            <p>@Money(reading.Total)</p>
         }
         else
         {
@@ -226,7 +226,7 @@ else
     @* The photo or PDF is the usual way; pasting the text folds away, open again after a try. *@
     <details class="group group--add" open="@(_reading is not null)">
         <summary class="group__summary"><Icon Name="text" />@T["Draft.Text"]</summary>
-        <form method="post" data-enhance @formname="receipt-read" @onsubmit="Read" class="form receipt-paste">
+        <form method="post" data-enhance @formname="receipt-read" @onsubmit="Read" class="form">
             <AntiforgeryToken />
             <div class="field">
                 <label for="receipt-text" class="field__label">@T["Receipt.Text"]</label>

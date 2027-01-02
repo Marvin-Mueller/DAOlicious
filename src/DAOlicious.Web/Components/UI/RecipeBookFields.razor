@@ -32,7 +32,7 @@
             <label for="book-author" class="field__label">@T["Book.Author"]</label>
             <input id="book-author" name="@($"{Prefix}BookAuthor")" value="@Form?.BookAuthor" class="input" maxlength="@BookReference.MaxLength" />
         </div>
-        <div class="field recipe-book__page">
+        <div class="field">
             <label for="book-page" class="field__label">@T["Book.PageLabel"]</label>
             <input id="book-page" name="@($"{Prefix}BookPage")" value="@Form?.BookPage" class="input" maxlength="@BookReference.MaxPageLength" />
         </div>

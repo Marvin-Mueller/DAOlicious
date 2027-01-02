@@ -3,11 +3,7 @@ namespace DAOlicious.Data;
 /// <summary>A meal that is cooked, together with the later meals it also feeds.</summary>
 /// <param name="Meal">The meal cooked on its day.</param>
 /// <param name="Leftovers">Later meals cooked in it (may lie outside the shown range).</param>
-public sealed record Cooking(PlannedMeal Meal, IReadOnlyList<PlannedMeal> Leftovers)
-{
-    /// <summary>Whether more is cooked than this meal's own party eats: later meals or freezer portions.</summary>
-    public bool IsBatch => Leftovers.Count > 0 || Meal.FreezerPortions > 0;
-}
+public sealed record Cooking(PlannedMeal Meal, IReadOnlyList<PlannedMeal> Leftovers);
 
 /// <summary>
 /// "Cook once, eat several times" in the week plan (docs/features/meal-prep.md): a meal cooked in an earlier meal

@@ -23,7 +23,7 @@
             @foreach (var link in _mine)
             {
                 <li>
-                    <span class="swap-sheet__name">
+                    <span>
                         @Capital(link.CanonicalName)
                         @if (Homemade.Uses(link.CanonicalName) is > 0 and var uses)
                         {

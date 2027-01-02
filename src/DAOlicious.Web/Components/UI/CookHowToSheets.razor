@@ -7,7 +7,7 @@
 {
     var text = ArticleCatalog.Text(article, T.Language);
     var id = StepHowTos.SheetId(article.Id);
-    <div id="@id" popover class="sheet howto-sheet" aria-labelledby="@($"{id}-title")">
+    <div id="@id" popover class="sheet" aria-labelledby="@($"{id}-title")">
         <div class="sheet__head">
             <h2 id="@($"{id}-title")" class="sheet__title">@text.Title</h2>
             <button type="button" class="btn btn--quiet" popovertarget="@id" popovertargetaction="hide">@T["Common.Done"]</button>

@@ -2,7 +2,7 @@
 @* Times of a recipe form and, for a new recipe, its servings (edit page, draft check page).
    Only the fields: the page owns the form, reads them back and checks the ranges
    (RecipeFormNumbers). Empty fields stay "unknown". *@
-<fieldset class="field edit-times" aria-describedby="edit-times-hint">
+<fieldset class="field" aria-describedby="edit-times-hint">
     <legend class="field__label">@T["Recipe.Times"]</legend>
     <div class="edit-times__row">
         <TimeInput Name="@($"{Prefix}Prep")" Label="@T["Recipe.Time.Prep"]" Value="@Prep" />
@@ -14,7 +14,7 @@
 
 @if (ShowServings)
 {
-    <div class="field recipe-servings">
+    <div class="field">
         <label for="recipe-servings" class="field__label">@T["Portions.Label"]</label>
         <input id="recipe-servings" name="@($"{Prefix}Servings")" value="@Servings" class="input recipe-servings__input"
                type="number" inputmode="numeric" min="1" max="@Portions.MaxServings" aria-describedby="recipe-servings-hint" />

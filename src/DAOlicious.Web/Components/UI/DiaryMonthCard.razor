@@ -57,7 +57,7 @@
                     }
                     @if (month.Marks.Count > 0)
                     {
-                        <p class="month-card__marks">@T["Diary.Report.Marks", string.Join(", ", month.Marks.Select(m => $"{DiaryText.Factor(m.Factor, T)} {m.Days.ToString(T.Language.Culture)}"))]</p>
+                        <p>@T["Diary.Report.Marks", string.Join(", ", month.Marks.Select(m => $"{DiaryText.Factor(m.Factor, T)} {m.Days.ToString(T.Language.Culture)}"))]</p>
                     }
                 </div>
             }
@@ -68,7 +68,7 @@
             <div class="month-card__actions">
                 <button type="button" class="btn btn--secondary" popovertarget="month-share"><Icon Name="share" />@T["Diary.Month.Share"]</button>
             </div>
-            <div id="month-card-image" class="month-card__image" hidden>
+            <div id="month-card-image" hidden>
                 <h2>@T["Diary.Month.Image.Title", Person.Name, _name]</h2>
                 @if (ShareLine(month.Share) is { Length: > 0 } line)
                 {
