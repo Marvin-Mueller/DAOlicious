@@ -191,27 +191,30 @@
     // js/pages/scan-worker.js as a function that looks at a picture and returns what is in it. Handing over
     // the camera's own frame costs the page nothing, a copy a little; where neither arrives, the page draws
     // the picture itself. Each way is tried once per picture, and for the camera the one that worked stays.
+    // `end` lets go of the worker; one that failed is not used again.
+    const workerFile = document.querySelector('[data-scan-worker]').dataset.scanWorker; // belongs to this version of the script
     window.dao.pictureWorker = () => {
-        const worker = new Worker('/js/pages/scan-worker.js');
+        const worker = new Worker(workerFile);
         const waiting = new Map();
         let last = 0;
         let broken = false;
         let context = null;
+        const end = () => {
+            broken = true;
+            worker.terminate();
+            waiting.forEach(answer => answer({ failed: true }));
+            waiting.clear();
+        };
         worker.onmessage = ({ data }) => {
             waiting.get(data.id)?.(data);
             waiting.delete(data.id);
         };
-        // The file did not load.
-        worker.onerror = () => {
-            broken = true;
-            waiting.forEach(answer => answer({ failed: true }));
-            waiting.clear();
-        };
+        worker.onerror = end; // the file did not load
         const send = (message, handedOver = []) => new Promise(resolve => {
             if (broken) { resolve({ failed: true }); return; }
             const id = ++last;
-            waiting.set(id, resolve);
             worker.postMessage({ ...message, id }, handedOver);
+            waiting.set(id, resolve);
         });
         const frameOf = video => {
             const frame = new VideoFrame(video);
@@ -228,20 +231,30 @@
         const ways = [frameOf, source => createImageBitmap(source), draw];
         const drawn = ways.length - 1;
         const firstWay = video => !('OffscreenCanvas' in window) ? drawn : video && 'VideoFrame' in window ? 0 : 1;
+        // A picture that stays here is closed here: open frames hold the camera's memory.
+        const handOver = async (way, task, source, wish) => {
+            let picture = null;
+            try {
+                picture = await ways[way](source, wish);
+                return picture ? await send({ ...wish, task, picture }, [picture.data?.buffer ?? picture]) : { unseen: true };
+            } catch {
+                return { unseen: true };
+            } finally {
+                picture?.close?.(); // of no effect on one that was handed over
+            }
+        };
         let cameraWay = firstWay(true);
-        return async (task, source, wish) => {
+        const ask = async (task, source, wish) => {
             const isCamera = source instanceof HTMLVideoElement;
             let said = source ? { unseen: true } : await send({ task });
             for (let way = isCamera ? cameraWay : firstWay(false); said.unseen && way <= drawn; way++) {
-                let picture = null;
-                try { picture = await ways[way](source, wish); } catch { /* the next way */ }
-                if (!picture) continue;
-                said = await send({ ...wish, task, picture }, [way === drawn ? picture.data.buffer : picture]);
-                if (isCamera && !said.unseen) cameraWay = way;
+                said = await handOver(way, task, source, wish);
+                if (isCamera && said.answer && !said.empty) cameraWay = way;
             }
             if (!said.answer) throw new Error(`scan-worker: ${task}`);
             return said.answer;
         };
+        return { ask, end };
     };
 
     // One function that returns [{ text, upce, qr, area }] for the current video frame; QR codes only when asked for.
@@ -262,14 +275,14 @@
                 }
             } catch { /* fall back to the reader below */ }
         }
-        const look = window.dao.pictureWorker();
-        await look('load');
+        const reader = window.dao.pictureWorker();
+        try { await reader.ask('load'); } catch (error) { reader.end(); throw error; }
         return async (source, links) => {
             const [fullW, fullH] = [source.videoWidth ?? source.width, source.videoHeight ?? source.height];
-            if (!fullW || !fullH) return [];
+            if (!fullW || !fullH || source.readyState < 2) return []; // a size, but no picture yet
             const scale = Math.min(1, maxReadSide / Math.max(fullW, fullH));
             const [width, height] = [Math.round(fullW * scale), Math.round(fullH * scale)];
-            const found = await look('codes', source, { cut: { x: 0, y: 0, width: fullW, height: fullH }, width, height, links });
+            const found = await reader.ask('codes', source, { cut: { x: 0, y: 0, width: fullW, height: fullH }, width, height, links });
             return found.map(({ points, ...code }) => ({ ...code, area: areaOf(points, width, height) }));
         };
     };

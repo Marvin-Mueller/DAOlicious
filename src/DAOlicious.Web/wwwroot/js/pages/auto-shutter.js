@@ -79,7 +79,8 @@
         const now = performance.now();
         // Full screen, the controls cover the lower end: the middle is looked at, in the shape the check was set on.
         const seen = await window.dao.lookAt(at.video, Math.max(3 / 4, at.view.clientWidth / at.view.clientHeight));
-        if (!seen || mine !== round) return;
+        if (mine !== round) return;
+        if (!seen) { before = null; letGo(); return; }
         // Closed, covered or answered while the picture was looked at.
         if (viewNow()?.view !== at.view || isBusy()) { before = null; letGo(); return; }
         const apart = window.dao.lookDiffers;

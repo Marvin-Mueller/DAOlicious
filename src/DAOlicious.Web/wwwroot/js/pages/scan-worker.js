@@ -3,7 +3,7 @@
 // (`dao.pictureWorker`), once for codes and once for writing, so that neither waits for the other.
 //  in:  { id, task: 'load' }, or { id, task: 'codes' | 'writing', picture, cut, width, height, ... }; the
 //       picture is a VideoFrame or ImageBitmap to be cut and drawn in that size, or the ImageData already drawn
-//  out: { id, answer }, { id, unseen: true } for a picture that arrived empty or cannot be drawn, { id, failed: true }
+//  out: { id, answer, empty? } (empty: drawn by the page, and still nothing in it), { id, unseen: true } for a picture that arrived empty or cannot be drawn, { id, failed: true }
 (() => {
     let canvas = null;
     let context = null;
@@ -22,7 +22,7 @@
     const isBlank = ({ data }) => data[3] === 0 && data[data.length - 1] === 0;
 
     const see = data => {
-        if (data.picture instanceof ImageData) return data.picture;
+        if (data.picture instanceof ImageData) return data.picture; // the last way there is: taken as it is
         try {
             const pixels = pixelsOf(data);
             return isBlank(pixels) ? null : pixels;
@@ -198,7 +198,7 @@
             }
             const pixels = see(data);
             if (!pixels) self.postMessage({ id, unseen: true });
-            else self.postMessage({ id, answer: await (task === 'codes' ? codesIn : writingIn)(pixels, data) });
+            else self.postMessage({ id, empty: isBlank(pixels), answer: await (task === 'codes' ? codesIn : writingIn)(pixels, data) });
         } catch {
             self.postMessage({ id, failed: true });
         }

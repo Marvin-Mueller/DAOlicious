@@ -88,7 +88,7 @@ export const withQrCode = (page: Page, text: string) => page.addInitScript(link 
   });
 }, text);
 
-/** The reader of codes in /lib/barcode/ does not start, and the browser has none of its own. */
+/** Nothing looks at the running picture: neither a reader of codes nor the look for writing starts. */
 export const withoutBarcodeReader = (page: Page) => page.addInitScript(() => {
   Reflect.deleteProperty(window, 'BarcodeDetector');
   Object.assign(window, { Worker: class { constructor() { throw new Error('reader blocked'); } } });

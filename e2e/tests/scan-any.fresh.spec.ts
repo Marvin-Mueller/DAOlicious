@@ -212,7 +212,7 @@ for (const missing of [[], ['VideoFrame'], ['VideoFrame', 'OffscreenCanvas']]) {
     await expect(page.locator('[data-scan-view][data-state="live"]')).toBeVisible();
     await page.evaluate(() => { window.cameraShows = window.drawBarcode('2000000000015'); });
     await expect(page.locator('[data-keep-now]').getByRole('heading', { name: 'Tomatensauce Demo' })).toBeVisible({ timeout: 15_000 });
-    expect(page.workers().filter(w => w.url().endsWith('/js/pages/scan-worker.js')).length).toBeGreaterThan(0);
+    expect(page.workers().filter(w => /\/js\/pages\/scan-worker\.\w+\.js$/.test(w.url())).length).toBeGreaterThan(0);
     expect(await page.evaluate(() => 'ZXingWASM' in window)).toBe(false);
   });
 }
