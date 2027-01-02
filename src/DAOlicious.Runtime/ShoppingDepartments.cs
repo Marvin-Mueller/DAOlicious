@@ -10,6 +10,9 @@ public static class ShoppingDepartments
     /// <summary>Key for own entries, unknown ingredients and entries added before departments existed.</summary>
     public const string Other = "other";
 
+    /// <summary>Meat, fish and seafood.</summary>
+    public const string MeatAndFish = "meat-fish";
+
     /// <summary>Form value of "no department picked": the server guesses one from the name.</summary>
     public const string Automatic = "";
 
@@ -19,7 +22,7 @@ public static class ShoppingDepartments
     /// they stay cold. Same list as <c>order</c> in departments.json.
     /// </summary>
     public static IReadOnlyList<string> Order { get; } =
-        ["produce", "bakery", "pantry", "spices", "drinks", "meat-fish", "dairy", "chilled", "frozen", Other];
+        ["produce", "bakery", "pantry", "spices", "drinks", MeatAndFish, "dairy", "chilled", "frozen", Other];
 
     /// <summary>A known key as it is, anything else (null, empty, unknown) as <see cref="Other"/>.</summary>
     public static string Normalize(string? key) =>

@@ -52,7 +52,6 @@ public sealed record FoodWords(IReadOnlyList<string> Words, IReadOnlyList<string
 public sealed record StockFoods(
     DateOnly Checked, IReadOnlyDictionary<string, Uri> Sources, IReadOnlyList<StockFood> Foods, FoodWords Fresh)
 {
-    private const string MeatAndFish = "meat-fish";
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
     private static readonly Lazy<StockFoods> Embedded = new(Load);
 
@@ -65,9 +64,12 @@ public sealed record StockFoods(
     /// <summary>Fresh meat, fish or seafood, neither cured nor cooked nor bought frozen.</summary>
     /// <param name="name">The line's name.</param>
     /// <param name="department">Its store department; one without is known by its name.</param>
-    public bool IsFreshMeatOrFish(string name, string? department) =>
-        department == MeatAndFish ? !Fresh.RuledOut(name)
-        : ShoppingDepartments.Normalize(department) == ShoppingDepartments.Other && Fresh.Hold(name);
+    public bool IsFreshMeatOrFish(string name, string? department) => ShoppingDepartments.Normalize(department) switch
+    {
+        ShoppingDepartments.MeatAndFish => !Fresh.RuledOut(name),
+        ShoppingDepartments.Other => Fresh.Hold(name),
+        _ => false,
+    };
 
     private static StockFoods Load()
     {

@@ -570,6 +570,10 @@ test('Shopping abroad: what is bought every week and keeps long is suggested in 
 test('Shopping abroad: what the trip saves, and the way there counts only by car', async ({ page }) => {
   const swiss = 'Testladen Zürich';
   const items = ['Testseife', 'Testkerzen'];
+  // Lines other specs left behind have no price, and the trip is only judged when half of the list has one.
+  const list = join(process.env.E2E_FRESH_DATA!, 'shopping-list.json');
+  const before = await readFile(list, 'utf8').catch(() => '[]');
+  await writeFile(list, '[]');
   await addShop(page, shop, 'Beispielplatz 1, 78462 Konstanz', 47.66, 9.17);
   await addShop(page, swiss, 'Beispielweg 2, 8000 Zürich', 47.38, 8.54);
   await page.goto('/shopping');
@@ -613,4 +617,5 @@ test('Shopping abroad: what the trip saves, and the way there counts only by car
   await afterPost(page, () => page.getByRole('button', { name: 'Ohne Markt' }).click());
   await removeShop(page, swiss);
   await removeShop(page, shop);
+  await writeFile(list, before);
 });
