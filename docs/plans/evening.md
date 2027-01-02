@@ -51,7 +51,7 @@ diary sentence: same sentence, same result, no model, no network.
   people). A name of a person the household already keeps as a visitor seats that person with
   the settings stored for them; they are not asked again. No number: unknown, nothing is assumed.
 - **Name:** the occasion word as typed ("Geburtstag"), else the text's own word for the visit
-  ("Besuch").
+  ("Gäste", the glossary word).
 - The card says what was read in one line of values (day, time, guests) and has one button.
 
 ### Doing it (`POST /evening`)

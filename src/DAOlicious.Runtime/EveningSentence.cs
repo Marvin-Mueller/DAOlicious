@@ -288,12 +288,12 @@ public static class EveningSentence
                 unit++;
             }
 
-            var after = words.MinutesAfter.Select(m => (Minutes: m.Key, Length: tokens.LengthAt(i + 1 + unit, m.Value))).FirstOrDefault(m => m.Length > 0);
+            var (afterMinutes, afterLength) = words.MinutesAfter.Select(m => (Minutes: m.Key, Length: tokens.LengthAt(i + 1 + unit, m.Value))).FirstOrDefault(m => m.Length > 0);
             var shift = 0;
-            if (parts.Length == 1 && minute == 0 && (past || after.Length > 0))
+            if (parts.Length == 1 && minute == 0 && (past || afterLength > 0))
             {
-                shift = past ? before.Key : after.Minutes;
-                unit += after.Length;
+                shift = past ? before.Key : afterMinutes;
+                unit += afterLength;
             }
 
             var start = lead + 1 - at;

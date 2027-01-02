@@ -10,7 +10,7 @@ namespace DAOlicious.Web.Tests;
 /// </summary>
 public sealed partial class EveningExamplesTests
 {
-    // A Monday, so "Saturday" lies ahead.
+    /// <summary>A Monday, so "Saturday" lies ahead.</summary>
     private static readonly DateTime Now = new(2027, 1, 4, 10, 0, 0);
 
     [GeneratedRegex("[„“«]([^„“”«»]+)[“”»]")]
@@ -19,7 +19,7 @@ public sealed partial class EveningExamplesTests
     private static EveningReading? Read(string sentence, UiLanguage language) =>
         EveningSentence.Read(sentence, language.BaseLanguage, Now, []);
 
-    // The name of the row ("Guests are coming") is quoted too and is a sentence of its own, without a day.
+    /// <summary>The name of the row ("Guests are coming") is quoted too and is a sentence of its own, without a day.</summary>
     private static List<EveningReading> Examples(string text, UiLanguage language) =>
         [.. Quoted().Matches(text).Select(m => Read(m.Groups[1].Value, language)).OfType<EveningReading>().Where(r => r.DaySaid)];
 

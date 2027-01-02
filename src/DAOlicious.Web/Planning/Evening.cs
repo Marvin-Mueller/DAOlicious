@@ -154,7 +154,7 @@ public sealed class Evening(
         // Said again with another number: the dishes of this meal already on the list get the new amounts.
         var batch = EveningRefit.Batch(day);
         var listed = list.GetAll().Where(e => e.Batch == batch).Select(e => e.RecipeId).ToHashSet();
-        List<string> again = [.. plan.GetAll().Where(m => m.Day == day && m.Meal == meal && m.RecipeId is { } id && listed.Contains(id)).Select(m => m.RecipeId!)];
+        List<string> again = [.. plan.GetAll().Where(m => m.Day == day && m.Meal == meal && listed.Contains(m.RecipeId)).Select(m => m.RecipeId)];
         if (planned.Count + again.Count > 0)
         {
             _ = EveningRefit.ToList([.. planned.Union(again)], day, today, language, plan, recipes, extras, list, audiences);
