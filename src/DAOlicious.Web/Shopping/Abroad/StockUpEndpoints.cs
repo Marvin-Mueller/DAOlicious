@@ -5,7 +5,7 @@ namespace DAOlicious.Web.Shopping.Abroad;
 
 /// <summary>
 /// What is worth buying ahead on the household's trip, for the page and the post that takes it
-/// (docs/plans/shopping-abroad.md, stage 4).
+/// (docs/features/shopping-abroad.md, stage 4).
 /// </summary>
 public sealed class StockUpView(
     ShoppingListStore list, MarketStore markets, BuyingHabitStore habits, PantryStore pantry, Currencies.PriceBook prices, BorderView border, AudienceResolver audiences)

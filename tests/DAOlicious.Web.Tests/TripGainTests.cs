@@ -5,7 +5,7 @@ using DAOlicious.Web.Shopping.Currencies;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Whether the trip pays off: cheaper goods against customs and the way (docs/plans/shopping-abroad.md, stage 5).</summary>
+/// <summary>Whether the trip pays off: cheaper goods against customs and the way (docs/features/shopping-abroad.md, stage 5).</summary>
 public sealed class TripGainTests
 {
     private static readonly Market German = new("de", "edeka", "Edeka Demo", "79761 Waldshut", "", 47.62, 8.21, null);

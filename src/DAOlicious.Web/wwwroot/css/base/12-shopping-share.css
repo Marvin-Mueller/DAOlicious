@@ -22,6 +22,8 @@
 .shop-recipes .section__title { font: var(--type-subhead); }
 /* Department headings on the list (ADR 0024): small serif headings, like the prototype's. */
 .shop-group + .shop-group { margin-top: var(--space-5); }
+.shop-group__head { display: flex; gap: var(--space-3); align-items: baseline; justify-content: space-between; }
+.shop-group__head:empty { display: none; }
 .shop-group__title {
     font: var(--type-headline);
     font-family: var(--font-display);

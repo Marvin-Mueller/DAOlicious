@@ -3,7 +3,7 @@ using DAOlicious.Data;
 namespace DAOlicious.Web.Shopping.Abroad;
 
 /// <summary>
-/// Whether a trip across the border pays off (docs/plans/shopping-abroad.md, stage 5): what the goods cost less than
+/// Whether a trip across the border pays off (docs/features/shopping-abroad.md, stage 5): what the goods cost less than
 /// the household last paid for them at home, against customs and the way there. From its own prices only, in
 /// its own currency. Pure, no I/O.
 /// </summary>

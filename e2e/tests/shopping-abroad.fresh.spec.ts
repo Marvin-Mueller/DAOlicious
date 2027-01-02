@@ -619,3 +619,45 @@ test('Shopping abroad: what the trip saves, and the way there counts only by car
   await removeShop(page, shop);
   await writeFile(list, before);
 });
+
+test('Where a kind of food is mostly cheaper stands beside its heading, and a tap shows what it comes from', async ({ page }) => {
+  const [here, there] = ['Testladen Dorf', 'Testladen Quartier'];
+  const known = ['Testlauch', 'Testfenchel', 'Testkarotten'];
+  const data = process.env.E2E_FRESH_DATA!;
+  const files = ['shopping-list.json', 'shopping-prices.json', 'shopping-aisles.json'].map(name => join(data, name));
+  const before = await Promise.all(files.map(file => readFile(file, 'utf8').catch(() => '[]')));
+  const [list, prices, aisles] = files;
+  const at = new Date().toISOString();
+  await writeFile(list, '[]');
+  await writeFile(aisles, JSON.stringify([...known, 'Testspinat'].map(name => ({ item: name.toUpperCase(), department: 'produce', at }))));
+  await writeFile(prices, JSON.stringify(known.flatMap((name, i) => [[here, 4], [there, 3 - i / 2]].map(([market, amount]) =>
+    ({ item: name.toUpperCase(), name, amount, market, at, currency: 'CHF' })))));
+  await addShop(page, here, 'Beispielweg 1, 8000 Zürich', 47.38, 8.54);
+  await addShop(page, there, 'Beispielweg 2, 8001 Zürich', 47.37, 8.54);
+  await page.goto('/shopping');
+  await addOwnLine(page, 'Testlauch');
+  await pickMarket(page, new RegExp(`einkaufen \\(${here}\\)`));
+
+  // The leek has both prices and an arrow of its own; only the spinach nobody compared needs the hint.
+  const hint = page.getByTestId('shop-kind');
+  await expect(hint).toHaveCount(0);
+  await addOwnLine(page, 'Testspinat');
+  await expect(hint).toContainText(/38\s?%/);
+  await expect(hint).toContainText(there);
+  await expectNoHorizontalScroll(page);
+  await hint.click();
+  const sheet = page.locator('.sheet:popover-open');
+  await expect(sheet).toContainText(`Meist günstiger bei ${there} als bei ${here}`);
+  await expect(sheet.locator('.share-row')).toHaveCount(3);
+  await expectNoHorizontalScroll(page);
+  await page.keyboard.press('Escape');
+
+  // At the cheaper shop there is nothing to say.
+  await pickMarket(page, new RegExp(`einkaufen \\(${there}\\)`));
+  await expect(hint).toHaveCount(0);
+
+  await unfoldTrip(page);
+  await afterPost(page, () => page.getByRole('button', { name: 'Ohne Markt' }).click());
+  for (const name of [there, here]) await removeShop(page, name);
+  for (const [i, file] of files.entries()) await writeFile(file, before[i]);
+});

@@ -137,7 +137,9 @@ else
     }
     else if (_open.Count > 0)
     {
-        <ShopDepartments Groups="_groups" Line="LineRow" />
+        <ShopDepartments Groups="_groups" Line="LineRow">
+            <Note Context="group"><ShopKindPrice Department="@group.Department" Lines="group.Lines" Named="_groups.Count == 1" /></Note>
+        </ShopDepartments>
     }
     else
     {

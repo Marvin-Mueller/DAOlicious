@@ -211,10 +211,10 @@ public sealed class HouseholdStores
     /// <summary>Household settings of the week plan (weekly budget, docs/features/budget.md).</summary>
     public PlanSettingsStore PlanSettings { get; }
 
-    /// <summary>Who comes along when shopping abroad (docs/plans/shopping-abroad.md).</summary>
+    /// <summary>Who comes along when shopping abroad (docs/features/shopping-abroad.md).</summary>
     public BorderTripStore BorderTrip { get; }
 
-    /// <summary>Export slips of receipts from abroad (docs/plans/shopping-abroad.md).</summary>
+    /// <summary>Export slips of receipts from abroad (docs/features/shopping-abroad.md).</summary>
     public ExportSlipStore ExportSlips { get; }
 
     /// <summary>The areas of the app the household switched off (ADR 0078).</summary>

@@ -12,6 +12,10 @@ else if (Groups.Count > 1)
 }
 else
 {
+    @if (Note is not null && Groups.Count == 1)
+    {
+        <div class="shop-group__head">@Note(Groups[0])</div>
+    }
     <ShopLines Lines="Groups.SelectMany(group => group.Lines)" Line="Line" Label="@Label" />
 }
 
@@ -28,6 +32,9 @@ else
     /// <summary>True below a market's own heading, which then names the lines.</summary>
     [Parameter] public bool InMarket { get; set; }
 
+    /// <summary>What stands beside a department's heading; above the lines when there is only one department.</summary>
+    [Parameter] public RenderFragment<(string Department, IReadOnlyList<ShoppingLine> Lines)>? Note { get; set; }
+
     private string? Label => InMarket ? null : T["Shopping.ToBuy"];
 
     private RenderFragment Sections => __builder =>
@@ -36,14 +43,17 @@ else
         {
             var id = $"{IdPrefix}-{department}";
             <section @key="department" class="shop-group" aria-labelledby="@id">
-                @if (InMarket)
-                {
-                    <h3 id="@id" class="shop-group__title">@T.DepartmentName(department)</h3>
-                }
-                else
-                {
-                    <h2 id="@id" class="shop-group__title">@T.DepartmentName(department)</h2>
-                }
+                <div class="shop-group__head">
+                    @if (InMarket)
+                    {
+                        <h3 id="@id" class="shop-group__title">@T.DepartmentName(department)</h3>
+                    }
+                    else
+                    {
+                        <h2 id="@id" class="shop-group__title">@T.DepartmentName(department)</h2>
+                    }
+                    @Note?.Invoke((department, lines))
+                </div>
                 <ShopLines Lines="lines" Line="Line" />
             </section>
         }

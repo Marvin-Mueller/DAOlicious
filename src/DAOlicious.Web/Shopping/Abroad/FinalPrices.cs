@@ -62,6 +62,12 @@ public sealed class FinalPrices(
         return share >= MinShare && share * here.Amount >= MinSaving ? new PriceGap(low, high, per.Unit, refund, vat) : null;
     }
 
+    /// <summary>The part of the price saved at <paramref name="there"/>, however small, negative when it is dearer; null when nobody can tell.</summary>
+    internal decimal? Share(PaidPrice there, PaidPrice here) =>
+        IsOld(there) || IsOld(here) || Divisors(there.Pack, here.Pack) is not { } per
+            ? null
+            : 1 - (there.Amount * Factor(there).Factor / per.There / (here.Amount * Factor(here).Factor / per.Here));
+
     /// <summary>
     /// <see cref="Compare(PaidPrice, PaidPrice)"/> for a line of the list: null as well when the cheaper
     /// price is across the border and has no room there: duty would come on top, or the line would take
@@ -71,10 +77,14 @@ public sealed class FinalPrices(
     {
         ArgumentNullException.ThrowIfNull(line);
         ArgumentNullException.ThrowIfNull(there);
-        var counted = count?.OpenAbroad.Contains(line.Key) == true;
-        var hasRoom = !IsAbroad(there) || GroupOf(line) is not { } group || (counted ? FreeOf(group) >= 0 : Fits(group, line, 0));
-        return hasRoom && (!IsAbroad(there) || StaysFree(MarketOf(there), CostOf(line, there) - PartOf(line))) ? Compare(there, here) : null;
+        return HasRoom(line, IsAbroad(there)) && (!IsAbroad(there) || StaysFree(MarketOf(there), CostOf(line, there) - PartOf(line))) ? Compare(there, here) : null;
     }
+
+    /// <summary>Whether the line may come home duty-free from that shop; one planned abroad already is part of what is used.</summary>
+    internal bool HasRoom(ShoppingLine line, Market shop) => HasRoom(line, IsAbroad(shop));
+
+    private bool HasRoom(ShoppingLine line, bool abroad) =>
+        !abroad || GroupOf(line) is not { } group || (count?.OpenAbroad.Contains(line.Key) == true ? FreeOf(group) >= 0 : Fits(group, line, 0));
 
     /// <summary>
     /// How far a price abroad undercuts every price the household still knows from home: one shop there that is

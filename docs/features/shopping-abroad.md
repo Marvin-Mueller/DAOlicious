@@ -1,14 +1,11 @@
 # Shopping abroad: allowances, export slips, stocking up
 
-> All stages are built, except the comparison by kind of food (2c).
+What a household near a border may bring home free of duty, from which receipt on the foreign VAT comes back, where
+an item is cheaper in the end and what is worth stocking up on. The app knows the list, the people, the markets and
+the prices paid, so it counts along on the shopping list. Code: `Shopping/Abroad` in the web project, pure functions over stored data.
 
-## Problem
-Households near a border often shop on the other side. What they may bring home free of duty, from which
-receipt on the foreign VAT comes back and what is worth stocking up on is in their heads or
-nowhere. The app knows the list, the people, the markets and the prices, so it can count along.
-
-## Principles
-- **The app notices by itself.** A market abroad on the trip is enough. There is no setting and no mode; a
+## Rules behind everything
+- **The app notices by itself.** A market abroad on the trip is enough. There is no setting to find and no mode; a
   household that never shops abroad sees nothing.
 - **Rules are data** (`Shopping/Abroad/border-rules.json`): value, official page and the day it was
   checked. Another home country or shop country is another entry. A rule with a known end has an
@@ -16,48 +13,25 @@ nowhere. The app knows the list, the people, the markets and the prices, so it c
 - **Stay within the limits or declare.** No tricks, no legal promise: the sheet shows the date and the official links.
 - **Never buy to reach a limit.** Nothing is suggested that would be thrown away or that someone
   who eats along does not tolerate.
-- Runtime only counts what is stored: no network, no scraping of shops (`docs/product/rejected.md`).
+- Pages only count what is stored: no network, no shop prices from the internet (`docs/product/rejected.md`). The
+  exchange rate comes once a day in the background ([ADR 0102](../adr/0102-prices-in-two-currencies.md)).
+- **Small on the list:** under the trip's market one row with the price on a scale and a ring per allowance the list
+  comes near (three quarters). A tap opens who comes along and a bar per allowance; all rules, the links and
+  "stop showing" are folded below. The "⋯" menu opens the same sheet at any time.
 
-## Fit in the flow
-On the shopping list, under the trip's market: the price on a slim scale with two marks (the export slip's limit and the
-value limit of everyone along), as soon as one price paid there is known, and a small ring per allowance the list
-comes near (three quarters). A tap opens who comes along and a bar per allowance; all rules, the links and "stop showing" are folded below. The "⋯" menu opens the
-same sheet at any time. No new page.
+The numbers below are used in code comments ("stage 3", "2-4").
 
-- **Concepts:** the markets, the trip and the paid prices are the existing ones. A line keeps the market it was ticked
-  at (`ShoppingEntry.BoughtAt`), because the trip may have moved on. Who comes along is a choice of its own next to
-  "Today for": whoever eats does not always travel.
-- **Design system:** the people picker and guest stepper of "Today for", `ShareRow` for the allowances. New and in the
-  catalogue: `BorderScale` (a bar with two limits) and `FillRing` (a limit in one symbol).
-- **Architecture:** `Shopping/Abroad` in the web project, rules as data, the count is a pure function; one new
-  household file through the usual stores. Pages never use the network; the daily exchange rate comes in the
-  background, which is why stage 2 has its own decision ([ADR 0102](../adr/0102-prices-in-two-currencies.md)).
-
-## Stages
-| Stage | What | State |
-|---|---|---|
-| 1 | Allowances (Switzerland) and the price against the two limits on money on the shopping list, who comes along | built |
-| 2 | Currencies with a daily rate | built |
-| 2a | Where to buy what by the real final price (2-3) | built |
-| 2c | The same by kind of food (2-4) | open |
-| 2b | Several purchases in a day: one total, each receipt above the slip's limit | built |
-| 3a | Export slips by themselves from a receipt, with deadline: open, stamped, redeemed; what to take along; the question at the next receipt | built |
-| 3b | Reading the stamped slip with the round button, the digital slip | built |
-| 3c | The reminder before leaving, on the start page and as a daily reminder | built |
-| 4 | What to stock up on, how much and when | built |
-| 5 | Is the trip worth it, holidays abroad, cold chain | built |
-
-### 1. Allowances and the distance to the slip
+## 1. Allowances and the distance to the slip
 - **Country of a market** (`MarketCountry`): postcode and place first, a chain that exists in one country only is
   the fallback, else unknown (nothing is shown). **Home**: Switzerland for a Swiss app language or when at least half
   of the favourite markets with a known country are there.
 - **What counts:** open lines at a market abroad, a line without a market belongs to the current one, and ticked
   lines at the market where they were ticked, as long as that was today: the allowances are per day, so an
   earlier trip of the same day still counts and one of another day is left out. Ticked lines that went home by themselves
-  ([pantry.md](../features/pantry.md), point 3) count the same way while a trip runs. Meat is meat words or the meat counter without fish and game (the Swiss rule leaves game out). Soup stock is
+  ([pantry.md](pantry.md), point 3) count the same way while a trip runs. Meat is meat words or the meat counter without fish and game (the Swiss rule leaves game out). Soup stock is
   not counted; whether ready meals count as "meat preparations" is not stated clearly by customs.
   Lines without a weight, or with a number the reading cannot place, are named, never guessed. "Above 10 kg" (a higher duty) is not shown.
-- **Who comes along:** the people of a running [shopping together](../features/shopping-together.md)
+- **Who comes along:** the people of a running [shopping together](shopping-together.md)
   are in the shop, so they count. Opening the list at home does not make anyone a traveller. Everyone
   else (children, people without a profile) is one tap in the sheet, remembered for the next trip.
   Without a choice it is the household. The people are picked like in "Today for", but the choice is kept apart:
@@ -79,8 +53,8 @@ same sheet at any time. No new page.
   The rate is the daily one (stage 2); the one in the rules file stands in until the first was read.
 - With several markets abroad the value counts together and the slip's mark goes, because each receipt stands alone: every shop has a ring of its own (2b).
 
-### 2. Currencies and the real final price
-**2-1 and 2-2 are built** (decision and reasons: [ADR 0102](../adr/0102-prices-in-two-currencies.md)).
+## 2. Currencies and the real final price
+**2-1 and 2-2, two currencies** (decision and reasons: [ADR 0102](../adr/0102-prices-in-two-currencies.md)).
 - `PaidPrice.Currency` comes from what was typed ("2,40 €"), else the market's country, else a receipt that names one
   currency only. Older prices get theirs from their market while reading; the stored file is not rewritten.
 - `PriceBook` gives every page the prices in the household's currency; `ShoppingPriceStore` keeps what was paid.
@@ -90,7 +64,7 @@ same sheet at any time. No new page.
   set in and is converted for the comparison.
 - The suggestion of a cheaper market compares across the border (2-3).
 
-**2-3 Where to buy what is built** (`FinalPrices`, pure; tests: `FinalPricesTests`).
+**2-3, where to buy what** (`FinalPrices`).
 - Prices compare as paid, for different packs per kilogram, litre or piece.
 - A shop abroad: without its VAT only while the known prices on the list already bring its receipt above the slip's limit
   (7 %, the least that comes back); above the value limit the Swiss 2.6 % on the net value are added, also where no
@@ -105,11 +79,19 @@ same sheet at any time. No new page.
   the number beside the arrow, it is named. The sheet explains the arrow and both symbols under "All allowances".
 - A line planned for another stop shows that market's price first, and stands under that market's heading.
 
-**2-4 By kind of food** ("vegetables are mostly cheaper at ..."), once enough comparable own prices exist.
-No shop prices from the internet (`docs/product/rejected.md`).
+**2-4, by kind of food** (`KindPrices`): "vegetables are mostly cheaper at ...".
+- The kind is the department of the list. Two shops compare by what the household paid at both for the same items, as final
+  prices of the last half year: at least three items, two of three cheaper by 5 % or more; the number is the median.
+- It stands beside the department's heading as the arrow with the shop's name; a tap shows a bar per item, the dearer ones too.
+- Only while an open line below has no usual shop, no two comparable prices of its own and, from abroad, room in the
+  allowance: where a line has both prices, its own arrow (or that there is none) is the better answer. If the shop with
+  the largest lead has nothing to say, the next one is tried.
+- A line is compared with the shop it is planned for, else with the trip's current one; without either, the shop that no
+  other undercuts is named, with its smallest lead.
+- Also for shops on one side of the border only.
 
-### 2b. Several purchases in a day
-Built: `BorderCount.Shops`, `MarketSuggestions` (reason `Slip`); tests in `BorderCountTests`, `FinalPricesTests`.
+## 2b. Several purchases in a day
+`BorderCount.Shops`, `MarketSuggestions` (reason `Slip`).
 - **One total for the day** over all shops. A receipt saved that day counts with its real amount and replaces the estimate
   for what was ticked off at its shop before; open lines and what is ticked later count with estimates. It starts again the next day. Quantities still come from the
   lines, a receipt does not say them reliably.
@@ -126,7 +108,7 @@ Built: `BorderCount.Shops`, `MarketSuggestions` (reason `Slip`); tests in `Borde
   allowance or the value limit speaks against it, and never only a part that would not be enough.
 - When both limits cannot be met, both are shown; what is cheaper then is not calculated.
 
-### 3. Export slips
+## 3. Export slips
 The app cannot learn from customs what became of a slip.
 - **Open:** created by itself when a receipt above the limit from a market abroad is saved. What counts is the
   printed total, without one the sum of the lines. The page after saving shows the slip with "Stamped" and
@@ -180,8 +162,8 @@ The app cannot learn from customs what became of a slip.
   say "at some branches". The chains are data with source and date (`digital` in the rules). Customs has no page
   with the branches that could be read; the source quotes its list of 2026-12-27.
 
-### 4. Stocking up (built)
-- **What:** only what the household buys regularly anyway (`BuyingHabits`, [restock.md](../features/restock.md) point 7),
+## 4. Stocking up
+- **What:** only what the household buys regularly anyway (`BuyingHabits`, [restock.md](restock.md) point 7),
   that keeps long enough (`stock-foods.json`, months with source and date) and is cheaper at a shop abroad on the
   trip than at every shop at home whose price is still known (`FinalPrices.AgainstHome`). Fish and cured meat are left out on
   purpose (a cut counts only with its animal in the name): they keep only briefly in the freezer, and every day before it counts for histamine.
@@ -195,7 +177,7 @@ The app cannot learn from customs what became of a slip.
   the item comes back only when the stock is used up and the rhythm stays as it was.
 - Open: spreading more meat over several days, packs with two units, cans (not in the list yet).
 
-### 5. The trip itself
+## 5. The trip itself
 - **Is it worth it?** (`TripGain`, pure): what the goods of the list cost less than the household's cheapest price at home,
   per kilogram, litre or piece and after the VAT that comes back, minus duty and home VAT (on everything the list knows
   a price of), minus the car. It needs a price on both sides, from the last half year, for at least two and for half of the
@@ -219,9 +201,6 @@ The app cannot learn from customs what became of a slip.
   kilometre, 4,135 of 11,112 francs a year variable: 28 centimes (checked 2027-01-02).
 - Regional holidays: [Baden-Württemberg](https://im.baden-wuerttemberg.de/de/service/feiertage),
   [Bavaria](https://www.gesetze-bayern.de/Content/Document/BayFTG-1?view=Print) (checked 2027-01-02).
-
-## Tests
-`TripGainTests` (stage 5), `PublicHolidaysTests` (regions). `CurrencyTests` (currencies, rate, job, sums). `BorderCountTests` (country, words, sums, slip, party, store), `BorderPageTests` (row, sheet, hiding).
 
 ## Out of scope
 Austria, France and Italy as shop countries only lack their refund rule; other home countries lack all rules. Tobacco.
