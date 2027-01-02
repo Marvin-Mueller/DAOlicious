@@ -173,15 +173,8 @@ internal static class SentenceDates
     }
 
     /// <summary>How many words of a lead ("am", "on the") stand right before a word.</summary>
-    private static int LeadBefore(SentenceTokens tokens, IEnumerable<string> leads, int index)
-    {
-        if (tokens.LengthAt(index - 2, leads) == 2)
-        {
-            return 2;
-        }
-
-        return tokens.LengthAt(index - 1, leads) == 1 ? 1 : 0;
-    }
+    private static int LeadBefore(SentenceTokens tokens, IEnumerable<string> leads, int index) =>
+        Math.Max(tokens.LengthAt(index - 2, leads) == 2 ? 2 : 0, tokens.LengthAt(index - 1, leads) == 1 ? 1 : 0);
 
     /// <summary>The next such date from today on; today itself when there is none ("31.2.").</summary>
     private static DateOnly NextDate(DateOnly today, int day, int? month, int? year)

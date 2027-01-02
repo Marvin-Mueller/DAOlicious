@@ -84,15 +84,12 @@ public static class EveningSentence
     private static readonly TimeOnly Breakfast = new(10, 0);
 
     /// <summary>The usual serving time of a meal.</summary>
-    public static TimeOnly UsualTime(MealSlot meal)
+    public static TimeOnly UsualTime(MealSlot meal) => (meal == MealSlot.Breakfast, meal == MealSlot.Lunch) switch
     {
-        if (meal == MealSlot.Breakfast)
-        {
-            return Breakfast;
-        }
-
-        return meal == MealSlot.Lunch ? Lunch : Dinner;
-    }
+        (true, _) => Breakfast,
+        (_, true) => Lunch,
+        _ => Dinner,
+    };
 
     /// <summary>Reads a sentence; null unless it clearly plans a meal with guests.</summary>
     /// <param name="text">The sentence as typed.</param>

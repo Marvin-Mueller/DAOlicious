@@ -30,7 +30,7 @@ public sealed partial class MealPlanEndpointsTests
     private Task<HttpResponseMessage> EveningAsync(string sentence) =>
         PostAsync("/week", Evening.Path, new() { [Evening.SentenceField] = sentence });
 
-    private T Store<T>(IServiceScope scope)
+    private static T Store<T>(IServiceScope scope)
         where T : notnull => scope.ServiceProvider.GetRequiredService<T>();
 
     [Fact]
@@ -87,7 +87,7 @@ public sealed partial class MealPlanEndpointsTests
         Assert.DoesNotContain(GuestEndpoints.SheetParam + "=", again.Headers.Location?.OriginalString ?? "", StringComparison.Ordinal);
         Assert.Equal(hash, Assert.Single(Store<GuestInviteStore>(scope).GetAll()).TokenHash);
         Assert.Equal(3, _plan.GetAll().Count);
-        Assert.Single(Store<OccasionStore>(scope).GetAll());
+        _ = Assert.Single(Store<OccasionStore>(scope).GetAll());
     }
 
     [Theory]
