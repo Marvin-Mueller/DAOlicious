@@ -61,6 +61,9 @@ public sealed class EveningRefit(
         return done;
     }
 
+    /// <summary><see cref="Run"/> for a caller that has nothing to say about the outcome.</summary>
+    public void Refresh(DateOnly day, MealSlot meal, ContentLanguage? language) => _ = Run(day, meal, language);
+
     /// <summary>
     /// Puts the week's amounts of these dishes on the list under the week's own key, so "Add the
     /// week" later replaces them and never doubles them. Returns the recipes that got lines.
