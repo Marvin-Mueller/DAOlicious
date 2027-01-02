@@ -86,16 +86,7 @@ public static class WeekFill
 
         mode ??= WeekFillMode.Plain;
         var candidates = Candidates(evaluated, extras, plan, weekStart, mode);
-        var costs = budget?.Costs(candidates.Select(c => c.Recipe));
-        if (costs is not null)
-        {
-            // Stable sort: the week's shuffle stays the tie-break between equal costs.
-            candidates = [.. candidates
-                .OrderBy(c => c.Rank)
-                .ThenBy(c => c.Recipe.PickOrder)
-                .ThenBy(c => costs[c.Recipe.Id])];
-        }
-
+        List<RecipeListItem> priced = [.. candidates.Select(c => c.Recipe)];
         var spent = budget?.Planned ?? 0;
 
         // Main ingredients per day around the week, from what is planned already (any verdict).
@@ -107,6 +98,17 @@ public static class WeekFill
             if (candidates.Count == 0)
             {
                 break;
+            }
+
+            // Each evening has its own table, so its own costs.
+            var costs = budget?.Costs(priced, day);
+            if (costs is not null)
+            {
+                // Stable sort: the week's shuffle stays the tie-break between equal costs.
+                candidates = [.. candidates
+                    .OrderBy(c => c.Rank)
+                    .ThenBy(c => c.Recipe.PickOrder)
+                    .ThenBy(c => costs[c.Recipe.Id])];
             }
 
             HashSet<string> neighbours = [with(StringComparer.OrdinalIgnoreCase), .. byDay.GetValueOrDefault(day.AddDays(-1)) ?? [], .. byDay.GetValueOrDefault(day.AddDays(1)) ?? []];

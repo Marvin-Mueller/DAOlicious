@@ -141,7 +141,7 @@ public static class MealPlanEndpoints
                 return Results.LocalRedirect(recipeUrl);
             }
 
-            var added = host.Plan(day, meal, recipe.Id, recipe.Title, audiences.Resolve(ctx).Key, today);
+            var added = host.Plan(day, meal, recipe.Id, recipe.Title, audiences.ForDay(ctx, day).Key, today);
             // Planned from a day's own sheet: the week stays open.
             if (form.ContainsKey(WeekParam))
             {
@@ -214,11 +214,10 @@ public static class MealPlanEndpoints
         {
             var today = audiences.Today();
             var weekStart = MealPlan.WeekStart(ParseDay(form[WeekParam]) ?? today);
-            var audience = audiences.Resolve(ctx);
             var dice = WeekFillMode.IsDice(form[ModeParam]);
-            var result = filler.Fill(audience, LanguagePreference.Resolve(ctx).Content, weekStart,
+            var result = filler.Fill(ctx, LanguagePreference.Resolve(ctx).Content, weekStart,
                 dice ? mode => mode.Rolled(form[WeekFillMode.RollField]) : null);
-            var filled = (dice ? result.Picks.Take(1) : result.Picks).Count(s => host.Plan(s.Day, MealSlot.Dinner, s.Recipe.Id, s.Recipe.Title, audience.Key, today));
+            var filled = (dice ? result.Picks.Take(1) : result.Picks).Count(s => host.Plan(s.Day, MealSlot.Dinner, s.Recipe.Id, s.Recipe.Title, audiences.ForDay(ctx, s.Day).Key, today));
             var budgetQuery = result.StoppedAtBudget && !(dice && filled > 0) ? $"&{BudgetReachedParam}=1" : string.Empty;
             return Results.LocalRedirect($"{WeekUrl(weekStart)}&{FilledParam}={filled}{budgetQuery}");
         });

@@ -30,22 +30,41 @@ public static class PlanCost
 
     /// <summary>
     /// The budget "Fill the week" keeps to, or null without a budget. The week counts what its
-    /// known prices sum to; a candidate counts its shopping for <paramref name="audience"/> when
+    /// known prices sum to; a candidate counts its shopping for whoever <paramref name="tableOn"/> names for the evening when
     /// enough of its items have a price (<see cref="ShoppingCost.Estimable"/>), else it is unknown.
     /// </summary>
     public static WeekFillBudget? FillBudget(
-        decimal? budget, ShoppingCost week, IRecipeQuery recipes, ContentLanguage? language, ActiveAudience audience,
+        decimal? budget, ShoppingCost week, IRecipeQuery recipes, ContentLanguage? language, Func<DateOnly, ActiveAudience> tableOn,
         RecipeExtrasStore extras, IReadOnlyDictionary<string, PaidPrice> prices)
     {
         ArgumentNullException.ThrowIfNull(week);
         ArgumentNullException.ThrowIfNull(recipes);
         ArgumentNullException.ThrowIfNull(extras);
-        return budget is not { } amount
-            ? null
-            : new WeekFillBudget(amount, week.Sum, r =>
-                recipes.GetById(r.Id, language) is { } recipe
-                && ShoppingCost.ForRecipe(recipe, audience, extras.Get(r.Id).Servings, prices) is { Estimable: true } cost
-                    ? cost.Sum
-                    : null);
+        ArgumentNullException.ThrowIfNull(tableOn);
+        if (budget is not { } amount)
+        {
+            return null;
+        }
+
+        // Most evenings share one table: each recipe is read and priced once per table.
+        var tables = new Dictionary<DateOnly, ActiveAudience>();
+        var costs = new Dictionary<(string Recipe, string Table), decimal?>();
+        return new WeekFillBudget(amount, week.Sum, (r, day) =>
+        {
+            if (!tables.TryGetValue(day, out var table))
+            {
+                tables[day] = table = tableOn(day);
+            }
+
+            if (!costs.TryGetValue((r.Id, table.Key), out var cost))
+            {
+                costs[(r.Id, table.Key)] = cost = recipes.GetById(r.Id, language) is { } recipe
+                    && ShoppingCost.ForRecipe(recipe, table, extras.Get(r.Id).Servings, prices) is { Estimable: true } known
+                        ? known.Sum
+                        : null;
+            }
+
+            return cost;
+        });
     }
 }

@@ -421,7 +421,10 @@ public sealed partial class MealPlanEndpointsTests : IDisposable
 
         public DateOnly Today { get; }
 
-        public override DateTimeOffset GetUtcNow() => base.GetUtcNow() + _ahead;
+        /// <summary>How much later than noon it is.</summary>
+        public TimeSpan Later { get; set; }
+
+        public override DateTimeOffset GetUtcNow() => base.GetUtcNow() + _ahead + Later;
     }
 
     private sealed class PlanFactory(IRecipeQuery query, ProfileStore people, ShoppingListStore list, MealPlanStore plan, PantryStore pantry, TimeProvider clock)

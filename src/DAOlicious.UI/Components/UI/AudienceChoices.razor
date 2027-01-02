@@ -13,6 +13,16 @@
         <span class="person-pick__name" aria-hidden="true">@T["Audience.AddPerson"]</span>
     </a>
 </div>
+@* Who came along without a tap, and why; a tap on the person above takes them off again. *@
+@foreach (var reason in Joined.Where(j => Chosen.Contains(j.Person.Id)).GroupBy(j => j.Reason))
+{
+    var planned = reason.Key == PartyReason.Planned;
+    var names = TextRef.List(reason.Select(j => j.Person.Name));
+    <p class="audience__why" data-testid="audience-why">
+        <Icon Name="@(planned ? "calendar" : "refresh")" />
+        <span>@(planned ? T["Audience.Joined.Planned", names] : T["Audience.Joined.Usual", names])</span>
+    </p>
+}
 @if (People.Count > 1)
 {
     @* Groups as rows: name, who is in it, a tick on the chosen one. *@
@@ -49,6 +59,9 @@
 
     /// <summary>Guests without details.</summary>
     [Parameter] public int Guests { get; set; }
+
+    /// <summary>Who came along by the plan or the habit.</summary>
+    [Parameter] public IReadOnlyList<PartyJoin> Joined { get; set; } = [];
 
     /// <summary>Id of the group's label, unique on the page.</summary>
     [Parameter] public string LabelId { get; set; } = "audience-label";

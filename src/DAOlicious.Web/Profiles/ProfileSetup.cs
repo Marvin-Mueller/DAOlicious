@@ -28,7 +28,9 @@ public static class ProfileSetup
             sp.GetRequiredService<ProfileStore>(),
             sp.GetRequiredService<GroupStore>(),
             sp.GetRequiredService<TimeProvider>(),
-            zone));
+            zone,
+            sp.GetRequiredService<Planning.MealPlanStore>(),
+            sp.GetRequiredService<Recipes.CookedStore>()));
         return services;
     }
 

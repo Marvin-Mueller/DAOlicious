@@ -8,7 +8,7 @@
 @if (Planned is { } planned)
 {
     <Notice Kind="success" Toast>
-        <span>@T["Plan.Planned", PlanDates.Relative(planned, _today, T, inline: true), Audience.Label]</span>
+        <span>@T["Plan.Planned", PlanDates.Relative(planned, _today, T, inline: true), Audiences.ForDay(HttpContext, planned).Label]</span>
         <div class="notice__action"><a class="btn" href="@MealPlanEndpoints.WeekUrl(planned)">@T["Plan.Open"]</a></div>
     </Notice>
 }
@@ -25,7 +25,11 @@ else if (FullDay is { } full)
         <AntiforgeryToken />
         <input type="hidden" name="recipeId" value="@RecipeId" />
         <PlanSlotFields Today="_today" Day="_day" Meal="_meal" />
-        <p class="hint">@T["Plan.For", Audience.Label]</p>
+        @* Without a choice by hand every day brings its own people; the notice after planning names them. *@
+        @if (_chosen)
+        {
+            <p class="hint">@T["Plan.For", Audience.Label]</p>
+        }
         <button data-day-bound type="submit" class="btn btn--primary btn--block">@T["Plan.Submit"]</button>
     </form>
 </SettingsSheet>
@@ -49,6 +53,7 @@ else if (FullDay is { } full)
     private DateOnly _day;
     private MealSlot _meal;
     private (DateOnly Day, MealSlot Meal)? _pick;
+    private bool _chosen;
 
     protected override void OnParametersSet()
     {
@@ -57,5 +62,6 @@ else if (FullDay is { } full)
 
         _day = _pick?.Day ?? _today;
         _meal = _pick?.Meal ?? MealSlot.Dinner;
+        _chosen = Audiences.IsChosen(HttpContext);
     }
 }

@@ -3,10 +3,11 @@
 @using DAOlicious.Web.Navigation
 @using DAOlicious.Web.Planning
 @* Content of the app's native sheet that plans a recipe; the web has the same fields in a popover (PlanRecipe). *@
+@{ var party = PartyFor(_day); }
 <h1 class="sheet__title">@Title</h1>
 <form class="plan-form" @onsubmit="() => OnPlan.InvokeAsync((_day, _meal))">
     <a class="chip audience__pill" href="@AppRoutes.Party">
-        <AudiencePillText People="Party.People" Label="@PartyText.Label(Party)" Guests="0" />
+        <AudiencePillText People="party.People" Label="@PartyText.Label(party)" Guests="0" />
     </a>
     <PlanSlotFields Today="Today" Day="_day" Meal="_meal" OnPick="slot => (_day, _meal) = slot" />
     @if (!HasRoom)
@@ -26,8 +27,8 @@
     /// <summary>Its title.</summary>
     [Parameter, EditorRequired] public string Title { get; set; } = "";
 
-    /// <summary>Who it is planned for.</summary>
-    [Parameter, EditorRequired] public PartySelection Party { get; set; } = null!;
+    /// <summary>Who it is planned for on a day.</summary>
+    [Parameter, EditorRequired] public Func<DateOnly, PartySelection> PartyFor { get; set; } = null!;
 
     /// <summary>The device's today.</summary>
     [Parameter, EditorRequired] public DateOnly Today { get; set; }

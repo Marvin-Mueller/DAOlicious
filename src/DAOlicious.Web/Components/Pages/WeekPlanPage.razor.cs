@@ -108,7 +108,7 @@ public partial class WeekPlanPage
         LoadGuests();
         LoadOccasions();
         LoadPicks(recipes, plan, language);
-        _proposal = !_loadError && Filler.Proposal(Audiences.Resolve(HttpContext), language, recipes) is { } proposal && proposal.WeekStart == _weekStart ? proposal : null;
+        _proposal = !_loadError && Filler.Proposal(HttpContext, language, recipes) is { } proposal && proposal.WeekStart == _weekStart ? proposal : null;
         // An empty week has read no recipe until the picks and the proposal.
         _loadError = recipes.Failed;
         _proposal = _loadError ? null : _proposal;
@@ -133,7 +133,7 @@ public partial class WeekPlanPage
             return;
         }
 
-        var party = Audiences.Resolve(HttpContext);
+        var party = Audiences.ForDays(HttpContext, days);
         _taste = Taste.For(party);
         var extras = Extras.GetAll();
         var (evaluated, planned) = PlanCandidates.For(recipes, extras, party.Settings, language, plan, _weekStart.AddDays(-1), _weekStart.AddDays(7));

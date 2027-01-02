@@ -255,7 +255,7 @@ public sealed class TasteOrderTests : IDisposable
     {
         var extras = Praise(Kim, "pilz").Concat(Praise(Kim, "lachs", stars: 1)).ToDictionary();
         var taste = Learn([Person(Kim)], extras);
-        var cheapestFirst = new WeekFillBudget(1000, 0, r => Array.IndexOf(MainIngredients, MainOf(r)) switch { 1 => 1, 0 => 9, _ => 5 });
+        var cheapestFirst = new WeekFillBudget(1000, 0, (r, _) => Array.IndexOf(MainIngredients, MainOf(r)) switch { 1 => 1, 0 => 9, _ => 5 });
 
         var week = Fill(taste, extras, favourites: false, budget: cheapestFirst);
 
@@ -269,7 +269,7 @@ public sealed class TasteOrderTests : IDisposable
     {
         RecipeListItem[] recipes = [Recipe("teuer", "huhn"), Recipe("günstig", "lachs"), Recipe("günstig-gelb", "linse", Verdict.Yellow)];
         var people = new[] { Person(Kim, "lachs") };
-        var budget = new WeekFillBudget(10, 0, r => r.Id == "teuer" ? 30 : 5);
+        var budget = new WeekFillBudget(10, 0, (r, _) => r.Id == "teuer" ? 30 : 5);
 
         var result = WeekFill.Fill(
             recipes, NoExtras, [], Monday, Monday, budget: budget, taste: new WeekFillTaste(Learn(people, NoExtras, recipes), NoExtras, Monday, favourites: false));
@@ -303,7 +303,7 @@ public sealed class TasteOrderTests : IDisposable
     {
         var taste = new WeekFillTaste(Learn([Person(Kim, "lachs")], NoExtras, recipes), NoExtras, Monday, favourites: false);
         var result = WeekFill.Fill(
-            recipes, NoExtras, [], Monday, Monday, budget: new WeekFillBudget(budget, 0, r => r.Id == dear ? 30 : cheap), taste: taste);
+            recipes, NoExtras, [], Monday, Monday, budget: new WeekFillBudget(budget, 0, (r, _) => r.Id == dear ? 30 : cheap), taste: taste);
 
         Assert.True(result.StoppedAtBudget);
         return [.. result.Picks.Select(p => p.Recipe.Id)];
@@ -314,7 +314,7 @@ public sealed class TasteOrderTests : IDisposable
     {
         RecipeListItem[] recipes = [Recipe("teuer", "huhn"), Recipe("auch-teuer", "lachs")];
         var people = new[] { Person(Kim, "lachs") };
-        var budget = new WeekFillBudget(10, 0, _ => 30);
+        var budget = new WeekFillBudget(10, 0, (_, _) => 30);
 
         var result = WeekFill.Fill(
             recipes, NoExtras, [], Monday, Monday, budget: budget, taste: new WeekFillTaste(Learn(people, NoExtras, recipes), NoExtras, Monday, favourites: false));

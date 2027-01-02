@@ -30,7 +30,12 @@ public static class ProfileEndpoints
                 return Results.LocalRedirect(SafeReturnUrl(returnUrl));
             }
 
-            Remember(ctx, audiences, NextKey(audiences, audiences.Resolve(ctx), person, group, all));
+            // A guest more says nothing about the people: they still follow the plan.
+            if (person is not null || group is not null || all is not null)
+            {
+                Remember(ctx, audiences, NextKey(audiences, audiences.Resolve(ctx), person, group, all));
+            }
+
             if (guests is not null)
             {
                 RememberGuests(ctx, audiences, AudienceResolver.NextGuests(AudienceResolver.GuestsOf(ctx), guests));

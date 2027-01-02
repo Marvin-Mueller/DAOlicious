@@ -55,7 +55,7 @@ public static class FreezerEndpoints
                 return Results.LocalRedirect(MealPlanEndpoints.WeekUrl(today));
             }
 
-            _ = host.Plan(pick.Day, pick.Meal, Freezer.RecipeId(dish)!, dish.Name, audiences.Resolve(ctx).Key, today, fromFreezer: true);
+            _ = host.Plan(pick.Day, pick.Meal, Freezer.RecipeId(dish)!, dish.Name, audiences.ForDay(ctx, pick.Day).Key, today, fromFreezer: true);
             ctx.Response.Cookies.Delete(MealPlanEndpoints.PickCookie);
             return Results.LocalRedirect(MealPlanEndpoints.WeekUrl(pick.Day));
         });

@@ -17,7 +17,7 @@ public sealed class WeekFillBudgetTests
         new(id, id, "manual", verdict, false, [], Tags: [tag]);
 
     private static WeekFillBudget Budget(decimal budget, Dictionary<string, decimal?> costs, decimal planned = 0) =>
-        new(budget, planned, r => costs.GetValueOrDefault(r.Id));
+        new(budget, planned, (r, _) => costs.GetValueOrDefault(r.Id));
 
     private static List<string> Ids(WeekFillResult result) => [.. result.Picks.Select(p => p.Recipe.Id)];
 
@@ -42,6 +42,18 @@ public sealed class WeekFillBudgetTests
             budget: Budget(1000, new() { ["dear"] = 30, ["cheap"] = 8, ["middle"] = 15 }));
 
         Assert.Equal(["cheap", "middle", "dear"], Ids(fill));
+        Assert.False(fill.StoppedAtBudget);
+    }
+
+    [Fact]
+    public void EachEvening_CostsWhatItsOwnPeopleEat()
+    {
+        RecipeListItem[] recipes = [Recipe("a"), Recipe("b")];
+
+        // Three eat on the first evening, one on the others: 30 + 10 fit, 30 twice would not.
+        var fill = WeekFill.Fill(recipes, NoExtras, [], Monday, Today, budget: new WeekFillBudget(40, 0, (_, day) => day == Today ? 30 : 10));
+
+        Assert.Equal(2, fill.Picks.Count);
         Assert.False(fill.StoppedAtBudget);
     }
 

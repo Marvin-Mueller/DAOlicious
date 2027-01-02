@@ -462,6 +462,29 @@ public sealed class AppDeviceDataTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task ThePlanBringsAVisitorToTodaysTable_UntilATap()
+    {
+        var mia = Home.People.Save(null, "Mia", Histamine);
+        Home.People.SetVisitor(mia.Id, visitor: true);
+        _ = await _device.SyncAsync();
+        Assert.DoesNotContain(mia.Id, _device.Today()!.Party.People.Select(p => p.Id));
+
+        // The kitchen's day: until four in the morning it is still yesterday's.
+        var day = DateOnly.FromDateTime(TimeProvider.System.GetLocalNow().DateTime.AddHours(-PartySelection.ResetHour));
+        Assert.True(Home.MealPlan.Add(day, MealSlot.Dinner, "r1", "Suppe", $"{_me},{mia.Id}", day));
+        _ = await _device.SyncAsync();
+
+        Assert.Equal(mia.Id, Assert.Single(_device.Today()!.Joined).Person.Id);
+        Assert.DoesNotContain(mia, _device.PartyFor(day.AddDays(2))!.People);
+        _device.Choose("guests", "plus");
+        Assert.Equal(mia.Id, Assert.Single(_device.Today()!.Joined).Person.Id);
+        _device.Choose("person", mia.Id);
+        Assert.DoesNotContain(mia.Id, _device.Today()!.Party.People.Select(p => p.Id));
+        Assert.Empty(_device.Today()!.Joined);
+        Assert.Equal(_device.Today()!.Party.Key, _device.PartyFor(day.AddDays(2))!.Key);
+    }
+
+    [Fact]
     public async Task ACookedDishIsLoggedOncePerPerson_AndOnlyToday()
     {
         _ = Home.People.Save(null, "Kim", Histamine);

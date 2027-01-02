@@ -2,6 +2,8 @@ using System.Globalization;
 using DAOlicious.Data;
 using DAOlicious.Domain;
 using DAOlicious.Web.Localization;
+using DAOlicious.Web.Planning;
+using DAOlicious.Web.Recipes;
 
 namespace DAOlicious.Web.Profiles;
 
@@ -50,7 +52,14 @@ public sealed record ActiveAudience(
 /// the label in the reader's language. The verdict itself stays a pure
 /// <see cref="VerdictRule"/> evaluation over the selected people's settings.
 /// </summary>
-public sealed class AudienceResolver(ProfileStore people, GroupStore groups, TimeProvider time, TimeZoneInfo zone)
+/// <param name="people">The household's people.</param>
+/// <param name="groups">The saved groups.</param>
+/// <param name="time">The clock.</param>
+/// <param name="zone">The household's time zone.</param>
+/// <param name="plan">The week plan, which brings people to a day's table; null leaves the day at its fixed start.</param>
+/// <param name="cooked">Whom the latest dishes were cooked for.</param>
+public sealed class AudienceResolver(
+    ProfileStore people, GroupStore groups, TimeProvider time, TimeZoneInfo zone, MealPlanStore? plan = null, CookedStore? cooked = null)
 {
     /// <summary>Cookie holding today's selection key (expires at <see cref="ResetHour"/>).</summary>
     public const string CookieName = "dao-fuer";
@@ -71,11 +80,66 @@ public sealed class AudienceResolver(ProfileStore people, GroupStore groups, Tim
     public IReadOnlyList<CookingGroup> Groups => groups.GetAll();
 
     /// <summary>
-    /// Resolves the audience for the current request: today's choice (cookie), otherwise it
-    /// starts with the signed-in person (ADR 0015). Today's guests are included.
+    /// Resolves the audience for the current request: today's choice (cookie), otherwise who the
+    /// day starts with (<see cref="StartOf"/>). Today's guests are included.
     /// </summary>
-    public ActiveAudience Resolve(HttpContext? context) =>
-        Resolve(context?.Request.Cookies[CookieName], Accounts.SignedIn.PersonId(context)) with { Guests = GuestsOf(context) };
+    public ActiveAudience Resolve(HttpContext? context) => ForDay(context, KitchenDay()) with { Guests = GuestsOf(context) };
+
+    /// <summary>
+    /// Who eats on a day somebody plans: a choice made by hand counts for every day, otherwise the
+    /// day's own start, so whoever came along today is not planned in for the whole week.
+    /// </summary>
+    public ActiveAudience ForDay(HttpContext? context, DateOnly day) =>
+        IsChosen(context) ? Chosen(context) : Audience(StartOf(context, day).Party);
+
+    /// <summary>The audience without the guests of a meal, who belong to that meal only; itself when there are none.</summary>
+    public ActiveAudience WithoutGuests(ActiveAudience audience)
+    {
+        ArgumentNullException.ThrowIfNull(audience);
+        List<string> own = [.. audience.People.Where(p => p.Guest is null).Select(p => p.Id)];
+        return own.Count == audience.People.Count ? audience : Resolve(string.Join(',', own)) with { Guests = audience.Guests };
+    }
+
+    /// <summary>Everybody who eats on one of these days: dishes picked for all of them suit each day's table.</summary>
+    public ActiveAudience ForDays(HttpContext? context, IReadOnlyList<DateOnly> days)
+    {
+        ArgumentNullException.ThrowIfNull(days);
+        var parties = days.Select(d => ForDay(context, d)).DistinctBy(a => a.Key).ToList();
+        return parties switch
+        {
+            [] => Resolve(context),
+            [var same] => same,
+            _ => Resolve(string.Join(',', parties.SelectMany(a => a.People).Select(p => p.Id).Distinct(StringComparer.Ordinal))),
+        };
+    }
+
+    /// <summary>Who today starts with and why; null once somebody chose by hand.</summary>
+    public PartyStart? TodaysStart(HttpContext? context) => IsChosen(context) ? null : StartOf(context, KitchenDay());
+
+    /// <summary>
+    /// Whether the plan or the habit brings somebody along within a week. A page kept on the
+    /// device then must not open on another day: it would rate for too few people.
+    /// </summary>
+    public bool ChangesWithTheDay(HttpContext? context) =>
+        !IsChosen(context) && Enumerable.Range(0, 8).Any(n => StartOf(context, KitchenDay().AddDays(n)).Joined.Count > 0);
+
+    private ActiveAudience Chosen(HttpContext? context) => Resolve(context?.Request.Cookies[CookieName], Accounts.SignedIn.PersonId(context));
+
+    private PartyStart StartOf(HttpContext? context, DateOnly day) => PartyStart.For(
+        day, KitchenDay(), Accounts.SignedIn.PersonId(context), people.GetAll(), groups.GetAll(), plan?.GetAll() ?? [],
+        [.. (cooked?.All(time.GetUtcNow()) ?? []).Where(d => d.Party is not null).Select(d => new CookedFor(KitchenDayOf(d.At), d.RecipeId, d.Party!))]);
+
+    /// <summary>Whether somebody chose by hand for today. A choice that names nobody any more (a deleted person) is none.</summary>
+    public bool IsChosen(HttpContext? context) =>
+        context?.Request.Cookies[CookieName] is { Length: > 0 } key && Named(key).Count > 0;
+
+    /// <summary>The day the kitchen is on: until <see cref="ResetHour"/> it is still yesterday's evening.</summary>
+    public DateOnly KitchenDay() => KitchenDayOf(time.GetUtcNow());
+
+    private DateOnly KitchenDayOf(DateTimeOffset at) => DateOnly.FromDateTime(ToLocal(at).AddHours(-ResetHour));
+
+    private static ActiveAudience Audience(PartySelection party) =>
+        new(party.Key, PartyText.Label(party), party.People, party.Group?.Id, party.IsEveryone);
 
     /// <summary>Today's number of guests from the cookie; 0 when none or malformed.</summary>
     public static int GuestsOf(HttpContext? context) =>
@@ -91,11 +155,8 @@ public sealed class AudienceResolver(ProfileStore people, GroupStore groups, Tim
     /// (when <paramref name="ownPersonId"/> is in it or unknown), else that person alone, else
     /// everyone together.
     /// </summary>
-    public ActiveAudience Resolve(string? key, string? ownPersonId = null)
-    {
-        var party = PartySelection.Resolve(key, ownPersonId, people.GetAll(), groups.GetAll());
-        return new ActiveAudience(party.Key, PartyText.Label(party), party.People, party.Group?.Id, party.IsEveryone);
-    }
+    public ActiveAudience Resolve(string? key, string? ownPersonId = null) =>
+        Audience(PartySelection.Resolve(key, ownPersonId, people.GetAll(), groups.GetAll()));
 
     /// <summary>The people a stored key still names, for looking back at a past meal; empty when all of them are gone.</summary>
     public IReadOnlyList<PersonProfile> Named(string? key) => PartySelection.Named(key, people.GetAll(), groups.GetAll());

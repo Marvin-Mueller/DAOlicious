@@ -93,6 +93,7 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 
 **App**
 - [redesign.md](redesign.md): the "cookbook under glass" look: two layers, neutral buttons, motion, deliberate deviations from the prototype
+- [today-for.md](today-for.md): "Today for" sets itself from the week plan and the habit
 - [start-page.md](start-page.md): start page "Today", four tabs, where every feature goes
 - [settings.md](settings.md): one pattern for every setting, rows and sheets
 - [display-settings.md](display-settings.md): text size, plain language, reading aloud

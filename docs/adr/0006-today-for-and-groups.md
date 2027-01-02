@@ -24,7 +24,8 @@ preselection (group) including a default. Later, tastes should count too.
 - **The day's selection expires** at 04:00 local time (`Daolicious:TimeZone`, default
   `Europe/Zurich`). After that the default group applies, without a default group
   "everyone together". That is the safe direction: you do not accidentally get stuck on
-  a milder selection.
+  a milder selection. Since 2027-01-02 the week plan and the habit add people to that start, never
+  take any away ([features/today-for.md](../features/today-for.md)).
 - **Interaction:** "Today for" chips above the recipe list and below the traffic light on the
   recipe page; a tap toggles a person or selects a group (GET form
   with submit buttons, without JS). At least one person stays selected. Groups

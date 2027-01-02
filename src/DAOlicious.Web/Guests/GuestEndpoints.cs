@@ -85,14 +85,12 @@ public static class GuestEndpoints
                 return Results.LocalRedirect(MealPlanEndpoints.WeekUrl(today));
             }
 
-            var audience = audiences.Resolve(ctx);
-            var own = audience.People.Where(p => p.Guest is null).ToList();
-            var ownKey = own.Count == audience.People.Count ? audience.Key : string.Join(',', own.Select(p => p.Id));
+            var own = audiences.WithoutGuests(audiences.ForDay(ctx, invite.Day));
             var all = extras.GetAll();
             // Red stays in the list: a planned dish that is Red for the table still fills its course.
             var filter = new RecipeFilter(
                 HideRed: false,
-                Audience: [.. own.Concat(host.GuestsOf(invite)).Select(p => p.Settings)],
+                Audience: [.. own.People.Concat(host.GuestsOf(invite)).Select(p => p.Settings)],
                 Language: LanguagePreference.Resolve(ctx).Content);
             IReadOnlyList<RecipeListItem> evaluated = [.. recipes.Query(filter)
                 .Where(r => !(all.TryGetValue(r.Id, out var e) && e.DeletedAt is not null))];
@@ -103,7 +101,7 @@ public static class GuestEndpoints
                 return Results.LocalRedirect($"{week}&{MenuParam}={invite.Id}.{MenuComplete}");
             }
 
-            var planned = menu.Dishes.Count == 0 ? 0 : host.PlanMenu(invite, [.. menu.Dishes.Select(m => (m.Recipe.Id, m.Recipe.Title))], ownKey);
+            var planned = menu.Dishes.Count == 0 ? 0 : host.PlanMenu(invite, [.. menu.Dishes.Select(m => (m.Recipe.Id, m.Recipe.Title))], own.Key);
             return planned is { } n
                 ? Results.LocalRedirect($"{week}&{MenuParam}={invite.Id}.{n}")
                 : Results.LocalRedirect(week); // invitation gone or meal past meanwhile: nothing to report
