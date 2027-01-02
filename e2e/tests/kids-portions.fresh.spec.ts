@@ -1,7 +1,7 @@
 import { test, expect, expectNoHorizontalScroll , savePerson, openPersonSheet } from './fixtures';
 import { deletePerson } from './diary-person';
 
-// Children's portions (docs/plans/kids.md): a new person outside the household gets the age
+// Children's portions (docs/features/kids.md): a new person outside the household gets the age
 // group "1 to 3 years"; the person page names the share, and a recipe cooked for everyone
 // says "… und 1 Kind". Fresh household, so the shared demo people stay as they are.
 test('Person: a toddler counts as half a portion on the recipe page', async ({ page }, info) => {
@@ -37,7 +37,7 @@ test('Person: a toddler counts as half a portion on the recipe page', async ({ p
   }
 });
 
-// Appetite (docs/plans/kids.md, amendment "Appetite"): "Eher viel" on an adult survives saving, the person
+// Appetite (docs/features/kids.md, "Appetite"): "Eher viel" on an adult survives saving, the person
 // page names the quarter, and the recipe's portion sheet names the portions it counts with.
 test('Person: a big eater counts as a quarter more on the recipe page', { tag: '@ingest' }, async ({ page }, info) => {
   test.skip(info.project.name !== 'handy-fresh', 'fresh household, phone run only');

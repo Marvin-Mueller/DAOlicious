@@ -45,13 +45,13 @@ public sealed class ProfileStore(string filePath, Lock? gate = null, Func<DateOn
     /// null keeps the stored ones (callers that do not edit tastes, e.g. adding a guest).
     /// </summary>
     /// <param name="listScore">Score in the recipe list; null keeps the stored one.</param>
-    /// <param name="ageGroup">Age band (docs/plans/kids.md); null keeps the stored one.</param>
+    /// <param name="ageGroup">Age band (docs/features/kids.md); null keeps the stored one.</param>
     /// <param name="mild">
-    /// "Mag es mild" (docs/plans/kids.md point 4); null keeps the stored one. Choosing a band of 1 to 6 years
+    /// "Mag es mild" (docs/features/kids.md point 4); null keeps the stored one. Choosing a band of 1 to 6 years
     /// clears the stored switch, so the band's default (on, <see cref="PersonProfile.MildByDefault"/>)
     /// applies; afterwards the switch decides.
     /// </param>
-    /// <param name="appetite">Eats rather less or more (docs/plans/kids.md, amendment "Appetite"); null keeps the stored one.</param>
+    /// <param name="appetite">Eats rather less or more (docs/features/kids.md, "Appetite"); null keeps the stored one.</param>
     /// <param name="notLearned">What the learned taste is wrong about; null keeps the stored ones.</param>
     public PersonProfile Save(
         string? id, string name, IntoleranceSettings settings, IReadOnlyList<string>? dislikes = null, ListScore? listScore = null,

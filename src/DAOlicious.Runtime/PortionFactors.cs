@@ -10,11 +10,11 @@ namespace DAOlicious.Data;
 public sealed record PortionBand(int KcalMale, int KcalFemale, double Factor);
 
 /// <summary>
-/// Portion factor per age band (docs/plans/kids.md): band energy guide value divided by the
+/// Portion factor per age band (docs/features/kids.md): band energy guide value divided by the
 /// adult guide value (means of boys and girls, women and men), rounded to quarters. The table
 /// is data with its source (<c>data/portion-factors.json</c>), read once; the runtime only
 /// multiplies. Adults count 1, guests count 1. A person's appetite (eats rather less or more) multiplies
-/// the band factor (docs/plans/kids.md, amendment "Appetite").
+/// the band factor (docs/features/kids.md, "Appetite").
 /// </summary>
 public sealed class PortionFactors
 {

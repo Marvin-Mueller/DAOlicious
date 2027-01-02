@@ -304,7 +304,7 @@ Child-appropriate portions, milder spices and recipes kids can help with.
   "kids can help" tag on steps that are safe (stirring, washing, no knives or heat), set at
   ingest.
 - **No health claims about children;** intolerance settings work the same as for adults.
-- **Decided (26a, [plans/kids.md](kids.md)):**
+- **Decided (26a, [features/kids.md](../features/kids.md)):**
   age group from the D-A-CH bands on the person, portion factor from the energy guide values
   as knowledge base data, head count becomes portions, "mild" as a taste with `hot` tagged at
   ingest, "kids can help" step tags by strict keyword rules, no LLM.
@@ -578,8 +578,7 @@ ones.
   in the cooking mode (shares the speech synthesis of 22), a plain-language variant of the
   key texts (verdict, "why", disclaimer) as an optional locale-like setting. The a11y gate
   in CI (#120, #130) grows with each.
-- Design (45a, [plans/display-settings.md](display-settings.md),
-  plan `display-settings.md`): text size and plain language are device display
+- Design (45a, [features/display-settings.md](../features/display-settings.md)): text size and plain language are device display
   settings next to theme and accent; plain language is a `.Plain` overlay on a small key set,
   not a locale; read-aloud of each new step is a cooking-mode choice. Measured: the layout
   holds at 150 %, breaks at 200 % (tab bar, recipe page).

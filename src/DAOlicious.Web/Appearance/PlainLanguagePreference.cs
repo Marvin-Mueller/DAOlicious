@@ -1,7 +1,7 @@
 namespace DAOlicious.Web.Appearance;
 
 /// <summary>
-/// Plain language switch of this device (cookie, no server state; docs/plans/display-settings.md,
+/// Plain language switch of this device (cookie, no server state; docs/features/display-settings.md,
 /// point 4). When on, <see cref="Localization.Texts"/> shows the <c>Key.Plain</c> version of a
 /// text where one exists. Words change, never verdicts or reasons.
 /// </summary>

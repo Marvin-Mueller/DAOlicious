@@ -25,6 +25,9 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    `LeftOutLines.WordsAt`, without the preparation behind the food), also when a written version is shown; as written (`?version=original`) they stay.
    A portion taken out for somebody ([split-portion.md](split-portion.md)) is said at the top of
    the step that adds the line; the line shows the others' amount and what the portion gets.
+   **Amounts stand in a column of their own** (`AmountLine`, here and on the recipe page): `IngredientAmount.Split`
+   cuts the line as it is shown, already scaled and adapted, so scaling stays the one source. A line that starts with no
+   number, or with an amount longer than 9 characters, stays whole.
 2. **Static first**: without JavaScript the page is a list of all steps in large type,
    back/next are anchors. `js/cooking.js` turns it into one step per screen (buttons, swipe or a sideways trackpad gesture,
    arrow keys; the step sits in the URL hash via `replaceState`, so "back" leaves the

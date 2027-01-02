@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// Plain language (docs/plans/display-settings.md point 4): a device setting under
+// Plain language (docs/features/display-settings.md point 4): a device setting under
 // Settings → Darstellung; the verdict meaning, the "why" lines and the disclaimer get short
 // sentences, the verdict itself stays the same.
 test('"Einfach" switches the rating texts to plain language and back', async ({ page }) => {

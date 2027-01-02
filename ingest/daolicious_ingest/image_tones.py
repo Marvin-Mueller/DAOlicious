@@ -1,7 +1,7 @@
 """image_tones.py -- One calm colour per recipe photo, for the place it fills.
 
 The recipe page tints the photo's place with this colour before the image is painted, so
-the page does not flash an empty box (docs/plans/look-and-feel.md, stage 49c). Ingest
+the page does not flash an empty box (docs/design/README.md, "photo first"). Ingest
 only: the runtime reads the stored hex string and never opens an image.
 
 Stored in ``recipe_image_tones`` keyed by the web path (``/recipe-images/<file>``), not as a

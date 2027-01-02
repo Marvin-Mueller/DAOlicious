@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { ownPerson } from './diary-person';
 import { test, expect, expectNoHorizontalScroll } from './fixtures';
 
-// Text size per device (plans/display-settings.md): a segmented control under
+// Text size per device (features/display-settings.md): a segmented control under
 // Settings → Darstellung sets the dao-text cookie, <html data-text> raises the root size.
 // The reflow gate opens the main pages at 320 CSS px with "Sehr gross" (150 %) and fails on
 // sideways scrolling (WCAG 1.4.10); axe checks a few pages at that size too.

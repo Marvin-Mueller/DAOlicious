@@ -27,7 +27,7 @@ public sealed record CategoryTile(string Tag, RecipeListItem Cover, int Count);
 
 /// <summary>
 /// Photo shelves and category tiles at the top of the recipe list (
-/// docs/plans/look-and-feel.md). Pure and cheap: picks from the list as already evaluated for
+/// docs/design/README.md). Pure and cheap: picks from the list as already evaluated for
 /// "Today for", in its order (no scoring, ADR 0001). Only recipes with a photo and never
 /// "Passt nicht" go on a shelf; the plain list below stays complete.
 /// </summary>

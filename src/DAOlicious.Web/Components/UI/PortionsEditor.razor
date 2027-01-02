@@ -32,7 +32,7 @@ else
     </form>
 }
 @* The party for the verdict and the amounts; a tap opens "Heute für". Children are named, not
-   counted as fractions (docs/plans/kids.md). *@
+   counted as fractions (docs/features/kids.md). *@
 <button type="button" class="portions__party" popovertarget="@AudiencePicker.SheetIdFor()" aria-haspopup="dialog">@(_kids > 0 ? ForText : Audience.Guests > 0 ? T.Plural("Portions.PartyGuests", Audience.Guests, Audience.Label) : T["Portions.Party", Audience.Label])</button>
 
 @* The amounts scale by themselves; correcting the recipe's own portions is rare, so it waits
@@ -76,7 +76,7 @@ else
 
     protected override void OnParametersSet() => _kids = Audience.People.Count(p => p.AgeGroup != AgeGroup.Adult);
 
-    // Names people, not fractions (docs/plans/kids.md): "Für 2 Erwachsene und 1 Kind"; adults only as before.
+    // Names people, not fractions (docs/features/kids.md): "Für 2 Erwachsene und 1 Kind"; adults only as before.
     private string ForText
     {
         get
