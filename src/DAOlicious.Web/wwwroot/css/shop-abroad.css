@@ -1,4 +1,4 @@
-/* Shopping abroad (docs/plans/shopping-abroad.md): one slim row of small rings on the list, bars and rules in its sheet. */
+/* Shopping abroad (docs/features/shopping-abroad.md): one slim row of small rings on the list, bars and rules in its sheet. */
 .abroad {
     display: flex;
     flex-wrap: wrap;

@@ -13,7 +13,7 @@ namespace DAOlicious.Web.Shopping;
 public sealed record KindPrice(Market Shop, Market Than, int Percent, IReadOnlyList<(string Name, int Percent)> Items);
 
 /// <summary>
-/// Where a kind of food is mostly cheaper (docs/plans/shopping-abroad.md, 2-4), from what the household itself
+/// Where a kind of food is mostly cheaper (docs/features/shopping-abroad.md, 2-4), from what the household itself
 /// paid for the same items at both shops. It says something about items nobody compared yet; where a line has its
 /// own two prices, its own arrow is the better answer. Pure, no I/O.
 /// </summary>
@@ -25,14 +25,13 @@ public static class KindPrices
     /// <summary>Below this the difference is noise, as for a single item.</summary>
     private const decimal MinShare = 0.05m;
 
-    /// <summary>The cheaper shop per department, for the departments that have one.</summary>
-    /// <param name="here">Where the lines would be bought; null compares the household's shops with each other.</param>
+    /// <summary>Every pair of shops of which one is mostly cheaper, per department.</summary>
     /// <param name="shops">The household's shops.</param>
     /// <param name="prices">Every price per item in one currency.</param>
     /// <param name="final">What prices mean in the end.</param>
     /// <param name="departmentOf">Department of an item's name.</param>
-    public static IReadOnlyDictionary<string, KindPrice> For(
-        Market? here, IReadOnlyList<Market> shops, IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> prices,
+    public static IReadOnlyDictionary<string, IReadOnlyList<KindPrice>> Compare(
+        IReadOnlyList<Market> shops, IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> prices,
         FinalPrices final, Func<string, string> departmentOf)
     {
         ArgumentNullException.ThrowIfNull(shops);
@@ -41,58 +40,56 @@ public static class KindPrices
         ArgumentNullException.ThrowIfNull(departmentOf);
 
         // The department is looked up last: most items were only ever bought at one shop.
-        var kinds = prices.Values
-            .Select(paid => (paid[0].Name, At: shops
-                .Select(s => (Shop: s, Price: paid.FirstOrDefault(p => ShoppingPriceStore.IsFrom(p, s.Name, MarketCountry.Currency(s)))))
+        return prices.Values
+            .Select(paid => (paid[0].Name, At: shops.Select(s => (Shop: s, Price: PriceAt(paid, s)))
                 .Where(x => x.Price is not null).ToDictionary(x => x.Shop.Id, x => x.Price!, StringComparer.Ordinal)))
-            .Where(i => i.At.Count > 1 && (here is null || i.At.ContainsKey(here.Id)))
+            .Where(i => i.At.Count > 1)
             .GroupBy(i => departmentOf(i.Name), StringComparer.Ordinal)
-            .Where(g => g.Key != ShoppingDepartments.Other);
-        var result = new Dictionary<string, KindPrice>(StringComparer.Ordinal);
-        foreach (var kind in kinds)
-        {
-            var items = kind.ToList();
-            if ((here is null ? Cheapest(shops, items, final) : CheaperThan(here, shops, items, final)) is { } best)
-            {
-                result[kind.Key] = best;
-            }
-        }
-
-        return result;
+            .Where(g => g.Key != ShoppingDepartments.Other)
+            .ToDictionary(g => g.Key, g => Pairs(shops, [.. g], final), StringComparer.Ordinal);
     }
 
     /// <summary>
-    /// Whether the hint tells these lines anything: one is open that has no comparison of its own, is not bought at a
-    /// usual shop, and may still be brought home duty-free from there.
+    /// The shop worth naming for these lines, or null. Only for lines it tells something: open, without a usual shop and
+    /// without two comparable prices of their own; a shop abroad only while one of them may still come home duty-free.
     /// </summary>
-    public static bool Helps(
-        KindPrice kind, IEnumerable<ShoppingLine> lines, IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> prices,
-        IReadOnlyDictionary<string, ItemProduct> products, FinalPrices final)
+    /// <param name="pairs">The department's pairs (<see cref="Compare(IReadOnlyList{Market}, IReadOnlyDictionary{string, IReadOnlyList{PaidPrice}}, FinalPrices, Func{string, string})"/>).</param>
+    /// <param name="here">Where the lines would be bought; null = not decided yet.</param>
+    /// <param name="lines">The department's lines bought there.</param>
+    /// <param name="prices">Every price per item in one currency.</param>
+    /// <param name="usual">Id of the shop an item is usually bought at, by its merge key.</param>
+    /// <param name="final">What prices mean in the end.</param>
+    public static KindPrice? Best(
+        IReadOnlyList<KindPrice> pairs, Market? here, IEnumerable<ShoppingLine> lines,
+        IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> prices, Func<string, string?> usual, FinalPrices final)
     {
-        ArgumentNullException.ThrowIfNull(kind);
+        ArgumentNullException.ThrowIfNull(pairs);
         ArgumentNullException.ThrowIfNull(prices);
-        ArgumentNullException.ThrowIfNull(products);
+        ArgumentNullException.ThrowIfNull(usual);
         ArgumentNullException.ThrowIfNull(final);
-        return lines.Any(l => !l.Done
-            && !(products.TryGetValue(l.Key, out var product) && product.Market is not null)
-            && !(prices.TryGetValue(ShoppingPriceStore.Key(l.Name), out var paid) && IsKnown(paid, kind.Shop) && IsKnown(paid, kind.Than))
-            && (!final.IsAbroad(kind.Shop) || final.GroupOf(l) is not { } group || final.Fits(group, l, 0)));
+        var open = lines.Where(l => !l.Done && usual(l.Key) is null).ToList();
+        var possible = pairs.Where(p => open.Exists(l => final.HasRoom(l, p.Shop))).ToList();
+        // Undecided: a shop that no other possible one undercuts, with the smallest lead it has.
+        var candidates = here is null
+            ? possible.Where(p => possible.TrueForAll(o => o.Than.Id != p.Shop.Id)).OrderBy(p => p.Percent).DistinctBy(p => p.Shop.Id)
+            : possible.Where(p => p.Than.Id == here.Id);
+        return candidates.OrderByDescending(p => p.Percent)
+            .FirstOrDefault(p => open.Exists(l => final.HasRoom(l, p.Shop) && !IsAnswered(l, p, prices, final)));
     }
 
-    private static bool IsKnown(IReadOnlyList<PaidPrice> paid, Market shop) =>
-        paid.Any(p => ShoppingPriceStore.IsFrom(p, shop.Name, MarketCountry.Currency(shop)));
+    /// <summary>The line's own two prices say it already: its arrow, or that there is none.</summary>
+    private static bool IsAnswered(
+        ShoppingLine line, KindPrice pair, IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> prices, FinalPrices final) =>
+        prices.TryGetValue(ShoppingPriceStore.Key(line.Name), out var paid)
+        && PriceAt(paid, pair.Shop) is { } there && PriceAt(paid, pair.Than) is { } here
+        && final.Share(there, here) is not null;
 
-    private static KindPrice? CheaperThan(
-        Market here, IEnumerable<Market> shops, List<(string Name, Dictionary<string, PaidPrice> At)> items, FinalPrices final) =>
-        shops.Where(s => s.Id != here.Id).Select(s => Compare(s, here, items, final)).OfType<KindPrice>().MaxBy(k => k.Percent);
+    private static PaidPrice? PriceAt(IReadOnlyList<PaidPrice> paid, Market shop) =>
+        paid.FirstOrDefault(p => ShoppingPriceStore.IsFrom(p, shop.Name, MarketCountry.Currency(shop)));
 
-    /// <summary>The shop that undercuts another one and is undercut by none, with the smallest lead it has.</summary>
-    private static KindPrice? Cheapest(
-        IReadOnlyList<Market> shops, List<(string Name, Dictionary<string, PaidPrice> At)> items, FinalPrices final)
-    {
-        var leads = shops.SelectMany(a => shops.Where(b => b.Id != a.Id).Select(b => Compare(a, b, items, final))).OfType<KindPrice>().ToList();
-        return leads.Where(k => leads.TrueForAll(o => o.Than.Id != k.Shop.Id)).MinBy(k => k.Percent);
-    }
+    private static IReadOnlyList<KindPrice> Pairs(
+        IReadOnlyList<Market> shops, List<(string Name, Dictionary<string, PaidPrice> At)> items, FinalPrices final) =>
+        [.. shops.SelectMany(a => shops.Where(b => b.Id != a.Id).Select(b => Compare(a, b, items, final))).OfType<KindPrice>()];
 
     private static KindPrice? Compare(
         Market there, Market here, List<(string Name, Dictionary<string, PaidPrice> At)> items, FinalPrices final)
@@ -116,21 +113,17 @@ public static class KindPrices
     private static int Whole(decimal share) => (int)Math.Round(share * 100);
 }
 
-/// <summary>The hints for the household's list, worked out once per request and shop. File reads only.</summary>
+/// <summary>The hints for the household's list; the shops are compared once per request. File reads only.</summary>
 public sealed class KindPricesView(
     ShoppingListStore list, MarketStore markets, PriceBook prices, BorderView border, ShoppingProductStore products,
     OwnEntryDepartment departments, FeatureAreaStore areas)
 {
-    private readonly Dictionary<string, IReadOnlyDictionary<string, KindPrice>> _kinds = [with(StringComparer.Ordinal)];
-    private readonly Dictionary<string, string> _departments = [with(StringComparer.Ordinal)];
-    private IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>>? _prices;
-    private IReadOnlyDictionary<string, ItemProduct>? _products;
+    private (IReadOnlyDictionary<string, IReadOnlyList<PaidPrice>> Prices, IReadOnlyDictionary<string, IReadOnlyList<KindPrice>> Pairs)? _compared;
 
     /// <summary>The hint for a department of the list, or null.</summary>
     /// <param name="department">Department key.</param>
     /// <param name="lines">Its lines.</param>
-    /// <param name="market">The shop they are listed under; null = wherever the trip is now.</param>
-    public KindPrice? For(string department, IReadOnlyList<ShoppingLine> lines, Market? market)
+    public KindPrice? For(string department, IReadOnlyList<ShoppingLine> lines)
     {
         var favourites = markets.Favourites();
         if (favourites.Count < 2 || !areas.Shows(FeatureArea.Budget))
@@ -138,16 +131,19 @@ public sealed class KindPricesView(
             return null;
         }
 
-        var here = market ?? (ShoppingMarketEndpoints.TripMarkets(list, favourites) is [var stop, ..] ? stop : null);
-        _prices ??= prices.ByItem();
-        if (!_kinds.TryGetValue(here?.Id ?? "", out var kinds))
+        if (_compared is not { } compared)
         {
-            _kinds[here?.Id ?? ""] = kinds = KindPrices.For(here, favourites, _prices, border.Final, DepartmentOf);
+            var all = prices.ByItem();
+            _compared = compared = (all, KindPrices.Compare(favourites, all, border.Final, name => departments.For(null, name)));
         }
 
-        return kinds.TryGetValue(department, out var kind) && KindPrices.Helps(kind, lines, _prices, _products ??= products.All(), border.Final) ? kind : null;
+        // A line planned for a shop is compared with that one, the others with wherever the trip is now, if there is one.
+        var now = ShoppingMarketEndpoints.TripMarkets(list, favourites) is [var stop, ..] ? stop : null;
+        return compared.Pairs.TryGetValue(department, out var pairs) && pairs.Count > 0
+            ? lines.GroupBy(l => favourites.FirstOrDefault(m => m.Id == l.MarketId) ?? now)
+                .OrderBy(g => g.Key == now ? 0 : 1)
+                .Select(g => KindPrices.Best(pairs, g.Key, g, compared.Prices, key => products.UsualMarketId(key, favourites), border.Final))
+                .FirstOrDefault(k => k is not null)
+            : null;
     }
-
-    private string DepartmentOf(string name) =>
-        _departments.TryGetValue(name, out var known) ? known : _departments[name] = departments.For(null, name);
 }

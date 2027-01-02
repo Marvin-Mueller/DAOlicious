@@ -77,10 +77,14 @@ public sealed class FinalPrices(
     {
         ArgumentNullException.ThrowIfNull(line);
         ArgumentNullException.ThrowIfNull(there);
-        var counted = count?.OpenAbroad.Contains(line.Key) == true;
-        var hasRoom = !IsAbroad(there) || GroupOf(line) is not { } group || (counted ? FreeOf(group) >= 0 : Fits(group, line, 0));
-        return hasRoom && (!IsAbroad(there) || StaysFree(MarketOf(there), CostOf(line, there) - PartOf(line))) ? Compare(there, here) : null;
+        return HasRoom(line, IsAbroad(there)) && (!IsAbroad(there) || StaysFree(MarketOf(there), CostOf(line, there) - PartOf(line))) ? Compare(there, here) : null;
     }
+
+    /// <summary>Whether the line may come home duty-free from that shop; one planned abroad already is part of what is used.</summary>
+    internal bool HasRoom(ShoppingLine line, Market shop) => HasRoom(line, IsAbroad(shop));
+
+    private bool HasRoom(ShoppingLine line, bool abroad) =>
+        !abroad || GroupOf(line) is not { } group || (count?.OpenAbroad.Contains(line.Key) == true ? FreeOf(group) >= 0 : Fits(group, line, 0));
 
     /// <summary>
     /// How far a price abroad undercuts every price the household still knows from home: one shop there that is

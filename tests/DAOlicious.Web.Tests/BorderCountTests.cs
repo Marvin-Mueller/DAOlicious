@@ -10,7 +10,7 @@ using DAOlicious.Web.Shopping.Abroad;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Shopping abroad (docs/plans/shopping-abroad.md): country of a market, allowances, export slip.</summary>
+/// <summary>Shopping abroad (docs/features/shopping-abroad.md): country of a market, allowances, export slip.</summary>
 public sealed class BorderCountTests : IDisposable
 {
     private static readonly DateOnly Today = new(2026, 12, 25);

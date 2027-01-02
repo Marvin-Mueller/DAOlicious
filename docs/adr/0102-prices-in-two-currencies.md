@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-31
-- Plan: [plans/shopping-abroad.md](../plans/shopping-abroad.md)
+- Feature: [features/shopping-abroad.md](../features/shopping-abroad.md)
 
 ## Context
 

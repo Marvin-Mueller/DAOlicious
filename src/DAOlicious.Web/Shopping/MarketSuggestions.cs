@@ -16,7 +16,7 @@ public enum MarketSuggestionReason
     /// <summary>A free-from item (by its name), and a drugstore or organic shop is on the trip (48e).</summary>
     Kind = 2,
 
-    /// <summary>A little is missing there for the export slip, and the item was bought there before (docs/plans/shopping-abroad.md, 2b).</summary>
+    /// <summary>A little is missing there for the export slip, and the item was bought there before (docs/features/shopping-abroad.md, 2b).</summary>
     Slip = 3,
 }
 

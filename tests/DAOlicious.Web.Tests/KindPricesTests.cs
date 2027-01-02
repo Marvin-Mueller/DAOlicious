@@ -4,7 +4,7 @@ using DAOlicious.Web.Shopping.Abroad;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>Where a kind of food is mostly cheaper, from the household's own prices (docs/plans/shopping-abroad.md, 2-4).</summary>
+/// <summary>Where a kind of food is mostly cheaper, from the household's own prices (docs/features/shopping-abroad.md, 2-4).</summary>
 public sealed class KindPricesTests
 {
     private const string Vegetables = "produce";
@@ -42,8 +42,8 @@ public sealed class KindPricesTests
     {
         (string, decimal, decimal)[] items = [("Karotten", 2m, 1m), ("Lauch", 2m, 1m), ("Äpfel", 2m, 1m)];
 
-        Assert.Empty(KindPrices.For(Dear, [Dear, Cheap], Prices(items, At.AddDays(-200)), Final(), _ => Vegetables));
-        Assert.Empty(KindPrices.For(Dear, [Dear, Cheap], Prices(items, At), Final(), _ => ShoppingDepartments.Other));
+        Assert.Empty(KindPrices.Compare([Dear, Cheap], Prices(items, At.AddDays(-200)), Final(), _ => Vegetables)[Vegetables]);
+        Assert.Empty(KindPrices.Compare([Dear, Cheap], Prices(items, At), Final(), _ => ShoppingDepartments.Other));
     }
 
     [Fact]
@@ -52,9 +52,11 @@ public sealed class KindPricesTests
         string[] items = ["Karotten", "Lauch", "Äpfel"];
         var prices = items.ToDictionary(
             ShoppingPriceStore.Key, n => (IReadOnlyList<PaidPrice>)[Paid(n, 10m, Dear, At), Paid(n, 6m, Cheap, At), Paid(n, 8m, Third, At)]);
+        var pairs = KindPrices.Compare([Dear, Third, Cheap], prices, Final(), _ => Vegetables)[Vegetables];
 
-        var kind = KindPrices.For(null, [Dear, Third, Cheap], prices, Final(), _ => Vegetables)[Vegetables];
+        var kind = KindPrices.Best(pairs, null, [Line("Fenchel")], prices, _ => null, Final());
 
+        Assert.NotNull(kind);
         Assert.Equal((Cheap, Third, 25), (kind.Shop, kind.Than, kind.Percent));
     }
 
@@ -62,38 +64,47 @@ public sealed class KindPricesTests
     public void ALineWithItsOwnTwoPrices_OrAUsualShop_NeedsNoHint()
     {
         var prices = Prices([("Karotten", 2m, 1m), ("Lauch", 2m, 1m), ("Äpfel", 2m, 1m)], At);
-        var kind = KindPrices.For(Dear, [Dear, Cheap], prices, Final(), _ => Vegetables)[Vegetables];
-        var usual = Line("Fenchel");
+        var old = Prices([("Spinat", 2m, 1m)], At.AddDays(-250));
+        var pairs = KindPrices.Compare([Dear, Cheap], prices, Final(), _ => Vegetables)[Vegetables];
 
-        Assert.False(Helps(Line("Lauch")));
-        Assert.True(Helps(Line("Lauch"), Line("Fenchel")));
-        Assert.False(Helps(Line("Fenchel") with { Done = true }));
-        Assert.False(KindPrices.Helps(kind, [usual], prices, new Dictionary<string, ItemProduct> { [usual.Key] = new(usual.Key, "Fenchel lose", Dear.Name, At) }, Final()));
+        Assert.Null(Hint(null, Line("Lauch")));
+        Assert.NotNull(Hint(null, Line("Lauch"), Line("Fenchel")));
+        Assert.NotNull(Hint(null, Line("Spinat"))); // both prices are too old for an arrow
+        Assert.Null(Hint(null, Line("Fenchel") with { Done = true }));
+        Assert.Null(Hint(Dear.Id, Line("Fenchel")));
 
-        bool Helps(params ShoppingLine[] lines)
+        KindPrice? Hint(string? usual, params ShoppingLine[] lines)
         {
-            return KindPrices.Helps(kind, lines, prices, new Dictionary<string, ItemProduct>(), Final());
+            return KindPrices.Best(pairs, Dear, lines, prices.Concat(old).ToDictionary(), _ => usual, Final());
         }
     }
 
     [Fact]
-    public void MeatAbroad_OnlyWhileItIsDutyFree()
+    public void WithoutRoomForMeatAbroad_TheNextCheaperShopAtHomeIsNamed()
     {
-        var kind = new KindPrice(German, Dear, 40, []);
+        KindPrice[] pairs = [new(German, Dear, 40, []), new(Cheap, Dear, 10, [])];
 
-        Assert.True(Helps("800 g"));
-        Assert.False(Helps("1500 g")); // one person brings a kilo
+        Assert.Equal(German, Hint("800 g", []));
+        Assert.Equal(Cheap, Hint("1500 g", [])); // one person brings a kilo
+        Assert.Equal(German, Hint("800 g", ["800 g Rindfleisch"])); // planned abroad, so its own weight is used already
+        Assert.Equal(Cheap, Hint("800 g", ["800 g Rindfleisch", "800 g Hackfleisch"]));
 
-        bool Helps(string quantity)
+        Market? Hint(string quantity, string[] planned)
         {
-            return KindPrices.Helps(
-                kind, [Line("Rindfleisch", quantity, ShoppingDepartments.MeatAndFish)], new Dictionary<string, IReadOnlyList<PaidPrice>>(),
-                new Dictionary<string, ItemProduct>(), new FinalPrices(MarketCountry.Switzerland, [Dear, German], null, new BorderParty([], 1, 1), Today));
+            var count = BorderCount.Of(
+                [.. planned.Select((name, i) => new ShoppingEntry($"{i}", name[6..], 800, "g", null, [], false, null, null, false, Department: ShoppingDepartments.MeatAndFish, MarketId: German.Id))],
+                [German], [Dear, German], MarketCountry.Switzerland, new BorderParty([], 1, 1), new Dictionary<string, IReadOnlyList<PaidPrice>>(), Today);
+            var final = new FinalPrices(MarketCountry.Switzerland, [Dear, German, Cheap], count, new BorderParty([], 1, 1), Today);
+            return KindPrices.Best(pairs, Dear, [Line("Rindfleisch", quantity, ShoppingDepartments.MeatAndFish)], new Dictionary<string, IReadOnlyList<PaidPrice>>(), _ => null, final)?.Shop;
         }
     }
 
-    private static KindPrice? Find(Market here, params (string Name, decimal Dear, decimal Cheap)[] items) =>
-        KindPrices.For(here, [Dear, Cheap], Prices(items, At), Final(), _ => Vegetables).GetValueOrDefault(Vegetables);
+    private static KindPrice? Find(Market here, params (string Name, decimal Dear, decimal Cheap)[] items)
+    {
+        var prices = Prices(items, At);
+        var pairs = KindPrices.Compare([Dear, Cheap], prices, Final(), _ => Vegetables)[Vegetables];
+        return KindPrices.Best(pairs, here, [Line("Fenchel")], prices, _ => null, Final());
+    }
 
     private static FinalPrices Final() => new(null, [Dear, Cheap, Third], null, new BorderParty([], 1, 1), Today);
 

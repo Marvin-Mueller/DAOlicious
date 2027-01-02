@@ -4,7 +4,7 @@ using DAOlicious.Web.Profiles;
 namespace DAOlicious.Web.Shopping.Abroad;
 
 /// <summary>
-/// What to take along before a trip to shops with export slips to redeem (docs/plans/shopping-abroad.md, stage 3c).
+/// What to take along before a trip to shops with export slips to redeem (docs/features/shopping-abroad.md, stage 3c).
 /// The day is the household's usual one at such a shop, or the day a trip there was started. Stored data only, so the
 /// start page and the daily reminder say the same.
 /// </summary>

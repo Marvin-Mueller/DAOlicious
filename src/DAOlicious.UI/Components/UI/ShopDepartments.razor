@@ -14,7 +14,7 @@ else
 {
     @if (Note is not null && Groups.Count == 1)
     {
-        <div class="shop-group__head shop-group__head--bare">@Note(Groups[0])</div>
+        <div class="shop-group__head">@Note(Groups[0])</div>
     }
     <ShopLines Lines="Groups.SelectMany(group => group.Lines)" Line="Line" Label="@Label" />
 }

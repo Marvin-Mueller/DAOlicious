@@ -10,7 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace DAOlicious.Web.Tests;
 
-/// <summary>The allowances on the shopping list (docs/plans/shopping-abroad.md), end to end.</summary>
+/// <summary>The allowances on the shopping list (docs/features/shopping-abroad.md), end to end.</summary>
 public sealed class BorderPageTests : IDisposable
 {
     private static readonly Market German = new("node/1", "edeka", "Edeka Demo", "79761 Waldshut", "", 47.62, 8.21, null);
@@ -62,10 +62,11 @@ public sealed class BorderPageTests : IDisposable
     {
         var prices = _factory.Services.GetRequiredService<ShoppingPriceStore>();
         var aisles = _factory.Services.GetRequiredService<ShoppingAisleMemory>();
-        foreach (var item in new[] { "Lauch", "Fenchel", "Karotten" })
+        string[] dearer = ["Gurke", "Radieschen"];
+        foreach (var item in (string[])["Lauch", "Fenchel", "Karotten", "Kürbis", "Zucchini", "Rüebli", "Salat", "Peperoni", .. dearer])
         {
             aisles.Remember(item, "produce", DateTimeOffset.UtcNow);
-            _ = prices.Note([(item, "2")], German.Name, DateTimeOffset.UtcNow);
+            _ = prices.Note([(item, dearer.Contains(item) ? "9" : "2")], German.Name, DateTimeOffset.UtcNow);
             _ = prices.Note([(item, "6")], Swiss.Name, DateTimeOffset.UtcNow);
         }
 
@@ -75,8 +76,16 @@ public sealed class BorderPageTests : IDisposable
         var page = System.Net.WebUtility.HtmlDecode(await client.GetStringAsync(Page));
         Assert.Contains("data-testid=\"shop-kind\"", page, StringComparison.Ordinal);
         Assert.Contains("Meist günstiger bei EDEKA als bei Migros", page, StringComparison.Ordinal);
+        // The sheet shows what speaks against it as well.
+        Assert.All(dearer, item => Assert.Contains(item, page, StringComparison.Ordinal));
 
         _list.ChooseTrip(German.Id);
+        Assert.DoesNotContain("data-testid=\"shop-kind\"", await client.GetStringAsync(Page), StringComparison.Ordinal);
+
+        // Without a trip the shop the line is planned for counts: nothing to say at the cheaper one.
+        _list.ChooseTrip(null);
+        Assert.Contains("data-testid=\"shop-kind\"", await client.GetStringAsync(Page), StringComparison.Ordinal);
+        _ = _list.SetLineMarket(ShoppingList.KeyOf("Spinat"), German.Id);
         Assert.DoesNotContain("data-testid=\"shop-kind\"", await client.GetStringAsync(Page), StringComparison.Ordinal);
     }
 

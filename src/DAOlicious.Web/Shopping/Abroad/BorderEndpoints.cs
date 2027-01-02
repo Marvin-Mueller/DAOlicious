@@ -3,7 +3,7 @@ using DAOlicious.Domain;
 namespace DAOlicious.Web.Shopping.Abroad;
 
 /// <summary>
-/// The sheet behind the allowances on the shopping list (docs/plans/shopping-abroad.md): who
+/// The sheet behind the allowances on the shopping list (docs/features/shopping-abroad.md): who
 /// comes along, and hiding the whole thing. Plain form posts that patch the list in place.
 /// </summary>
 public static class BorderEndpoints

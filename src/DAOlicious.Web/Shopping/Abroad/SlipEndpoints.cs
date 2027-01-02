@@ -7,7 +7,7 @@ namespace DAOlicious.Web.Shopping.Abroad;
 
 /// <summary>
 /// One tap per step of an export slip (stamped, redeemed, none given) and per thing to take along
-/// (docs/plans/shopping-abroad.md, stage 3). Plain form posts that patch the page in place.
+/// (docs/features/shopping-abroad.md, stage 3). Plain form posts that patch the page in place.
 /// </summary>
 public static class SlipEndpoints
 {

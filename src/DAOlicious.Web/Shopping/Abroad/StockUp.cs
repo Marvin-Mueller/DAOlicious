@@ -34,7 +34,7 @@ public sealed record StockSuggestion(
 }
 
 /// <summary>
-/// What to buy ahead on a trip abroad (docs/plans/shopping-abroad.md, stage 4): only what the household buys
+/// What to buy ahead on a trip abroad (docs/features/shopping-abroad.md, stage 4): only what the household buys
 /// regularly anyway, keeps long enough and is cheaper there by its own paid prices, and only as much as it
 /// uses up in time and the limits leave room for. Without the size of a pack nothing is suggested, because then
 /// neither allowance nor sum could be told. Pure, no I/O.

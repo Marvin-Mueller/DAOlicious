@@ -75,6 +75,7 @@ The verdict itself, which every feature below builds on: [How a verdict is made]
 - [market-logos.md](market-logos.md): logos of the chains, and when they must be switched off
 - [in-store.md](in-store.md): the list opens by itself when the app is opened in a saved market
 - [multi-market-trip.md](multi-market-trip.md): one trip, several markets
+- [shopping-abroad.md](shopping-abroad.md): allowances, export slips, two currencies and the real final price, stocking up
 - [shopping-together.md](shopping-together.md): splitting the trip on the live list
 
 **Diary and eating out**

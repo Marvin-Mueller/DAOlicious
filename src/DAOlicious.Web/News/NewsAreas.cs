@@ -24,6 +24,7 @@ public static class NewsAreas
     [
         ("plan-budget", FeatureArea.Budget),
         ("shop-prices", FeatureArea.Budget),
+        ("shop-kind", FeatureArea.Budget),
         ("nutrition", FeatureArea.Nutrition),
         ("person-list-score", FeatureArea.Nutrition),
     ];

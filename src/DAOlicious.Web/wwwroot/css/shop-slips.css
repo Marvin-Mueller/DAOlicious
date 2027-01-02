@@ -1,4 +1,4 @@
-/* Export slips (docs/plans/shopping-abroad.md, stage 3): one line on the list, the slips in its sheet. */
+/* Export slips (docs/features/shopping-abroad.md, stage 3): one line on the list, the slips in its sheet. */
 /* One line with the button for shopping together; what to pack needs the whole width. */
 .slips { flex: 1 1 14rem; min-width: 0; }
 .slips:has(.slips__take) { flex-basis: 100%; margin-bottom: var(--space-3); }
