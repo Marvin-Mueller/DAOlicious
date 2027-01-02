@@ -12,7 +12,7 @@
             <h2 id="@($"{id}-title")" class="sheet__title">@T["Kitchen.Oven.Title"]</h2>
             <button type="button" class="btn btn--quiet" popovertarget="@id" popovertargetaction="hide">@T["Common.Done"]</button>
         </div>
-        <form method="post" action="@KitchenEndpoints.OvenPath" class="oven-sheet__modes" data-return-here>
+        <form method="post" action="@KitchenEndpoints.OvenPath" class="oven-sheet__modes" data-enhance data-return-here>
             <AntiforgeryToken />
             <input type="hidden" name="returnUrl" value="@ReturnUrl" />
             @foreach (var mode in Modes)
