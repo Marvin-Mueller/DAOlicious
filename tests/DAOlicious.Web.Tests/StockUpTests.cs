@@ -134,6 +134,23 @@ public sealed class StockUpTests
     [InlineData("Zuckermais", null)]
     public void OnlyFoodsThatKeep_AreKnown(string name, string? key) => Assert.Equal(key, StockFoods.Default.Of(name)?.Key);
 
+    [Theory]
+    [InlineData("1.5 kg Hackfleisch", true)]
+    [InlineData("Pouletbrust", true)]
+    [InlineData("Lachsfilet", true)]
+    [InlineData("Forelle", true)]
+    [InlineData("Thunfischsteak", true)]
+    [InlineData("Salami", false)]
+    [InlineData("Schinken", false)]
+    [InlineData("Räucherlachs", false)]
+    [InlineData("Lachs, geräuchert", false)]
+    [InlineData("Thunfisch", false)]
+    [InlineData("Forelle in Öl", false)]
+    [InlineData("TK Lachsfilet", false)]
+    [InlineData("Poulet tiefgekühlt", false)]
+    [InlineData("Fischstäbchen", false)]
+    public void OnlyFreshMeatAndFish_AreToFreezeAtOnce(string name, bool fresh) => Assert.Equal(fresh, StockFoods.Default.IsFreshMeatOrFish(name));
+
     private static (int, bool) Shape(StockSuggestion s) => (s.Packs, s.Freeze);
 
     private static PantryItem Row(params PantryAmount[] amounts) => new(ShoppingList.KeyOf("Reis"), "Reis", amounts, "pantry", Today);

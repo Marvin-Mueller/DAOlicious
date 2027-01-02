@@ -46,5 +46,5 @@
     text-decoration: none;
 }
 .went-home__count { display: inline-flex; align-items: center; gap: var(--space-1); }
-.went-home__freeze { display: inline-flex; align-items: center; gap: var(--space-1); margin-inline-end: auto; }
+.went-home__freeze { display: inline-flex; flex: 1; min-width: 0; align-items: center; gap: var(--space-1); margin-inline-end: auto; }
 .went-home form { margin: 0; }

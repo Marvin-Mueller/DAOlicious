@@ -16,6 +16,10 @@ public sealed class DepartureTests : IDisposable
     private static readonly Market German = new("node/1", "edeka", "Edeka Demo", "79761 Waldshut", "", 47.62, 8.21, null);
     private static readonly Market Swiss = new("node/2", "migros", "Migros Demo", "8000 Zürich", "", 47.38, 8.54, null);
 
+
+    /// <summary>Wednesday of a week without a public holiday, on which a shop would be closed.</summary>
+    private static readonly DateTimeOffset Now = new(2027, 1, 13, 12, 0, 0, TimeSpan.Zero);
+
     private readonly string _dir = Directory.CreateTempSubdirectory("dao-departure-").FullName;
     private readonly ShoppingListStore _list;
     private readonly BorderFactory _factory;
@@ -25,8 +29,9 @@ public sealed class DepartureTests : IDisposable
     {
         var favourites = Path.Combine(_dir, MarketStore.FavouritesFileName);
         File.WriteAllText(favourites, System.Text.Json.JsonSerializer.Serialize(new[] { German, Swiss }, System.Text.Json.JsonSerializerOptions.Web));
-        _list = new ShoppingListStore(Path.Combine(_dir, "shopping-list.json"));
-        _factory = new BorderFactory(_dir, _list, new MarketStore(Path.Combine(_dir, MarketStore.FileName), favourites), new BorderTripStore(new HouseholdFolder(_dir)));
+        var clock = new BorderFactory.FixedClock(Now);
+        _list = new ShoppingListStore(Path.Combine(_dir, "shopping-list.json")) { Clock = clock };
+        _factory = new BorderFactory(_dir, _list, new MarketStore(Path.Combine(_dir, MarketStore.FileName), favourites), new BorderTripStore(new HouseholdFolder(_dir)), clock);
         _client = _factory.CreateClient();
         _ = _list.AddOwn("Hackfleisch", department: "meat-fish");
     }
@@ -39,7 +44,7 @@ public sealed class DepartureTests : IDisposable
         Directory.Delete(_dir, recursive: true);
     }
 
-    private static DateOnly Today => DateOnly.FromDateTime(DateTime.UtcNow);
+    private static DateOnly Today => DateOnly.FromDateTime(Now.UtcDateTime);
 
     private HouseholdStores Home => _factory.Services.GetRequiredService<HouseholdRegistry>().Home;
 
@@ -48,7 +53,7 @@ public sealed class DepartureTests : IDisposable
     private ExportSlip StampedSlip()
     {
         var slip = Home.ExportSlips.Add(ExportSlip.Of(German, Today.AddDays(-9), 80m, "CH")!);
-        Home.ExportSlips.Stamp(slip.Id, stamped: true, DateTimeOffset.UtcNow);
+        Home.ExportSlips.Stamp(slip.Id, stamped: true, Now);
         return slip;
     }
 
@@ -102,10 +107,10 @@ public sealed class DepartureTests : IDisposable
 
         Home.ExportSlips.GoDigital(slip.Id, true);
         Assert.DoesNotContain(Chips, await Start(), StringComparison.Ordinal);
-        Home.ExportSlips.Stamp(slip.Id, stamped: true, DateTimeOffset.UtcNow);
-        Home.WalkOrders.Record([new WalkTick(Swiss.Id, "brot", "bakery", DateTimeOffset.UtcNow)]);
+        Home.ExportSlips.Stamp(slip.Id, stamped: true, Now);
+        Home.WalkOrders.Record([new WalkTick(Swiss.Id, "brot", "bakery", Now)]);
         Assert.Contains(Chips, await Start(), StringComparison.Ordinal); // bread at home, the trip is still ahead
-        Home.WalkOrders.Record([new WalkTick(German.Id, "brot", "bakery", DateTimeOffset.UtcNow)]);
+        Home.WalkOrders.Record([new WalkTick(German.Id, "brot", "bakery", Now)]);
         Assert.DoesNotContain(Chips, await Start(), StringComparison.Ordinal);
     }
 
@@ -114,9 +119,9 @@ public sealed class DepartureTests : IDisposable
     {
         _ = StampedSlip();
         ShopsOn(German, Today);
-        Home.WalkOrders.Record([new WalkTick("", "brot", "bakery", DateTimeOffset.UtcNow.AddDays(-1))]);
+        Home.WalkOrders.Record([new WalkTick("", "brot", "bakery", Now.AddDays(-1))]);
         Assert.Contains(Chips, await Start(), StringComparison.Ordinal); // yesterday's says nothing about today
-        Home.WalkOrders.Record([new WalkTick("", "milch", "dairy", DateTimeOffset.UtcNow)]);
+        Home.WalkOrders.Record([new WalkTick("", "milch", "dairy", Now)]);
         Assert.DoesNotContain(Chips, await Start(), StringComparison.Ordinal);
     }
 
@@ -167,6 +172,18 @@ public sealed class DepartureTests : IDisposable
         Home.WalkOrders.Record([new WalkTick(Swiss.Id, "brot", "bakery", evening.AddMinutes(30))]);
 
         Assert.Contains(">Mitnehmen</span>", await Start(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task OnAPublicHoliday_TheUsualDayIsNoShoppingDay()
+    {
+        _ = StampedSlip();
+        ShopsOn(German, Today);
+        Assert.Contains(Chips, await Start(), StringComparison.Ordinal);
+
+        await using var epiphany = new BorderFactory(_dir, _list, new MarketStore(Path.Combine(_dir, MarketStore.FileName), Path.Combine(_dir, MarketStore.FavouritesFileName)),
+            new BorderTripStore(new HouseholdFolder(_dir)), new BorderFactory.FixedClock(Now.AddDays(-7)));
+        Assert.DoesNotContain(Chips, await epiphany.CreateClient().GetStringAsync(new Uri("/", UriKind.Relative)), StringComparison.Ordinal);
     }
 
     [Fact]

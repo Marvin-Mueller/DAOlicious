@@ -45,16 +45,15 @@ public static partial class PublicHolidays
             return (date.Month, date.Day) is (12, 24 or 31) ? HolidayEffect.ShortDay : HolidayEffect.None;
         }
 
-        var rule = HolidayRule().Match(market.OpeningHours);
-        var closedThen = rule.Success
-            ? rule.Value.Contains("off", StringComparison.Ordinal) || rule.Value.Contains("closed", StringComparison.Ordinal)
-            : market.Hours?.Any(h => h.Day == Sunday) != true;
         // On a day without usual hours it makes no difference whether this region keeps the holiday.
         var closedAnyway = market.Hours?.Any(h => h.Day == ((int)date.DayOfWeek + 6) % 7) != true;
-        return closedThen && (everywhere || closedAnyway) ? HolidayEffect.Shut : HolidayEffect.Doubtful;
+        return KeepsHolidays(market) && (everywhere || closedAnyway) ? HolidayEffect.Shut : HolidayEffect.Doubtful;
     }
 
-    /// <summary>Closed for a holiday on a day the market is usually open.</summary>
+    /// <summary>
+    /// Closed for a holiday on a day the market is usually open. Only for a day that holds everywhere around the
+    /// market: without stored hours, a merely regional one says nothing.
+    /// </summary>
     public static bool Closes(Market market, DateOnly day)
     {
         ArgumentNullException.ThrowIfNull(market);
@@ -62,13 +61,22 @@ public static partial class PublicHolidays
         var usuallyOpen = market.Hours is { Count: > 0 } hours
             ? hours.Any(h => h.Day == ((int)date.DayOfWeek + 6) % 7)
             : date.DayOfWeek != DayOfWeek.Sunday;
-        return usuallyOpen && EffectOn(market, date) == HolidayEffect.Shut;
+        return usuallyOpen && On(market, date).Everywhere && KeepsHolidays(market);
+    }
+
+    private static bool KeepsHolidays(Market market)
+    {
+        var rule = HolidayRule().Match(market.OpeningHours);
+        return rule.Success
+            ? rule.Value.Contains("off", StringComparison.Ordinal) || rule.Value.Contains("closed", StringComparison.Ordinal)
+            : market.Hours?.Any(h => h.Day == Sunday) != true;
     }
 
     /// <summary>
     /// Baden-Württemberg and Bavaria share Epiphany, Corpus Christi and All Saints
-    /// (im.baden-wuerttemberg.de/de/service/feiertage, BayFTG Art. 1, checked 2027-01-02). The August days
-    /// hold in parts of Bavaria only. Postcodes that cross into another state are left out.
+    /// (im.baden-wuerttemberg.de/de/service/feiertage, BayFTG Art. 1). The August days
+    /// hold in parts of Bavaria only, so they stay doubtful from 80 to 95; 88 and 89 lie in both states.
+    /// Postcodes that cross into a third state are left out.
     /// </summary>
     private static (bool Everywhere, bool Somewhere)? SouthernGermany(string? postcode, DateTime date, bool corpusChristi)
     {

@@ -15,6 +15,12 @@ namespace DAOlicious.Web.Tests;
 /// <summary>The app on a household of its own, with markets on both sides of a border.</summary>
 internal sealed class BorderFactory(string dir, ShoppingListStore list, MarketStore markets, BorderTripStore trips, TimeProvider? clock = null) : WebApplicationFactory<Program>
 {
+    /// <summary>A day that does not depend on when the tests run.</summary>
+    internal sealed class FixedClock(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         _ = builder.ConfigureAppConfiguration((_, config) =>

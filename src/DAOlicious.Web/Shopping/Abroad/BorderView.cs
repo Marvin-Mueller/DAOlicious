@@ -43,9 +43,10 @@ public sealed class BorderView(
         ? field ??= TripGain.Of(count, Final, book.ByItem(), markets.Favourites(), amount => book.Purse.Convert(amount, count.Rules.Currency, own), ByCar)
         : null;
 
-    /// <summary>Meat or fish not frozen yet came the long way home: histamine grows with every hour it is warm.</summary>
-    public bool BroughtFresh(IEnumerable<ShoppingEntry> home) => home.Any(e => e.Department == "meat-fish"
-        && markets.Favourites().Any(m => m.Id == e.BoughtAt && Final.IsAbroad(m)));
+    /// <summary>The fresh meat and fish that came the long way home: histamine grows with every hour it is warm.</summary>
+    public IReadOnlyList<string> BroughtFresh(IEnumerable<ShoppingEntry> home) =>
+        [.. home.Where(e => StockFoods.Default.IsFreshMeatOrFish(e.Name) && markets.Favourites().Any(m => m.Id == e.BoughtAt && Final.IsAbroad(m)))
+            .Select(e => e.Name).Distinct(StringComparer.OrdinalIgnoreCase)];
 
     /// <summary>The household drives there.</summary>
     public bool ByCar => !trips.Get().NoCar;

@@ -99,6 +99,20 @@ public sealed class PublicHolidaysTests
         Assert.False(PublicHolidays.Closes(market with { OpeningHours = MoSa, Hours = [new(5, "08:00", "20:00")] }, new DateOnly(2027, 1, 6)));
     }
 
+    [Theory]
+    [InlineData("88045 Friedrichshafen", "2028-08-15")] // a Tuesday, kept in parts of Bavaria only
+    [InlineData("88045 Friedrichshafen", "2028-08-08")]
+    [InlineData("87435 Kempten", "2028-08-15")]
+    [InlineData("76133 Karlsruhe", "2026-10-31")] // Reformation Day, other states
+    [InlineData("76133 Karlsruhe", "2026-11-18")] // Repentance Day, Saxony
+    [InlineData("76133 Karlsruhe", "2027-03-08")]
+    public void WithoutHours_ARegionalHolidayClosesNothing(string town, string day)
+    {
+        var market = new Market("node/1", "demo", "Demo", town, "", 47.4, 8.5, null);
+
+        Assert.False(PublicHolidays.Closes(market, DateOnly.Parse(day, CultureInfo.InvariantCulture)));
+    }
+
     [Fact]
     public void AroundTheClock_StaysOpen_AndAnAustrianPostcodeIsNoSwissOne()
     {

@@ -39,7 +39,7 @@
                     @if (Border.Gain is { } gain)
                     {
                         <span class="abroad__gain" data-gain="@(gain.Net > 0 ? "" : null)" aria-hidden="true"><Icon Name="coins" /><span data-count-roll="abroad-gain">@TripWorth.Signed(gain.Net, Prices)</span></span>
-                        <span class="visually-hidden">@(gain.Net > 0 ? T["Shopping.Abroad.Gain.Worth", TripWorth.Whole(gain.Net, Prices)] : T["Shopping.Abroad.Gain.Dearer", TripWorth.Whole(gain.Net, Prices)])</span>
+                        <span class="visually-hidden">@GainText(gain.Net)</span>
                     }
                 </span>
                 <BorderScale Value="value" Currency="@count.Rules.Currency" />
@@ -259,6 +259,13 @@
 
     private string SlipText(decimal sum, decimal over) =>
         sum > over ? T["Shopping.Abroad.Zone.Slip"] : T["Shopping.Abroad.Zone.Missing", Number(Math.Floor(over - sum) + 1)];
+
+    private string GainText(decimal net) => net switch
+    {
+        > 0 => T["Shopping.Abroad.Gain.Worth", TripWorth.Whole(net, Prices)],
+        < 0 => T["Shopping.Abroad.Gain.Dearer", TripWorth.Whole(net, Prices)],
+        _ => T["Shopping.Abroad.Gain.Even"],
+    };
 
     private string Money(decimal value) => value.ToString("0.00", T.Language.Culture);
 

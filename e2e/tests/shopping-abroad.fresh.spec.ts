@@ -385,6 +385,10 @@ test('A scanned export slip: a new one is saved as its stamp says, a known one i
   const before = await readFile(walks, 'utf8').catch(() => '[]');
   const favourites = JSON.parse(await readFile(join(process.env.E2E_FRESH_DATA!, 'market-favourites.json'), 'utf8')) as { id: string; name: string }[];
   const marketId = favourites.find(m => m.name === shop)!.id;
+  // Open every day, so that the test does not depend on whether tomorrow is a public holiday there.
+  const openDaily = favourites.map(m => m.id === marketId
+    ? { ...m, hours: [0, 1, 2, 3, 4, 5, 6].map(day => ({ day, from: '08:00', to: '20:00' })) } : m);
+  await writeFile(join(process.env.E2E_FRESH_DATA!, 'market-favourites.json'), JSON.stringify(openDaily));
   const trips = [6, 13, 20].flatMap(days => [0, 1, 2, 3, 4].map(n => (
     { marketId, item: `ding${n}`, department: 'other', at: new Date(Date.now() - days * 86_400_000 + n * 1000).toISOString() })));
   await writeFile(walks, JSON.stringify([...JSON.parse(before), ...trips]));

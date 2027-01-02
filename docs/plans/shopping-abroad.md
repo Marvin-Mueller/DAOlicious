@@ -204,11 +204,11 @@ The app cannot learn from customs what became of a slip.
   for roads. The rate is data (`car` in the rules): the variable part of the TCS sample car, because the car is there
   anyway. "By car" in the sheet is one tap and remembered (`BorderTrip.NoCar`); without a place on the map there is no way.
 - **Holidays:** the row names the next day within six on which a shop of the trip is closed although it is usually open.
-  `PublicHolidays` knows the regional days of Baden-Württemberg and Bavaria by the postcode, since most people who cross
+  Only a holiday that surely holds at the shop counts. `PublicHolidays` knows the regional days of Baden-Württemberg and Bavaria by the postcode, since most people who cross
   the Swiss border shop there. The reminder to take slips along does not count such a day as a shopping day.
 - **Cold chain:** the list ends with chilled and frozen food anyway, unless the household's own way through the shop says
   otherwise, and the cool bag is part of what to take along. When fresh meat or fish from abroad has gone home, the
-  shopping page says to freeze it at once.
+  shopping page names it and says to freeze it at once; cured, cooked, tinned and frozen goods do not count (`stock-foods.json`).
 
 ## Sources (checked 2026-12-25)
 - Swiss allowances: [BAZG](https://www.bazg.admin.ch/en/duty-free-allowances-foodstuffs-alcohol-and-tobacco),

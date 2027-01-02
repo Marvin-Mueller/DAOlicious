@@ -1,5 +1,5 @@
 {
-  "note": "Foods worth buying ahead: how many months they keep unopened (or frozen right away), the lower end of the source's range. The first match wins; 'words' must match the head of the (German) name as in border-rules.json, 'except' anywhere in it rules the food out. What is not listed is never suggested, fish and cured meat on purpose, so a cut only counts together with its animal ('Filet' alone may be fish): frozen they keep only a month or two, and every day before that counts for histamine.",
+  "note": "Foods worth buying ahead: how many months they keep unopened (or frozen right away), the lower end of the source's range. The first match wins; 'words' must match the head of the (German) name as in border-rules.json, 'except' anywhere in it rules the food out. What is not listed is never suggested, fish and cured meat on purpose, so a cut only counts together with its animal ('Filet' alone may be fish): frozen they keep only a month or two, and every day before that counts for histamine. 'fish' is fresh fish, which the list only says to freeze at once when it was bought abroad; a name that mostly means a tin (tuna, mackerel) needs its cut. 'frozen' is bought frozen.",
   "checked": "2027-01-01",
   "sources": {
     "fsis": "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/shelf-stable-food",
@@ -28,5 +28,10 @@
     { "key": "beans", "months": 12, "freeze": false, "source": "bzfe",
       "words": ["kichererbsen\\b", "getrocknete (bohnen|erbsen)\\b"],
       "except": ["hummus", "mehl", "gekocht", "frisch", "salat"] }
-  ]
+  ],
+  "fish": {
+    "words": ["\\bfisch(filets?)?\\b", "\\b(lachs|lachsforellen?|forellen?|kabeljau|dorsch|zander|felchen|egli|saibling|seelachs|rotbarsch|heilbutt|dorade|wolfsbarsch|seezunge|schollen?|pangasius)(filets?|steaks?)?\\b", "\\b(thunfisch|makrelen)(filets?|steaks?)\\b"],
+    "except": ["geraeuchert", "raeucher", "gebeizt", "graved", "mariniert", "eingelegt", "paniert", "gebraten", "gegrillt", "gekocht", "getrocknet", "trocken", "gesalzen", "dose", "konserve", "\\bglas\\b", "\\bin (oel|oliven|sonnenblumen|wasser|eigen|tomaten|senf|sauce|sosse)", "im eigenen saft", "futter", "vegan", "vegetar", "veggie", "pflanz", "soja", "ersatz", "salat", "suppe", "sauce", "fond\\b", "gewuerz"]
+  },
+  "frozen": ["\\btk\\b", "tiefgekuehlt", "tiefkuehl", "gefroren", "gefrier"]
 }

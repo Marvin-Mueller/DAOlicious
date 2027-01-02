@@ -327,7 +327,7 @@ public sealed class BorderPageTests : IDisposable
         var page = System.Net.WebUtility.HtmlDecode(await client.GetStringAsync(Page));
         Assert.Contains(Row, page, StringComparison.Ordinal);
         Assert.Contains("1,5 von 1 kg", page, StringComparison.Ordinal);
-        Assert.Matches("(?s)went-home__freeze\">.*?Gleich einfrieren", page);
+        Assert.Matches("(?s)went-home__freeze\">.*?1.5 kg Hackfleisch gleich einfrieren", page);
         Assert.Matches("(?s)abroad__warn\">.*?</svg>Beim Zoll anmelden", page);
 
         // Moving on to another shop is the same trip; the day after, the allowance starts anew.
@@ -386,10 +386,5 @@ public sealed class BorderPageTests : IDisposable
 
     private BorderFactory At(string day) => new(
         _dir, _list, new MarketStore(Path.Combine(_dir, MarketStore.FileName), Path.Combine(_dir, MarketStore.FavouritesFileName)), _trips,
-        new FixedClock(DateTimeOffset.Parse(day + "T09:00:00Z", System.Globalization.CultureInfo.InvariantCulture)));
-
-    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
-    {
-        public override DateTimeOffset GetUtcNow() => now;
-    }
+        new BorderFactory.FixedClock(DateTimeOffset.Parse(day + "T09:00:00Z", System.Globalization.CultureInfo.InvariantCulture)));
 }
