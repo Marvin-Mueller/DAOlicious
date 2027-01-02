@@ -102,11 +102,11 @@ public sealed class StepOvenTests
     }
 
     [Fact]
-    public void An_unnamed_second_temperature_must_be_the_fan_difference()
+    public void An_unnamed_second_temperature_that_is_no_fan_difference_leaves_the_step()
     {
         const string step = "Bei 200 °C Ober-/Unterhitze, später 150 °C, backen.";
 
-        Assert.Equal("Bei 180 °C Umluft, später 150 °C, backen.", StepOven.Apply(step, OvenMode.Fan).Step);
+        Assert.Equal(step, StepOven.Apply(step, OvenMode.Fan).Step);
     }
 
     [Fact]
@@ -129,4 +129,54 @@ public sealed class StepOvenTests
         Assert.Equal((step, 0), (StepKitchen.Apply(step, null).Step, StepKitchen.Apply(step, null).Oven.Count));
         Assert.Equal("Bei 180 °C Umluft backen.", StepKitchen.Apply(step, new Kitchen(OvenMode.Fan)).Step);
     }
+
+    [Theory]
+    // A pair that does not add up, or a range beside a single number.
+    [InlineData("Backofen auf 200 °C (Umluft 175 °C) vorheizen.")]
+    [InlineData("Backofen auf 180-200 °C (Umluft 160 °C) vorheizen.")]
+    // A second scale.
+    [InlineData("Preheat the oven to 180°C fan (350°F).")]
+    [InlineData("Preheat the oven to 180°C fan/350°F.")]
+    [InlineData("Backofen auf 200 °C Ober-/Unterhitze (Gas Stufe 4) vorheizen.")]
+    // A mode word without a number of its own.
+    [InlineData("Bei 180 °C Ober-/Unterhitze oder Umluft backen.")]
+    [InlineData("Bei 200 °C Ober-/Unterhitze (Umluft nicht empfohlen) backen.")]
+    // A range that writes its unit twice.
+    [InlineData("Bei 180 °C - 200 °C Ober-/Unterhitze backen.")]
+    // The inside of the food, and a verb that looks like a mode.
+    [InlineData("Roast until the centre reaches 75 °C and fan the slices.")]
+    [InlineData("Bei Umluft garen, bis 60 °C Kerntemperatur erreicht sind.")]
+    // A later number without a mode would stay on the other scale.
+    [InlineData("Ofen auf 220 °C Ober-/Unterhitze vorheizen, dann auf 180 °C reduzieren.")]
+    // Another device.
+    [InlineData("Bei 180 °C in der Heissluft-Fritteuse garen.")]
+    [InlineData("Bei 180 °C in der Heißluftfritteuse garen.")]
+    // A bracket that goes on, an oven named by its mode, words behind an unnamed number.
+    [InlineData("Backofen auf 200 °C (Umluft 180 °C; Gas: Stufe 3) vorheizen.")]
+    [InlineData("Backofen auf 200 °C (Umluft 180 °C, mittlere Schiene) vorheizen.")]
+    [InlineData("Preheat a fan oven to 180°C.")]
+    [InlineData("Ofen auf 200 °C Ober-/Unterhitze oder 180 °C mit Dampf vorheizen.")]
+    public void A_step_that_is_not_read_to_the_end_stays_as_written(string step)
+    {
+        foreach (var mode in new OvenMode?[] { null, OvenMode.Fan, OvenMode.Conventional })
+        {
+            var (shown, settings) = StepOven.Apply(step, mode);
+
+            Assert.Equal(step, shown);
+            Assert.Empty(settings);
+        }
+    }
+
+    [Theory]
+    [InlineData("Bei 200 °C Ober-/Unterhitze/170 °C Umluft backen.", "Bei 170 °C Umluft backen.")]
+    [InlineData("Hornear a 200 °C calor arriba y abajo o 180 °C con aire.", "Hornear a 180 °C con aire.")]
+    [InlineData("Ofe uf 200 °C Ober-/Underhitz vorheize.", "Ofe uf 180 °C Umluft vorheize.")]
+    [InlineData("Bei 180-200 °C Ober-/Unterhitze (160-180 °C Umluft) backen.", "Bei 160-180 °C Umluft backen.")]
+    public void More_wordings_a_fan_household_reads(string step, string shown) =>
+        Assert.Equal(shown, StepOven.Apply(step, OvenMode.Fan).Step);
+
+    [Fact]
+    public void A_dialect_step_gets_its_own_word_for_top_and_bottom_heat() =>
+        Assert.Equal("Ofe uf 200 °C Ober-/Underhitz (180 °C Umluft) vorheize.".Replace(" (180 °C Umluft)", "", StringComparison.Ordinal),
+            StepOven.Apply("Ofe uf 200 °C Ober-/Underhitz (180 °C Umluft) vorheize.", OvenMode.Conventional).Step);
 }

@@ -2,6 +2,7 @@
 @using DAOlicious.Web.Planning
 @using DAOlicious.Web.Recipes
 @inject DeviceMeasures Device
+@inject DAOlicious.Web.Kitchens.KitchenStore Kitchens
 
 @* One recipe of the printed menu (docs/features/menu-booklet.md) or cookbook (printed-cookbook.md): the amounts for its table, the substitutes
    already in place with the original beside them, the ingredients next to the steps. Says the
@@ -125,7 +126,8 @@
         // Also for a written version: only its substitutes are worked into the steps.
         var leftOutNames = LeftOutLines.NamesOf(SplitLines.WithoutPicked(text, Entry.Party.People, Entry.Party.Guests));
         var lineNames = AdaptedRecipe.LineNames(text);
-        _steps = [.. text.Instructions.Select(s => AdaptedRecipe.MarkStep(Device.Step(s), InPlace, leftOutNames, lineNames))];
+        var kitchen = Kitchens.Get();
+        _steps = [.. text.Instructions.Select(s => AdaptedRecipe.MarkStep(Device.Step(s, kitchen).Step, InPlace, leftOutNames, lineNames))];
         _notes = [.. Notes(text)];
     }
 

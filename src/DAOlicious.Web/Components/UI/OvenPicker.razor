@@ -11,7 +11,7 @@
         <input type="hidden" name="returnUrl" value="@ReturnUrl" />
         <div class="segmented segmented--fill" role="group" aria-labelledby="oven-heading">
             <button type="submit" name="@KitchenEndpoints.OvenField" value="@KitchenEndpoints.Forget" class="segmented__item"
-                    aria-pressed="@Pressed(null)" data-testid="oven-none">@T["Kitchen.Oven.AsWritten"]</button>
+                    aria-pressed="@Pressed(null)" data-testid="oven-none">@T["Kitchen.Oven.Recipe"]</button>
             @foreach (var mode in Enum.GetValues<OvenMode>())
             {
                 <button type="submit" name="@KitchenEndpoints.OvenField" value="@KitchenEndpoints.ValueOf(mode)" class="segmented__item"

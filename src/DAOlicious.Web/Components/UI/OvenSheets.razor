@@ -12,7 +12,7 @@
             <h2 id="@($"{id}-title")" class="sheet__title">@T["Kitchen.Oven.Title"]</h2>
             <button type="button" class="btn btn--quiet" popovertarget="@id" popovertargetaction="hide">@T["Common.Done"]</button>
         </div>
-        <form method="post" action="@KitchenEndpoints.OvenPath" class="oven-sheet__modes" data-enhance data-return-here>
+        <form method="post" action="@KitchenEndpoints.OvenPath" class="oven-sheet__modes" data-enhance data-close-sheet data-return-here>
             <AntiforgeryToken />
             <input type="hidden" name="returnUrl" value="@ReturnUrl" />
             @foreach (var mode in Modes)
@@ -20,7 +20,8 @@
                 var label = mode == OvenMode.Fan ? setting.Fan : setting.Conventional;
                 <button type="submit" name="@KitchenEndpoints.OvenField" value="@KitchenEndpoints.ValueOf(mode)" class="oven-tile"
                         aria-pressed="@(Chosen == mode ? "true" : "false")" aria-label="@($"{Name(mode)}, {label}")">
-                    <StepPicture Scene="StepScene.Oven" Temperature="@Degrees(label)" Heat="mode" Empty />
+                    <StepPicture Scene="StepScene.Oven" Heat="mode" Empty />
+                    <span class="oven-tile__degrees">@label</span>
                     <span class="oven-tile__name"><Icon Name="@StepText.OvenIcon(mode)" />@Name(mode)</span>
                     @if ((setting.Named ?? mode) == mode)
                     {
@@ -45,11 +46,4 @@
     [Parameter, EditorRequired] public string ReturnUrl { get; set; } = "";
 
     private string Name(OvenMode mode) => mode == OvenMode.Fan ? T["Kitchen.Oven.Fan"] : T["Kitchen.Oven.Conventional"];
-
-    /// <summary>The number as an oven's display shows it: "180 °C" is "180°".</summary>
-    internal static string Degrees(string label)
-    {
-        var end = label.AsSpan().LastIndexOfAnyInRange('0', '9') + 1;
-        return string.Concat(label.AsSpan(0, end).Trim(), "\u00b0");
-    }
 }

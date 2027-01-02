@@ -67,31 +67,36 @@ Amounts of ingredients already follow the party (scaling, `StepAmounts`).
 
 ## Design (stage 1, then the same frame for the rest)
 
-- **`StepKitchen.Apply(step, kitchen)`** returns the step as the household cooks it and the list
-  of changes (`KitchenChange(Shown, Recipe, Kind)`). `CookingContent` and `RecipeSteps` call
-  it on the stored (metric) text before `DeviceMeasures.Step`, so everything after it (measures,
-  substitutes, left-out lines, timers, scenes, the oven's temperature) works on the changed text
-  unchanged. `StepText` gets the changes in the device's measures and turns their spans into
-  chips.
-- **Oven reading (`StepOven`)**: temperatures in an oven clause (the same exclusions as
-  `StepScenes.Temperature`: core temperatures, liquids), with the mode words next to them
-  ("Ober-/Unterhitze", "O/U", "Umluft", "Heissluft"; "fan", "convection", "conventional",
-  "top and bottom heat"; "ventilador", "aire", "calor arriba y abajo"), single, as a range and as a
-  pair in its usual forms ("200 °C Ober-/Unterhitze (180 °C Umluft)", "200 °C (Umluft 180 °C)",
-  "180 °C Umluft oder 200 °C Ober-/Unterhitze"). Grill settings and gas marks stay.
+- **`StepKitchen.Apply(step, kitchen)`** returns the step as the household cooks it and the oven
+  temperatures in it that can be set another way (`OvenSetting`). `DeviceMeasures.Step(step,
+  kitchen)` calls it on the stored (metric) text and then converts, so everything after it
+  (measures, substitutes, left-out lines, timers, scenes, the oven's temperature) works on the
+  changed text unchanged. `CookingContent`, `RecipeSteps` and the menu's recipe sheet use it;
+  `StepText` turns the settings into chips.
+- **Oven reading (`StepOven`)**: temperatures in an oven clause (`StepScenes.IsOvenHeat` leaves
+  out core temperatures and liquids), with the mode words next to them ("Ober-/Unterhitze",
+  "O/U", "Umluft", "Heissluft", the dialect's "Ober-/Underhitz"; "fan", "convection",
+  "conventional", "top and bottom heat"; "ventilador", "con aire", "calor arriba y abajo"),
+  single, as a range and as a pair in its usual forms ("200 °C Ober-/Unterhitze (180 °C
+  Umluft)", "200 °C (Umluft 180 °C)", "180 °C Umluft oder 200 °C Ober-/Unterhitze").
+  **A step is read whole or not at all**: a second scale (°F, gas mark), a temperature without
+  a mode beside a named one, a mode word without a number, a pair that is not 20 degrees apart
+  where one side is unnamed, a bracket that goes on, or an oven named by its mode ("a fan
+  oven") leave the whole step as written, without a chip. Grill settings and air fryers stay.
 - **Household store `kitchen.json`** (ADR 0012 pattern, one small file per household): `oven`
   (`fan`, `conventional` or absent), later `airFryer`, and the devices the household said it
   lacks. Endpoint `POST /kitchen/oven` (antiforgery) from the chip's sheet, back to the same
   screen (`js/kitchen.js` puts the open step into the return address).
 - **The chip and its sheet.** A temperature with a named mode is a chip: mode symbol and the
-  number. A tap opens a sheet with one picture tile per way to cook the step (oven with two
-  bars "200°", oven with fan "180°", later the air fryer "180° · 16 Min."); the recipe's own
+  number; the mode's word stays in the chip for screen readers and reading aloud. A tap opens
+  a sheet with one picture tile per way to cook the step (oven with two bars, oven with fan,
+  later the air fryer), each with its temperature under the picture; the recipe's own
   carries a small mark, the household's is selected. Choosing one is the whole interaction. No
   sentence on the sheet.
 - **Picture.** The oven scene gets the fan in its back wall when the step is cooked with fan;
   the air fryer gets a scene of its own (stage 2).
-- **Motion.** After a choice the page returns to the same screen and the chip's number counts
-  to the new value (CSS, reduced motion: none).
+- **Motion.** After a choice the sheet closes, the page returns to the same screen and the
+  changed chips pop once (`.step-chip--changed`; reduced motion: no pop, the number just changes).
 - **Settings.** "Euer Ofen" under Settings → Sprache, below the measures (`OvenPicker`): as in the
   recipe, top and bottom heat, or fan. The place to change or forget what a tap in a step set. It
   grows into "Eure Küche" with the next devices.
@@ -112,8 +117,8 @@ Amounts of ingredients already follow the party (scaling, `StepAmounts`).
 
 ## Tests
 
-`StepOvenTests` (every wording form, three languages, what must stay), `StepKitchenTests`,
-`KitchenStoreTests`, endpoint tests, a fresh-household E2E (tap the chip, pick fan, the next
+`StepOvenTests` (every wording form, three languages and the dialect, what must stay),
+`KitchenStoreTests`, `KitchenPageTests` (endpoint, both pages, settings), a fresh-household E2E (tap the chip, pick fan, the next
 recipe shows fan), the 389 demo steps before and after as a diff (no change without a kitchen).
 
 ## Risks and limits

@@ -40,7 +40,8 @@ public sealed record OvenSetting(string Text, string Label, OvenMode? Mode, stri
 
 /// <summary>
 /// Oven temperatures in the household's own mode (docs/plans/kitchen-fit.md, A1). Only a temperature
-/// whose mode the recipe names is read: a bare one could mean either, so it stays as written.
+/// whose mode the recipe names is read: a bare one could mean either, so it stays as written, and
+/// so does the whole step it stands in, or the step would mix two scales.
 /// Fan is top and bottom heat less <see cref="Difference"/> degrees. Reads the stored, metric step.
 /// </summary>
 public static partial class StepOven
@@ -70,7 +71,7 @@ public static partial class StepOven
         {
             if (span.For(step, oven) is not { } setting)
             {
-                continue;
+                return (step, []);
             }
 
             _ = shown.Append(step, at, span.Start - at).Append(setting.Text);
@@ -81,9 +82,19 @@ public static partial class StepOven
         return (shown.Append(step, at, step.Length - at).ToString(), settings);
     }
 
+    /// <summary>
+    /// The oven temperatures of the step that are read to the end. A step is read whole or not at all: next to a
+    /// temperature, a mode word or a bracket that is not understood, a changed number would contradict the rest.
+    /// </summary>
     private static List<Span> Read(string step)
     {
-        var heats = Temperature().Matches(step).Select(Heat.Of).OfType<Heat>().ToList();
+        if (Fahrenheit().IsMatch(step))
+        {
+            return [];
+        }
+
+        // The inside of a roast and the water of a bath are no setting of the oven, and no mode word is theirs.
+        var heats = Temperature().Matches(step).Select(Heat.Of).OfType<Heat>().Where(heat => StepScenes.IsOvenHeat(step, heat.Start)).ToList();
         if (heats.Count == 0)
         {
             return [];
@@ -91,42 +102,53 @@ public static partial class StepOven
 
         foreach (Match word in Mode().Matches(step))
         {
-            Bind(step, heats, word);
+            if (!Bind(step, heats, word))
+            {
+                return [];
+            }
         }
 
         var spans = new List<Span>();
         for (var i = 0; i < heats.Count; i++)
         {
             var heat = heats[i];
-            if (i + 1 < heats.Count && Pair(step, heat, heats[i + 1]) is { } pair)
+            var span = i + 1 < heats.Count ? Pair(step, heat, heats[i + 1]) : null;
+            i += span is null ? 0 : 1;
+            span ??= heat.Mode is not null && Closed(step, heat.End, heat.Opened) is { } end ? new(heat.Start, end, heat, null) : null;
+            if (span is null)
             {
-                spans.Add(pair);
-                i++;
+                return [];
             }
-            else if (heat.Mode is not null)
-            {
-                spans.Add(new(heat.Start, Closed(step, heat.End, heat.Opened), heat, null));
-            }
+
+            spans.Add(span);
         }
 
         return spans;
     }
 
     /// <summary>Gives the mode word to the temperature it stands with: the one before it, or the one after it where a bracket, comma or "or" starts anew.</summary>
-    private static void Bind(string step, List<Heat> heats, Match word)
+    /// <returns>False when the word stands with no temperature, or names the oven itself ("a fan oven"), which no number can replace.</returns>
+    private static bool Bind(string step, List<Heat> heats, Match word)
     {
         var before = heats.FindLast(h => h.Mode is null && h.End <= word.Index && Leads().IsMatch(step[h.End..word.Index]));
         var after = heats.Find(h => h.Mode is null && h.Start >= word.Index + word.Length && Follows().IsMatch(step[(word.Index + word.Length)..h.Start]));
         var anew = before is not null && step.AsSpan(before.End, word.Index - before.End).Trim().Length > 0;
         var mode = word.Groups["fan"].Success ? OvenMode.Fan : OvenMode.Conventional;
+        if (word.Value.EndsWith("oven", StringComparison.OrdinalIgnoreCase) || (before ?? after) is null)
+        {
+            return false;
+        }
+
         if (after is not null && (before is null || anew))
         {
             after.Take(word, mode, opened: false);
         }
         else
         {
-            before?.Take(word, mode, opened: step.AsSpan(before.End, word.Index - before.End).Contains('('));
+            before!.Take(word, mode, opened: step.AsSpan(before.End, word.Index - before.End).Contains('('));
         }
+
+        return true;
     }
 
     /// <summary>Two temperatures side by side for the two modes; one of them may go unnamed when it is the hotter or cooler one as it must be.</summary>
@@ -141,17 +163,27 @@ public static partial class StepOven
         var fan = (first.Mode ?? Other(second.Mode!.Value)) == OvenMode.Fan ? first : second;
         var conventional = ReferenceEquals(fan, first) ? second : first;
         var gap = conventional.Low - fan.Low;
-        return gap is >= 10 and <= 30 && ((first.Mode is not null && second.Mode is not null) || gap == Difference)
-            ? new(first.Start, Closed(step, second.End, between.Contains('(', StringComparison.Ordinal) || second.Opened), conventional, fan)
+        var sameStep = conventional.High is not { } top || top - fan.High == gap;
+        var both = first.Mode is not null && second.Mode is not null;
+        // An unnamed second number must end the pair in plain sight, or words behind it may still say what it is.
+        var ends = second.Mode is not null || Ends().IsMatch(step.AsSpan(second.End));
+        return gap is >= 10 and <= 30 && sameStep && (both || gap == Difference) && ends
+            && Closed(step, second.End, between.Contains('(', StringComparison.Ordinal) || second.Opened) is { } end
+            ? new(first.Start, end, conventional, fan)
             : null;
     }
 
-    /// <summary>Where the span ends: behind the bracket it opened.</summary>
-    private static int Closed(string step, int end, bool opened)
+    /// <summary>Where the span ends: behind the bracket it opened. Null when that bracket goes on with something else.</summary>
+    private static int? Closed(string step, int end, bool opened)
     {
+        if (!opened)
+        {
+            return end;
+        }
+
         var rest = step.AsSpan(end);
         var bracket = rest.TrimStart();
-        return opened && bracket.StartsWith(")") ? end + (rest.Length - bracket.Length) + 1 : end;
+        return bracket.StartsWith(")") ? end + (rest.Length - bracket.Length) + 1 : null;
     }
 
     private static OvenMode Other(OvenMode mode) => mode == OvenMode.Fan ? OvenMode.Conventional : OvenMode.Fan;
@@ -227,12 +259,10 @@ public static partial class StepOven
         internal void Take(Match word, OvenMode mode, bool opened)
         {
             (Mode, Word, Opened) = (mode, word.Value, opened);
-            Language = (word.Groups["en"].Success, word.Groups["es"].Success) switch
-            {
-                (true, _) => "en",
-                (_, true) => "es",
-                _ => "de",
-            };
+            Language = word.Groups["en"].Success ? "en"
+                : word.Groups["es"].Success ? "es"
+                : word.Groups["gsw"].Success ? "gsw"
+                : "de";
             (Start, End) = (Math.Min(Start, word.Index), Math.Max(End, word.Index + word.Length));
         }
 
@@ -265,6 +295,7 @@ public static partial class StepOven
             ("en", _) => "top and bottom heat",
             ("es", OvenMode.Fan) => "con ventilador",
             ("es", _) => "calor arriba y abajo",
+            ("gsw", OvenMode.Conventional) => "Ober-/Underhitz",
             (_, OvenMode.Fan) => "Umluft",
             _ => "Ober-/Unterhitze",
         };
@@ -273,15 +304,23 @@ public static partial class StepOven
     private const RegexOptions Options = RegexOptions.CultureInvariant | RegexOptions.IgnoreCase;
 
     /// <summary>Degrees Celsius, single or as a range; no Fahrenheit and no bare number.</summary>
-    [GeneratedRegex(@"(?<![\d/,.])(?<low>\d{2,3})(?:\s?(?:-|\u2013|bis|to|a)\s?(?<high>\d{2,3}))?\s?(?:[\u00b0\u00ba]\s?C\b|[\u00b0\u00ba](?!\s?F)|Grad(?:\sCelsius)?\b|degrees(?:\sCelsius)?\b|grados\b)", Options, RegexLimits.MatchMs)]
+    [GeneratedRegex(@"(?<![\d,.]|\d/)(?<low>\d{2,3})(?:\s?(?:-|\u2013|bis|to|a)\s?(?<high>\d{2,3}))?\s?(?:[\u00b0\u00ba]\s?C\b|[\u00b0\u00ba](?!\s?F)|Grad(?:\sCelsius)?\b|degrees(?:\sCelsius)?\b|grados\b)", Options, RegexLimits.MatchMs)]
     private static partial Regex Temperature();
 
     /// <summary>The two modes in the three languages of the steps. No grill setting and no device named after its air.</summary>
     [GeneratedRegex(
-        @"(?<fan>\b(?:Umluft|Hei(?:ss|\u00df)luft)\b(?![-\s]?grill)|(?<en>\bfan(?:[-\s](?:oven|forced|assisted))?\b|\bconvection\b)|(?<es>\bcon ventilador\b|\bventilador\b|\bconvecci[o\u00f3]n\b))"
-        + @"|(?<conv>\bOber-?\s?(?:/|und|&|\+)?\s?-?\s?Unterhitze\b|\bO\.?\s?/\s?U\b\.?(?:-Hitze)?|(?<en>\btop(?:\s(?:and|&)\s|\s?/\s?|-)bottom heat\b|\bconventional(?:\s(?:oven|heat))?\b)|(?<es>\bcalor arriba y abajo\b))",
+        @"(?<fan>\b(?:Umluft|Hei(?:ss|\u00df)luft)\b(?![-\s]?(?:grill|fritt))|(?<en>\bfan(?:[-\s](?:oven|forced|assisted))?\b|\bconvection\b)|(?<es>\bcon ventilador\b|\bventilador\b|\bconvecci[o\u00f3]n\b|\bcon aire\b))"
+        + @"|(?<conv>\bOber-?\s?(?:/|und|&|\+)?\s?-?\s?Unterhitze\b|(?<gsw>\bOber-?\s?(?:/|und|&|\+)?\s?-?\s?Underhitz\b)|\bO\.?\s?/\s?U\b\.?(?:-Hitze)?|(?<en>\btop(?:\s(?:and|&)\s|\s?/\s?|-)bottom heat\b|\bconventional(?:\s(?:oven|heat))?\b)|(?<es>\bcalor arriba y abajo\b))",
         Options, RegexLimits.MatchMs)]
     private static partial Regex Mode();
+
+    /// <summary>A second scale beside the Celsius one: changing one of the two would make them disagree.</summary>
+    [GeneratedRegex(@"\d\s?[\u00b0\u00ba]\s?F\b|Fahrenheit|\bGas\s?(?:mark|Stufe)", Options, RegexLimits.MatchMs)]
+    private static partial Regex Fahrenheit();
+
+    /// <summary>Behind the last number of a pair: the bracket closes, the sentence ends or goes on after a comma.</summary>
+    [GeneratedRegex(@"^\s*(?:[).,;:!]|$)", Options, RegexLimits.MatchMs)]
+    private static partial Regex Ends();
 
     /// <summary>What may stand between a temperature and the mode word behind it.</summary>
     [GeneratedRegex(@"^[\s,(/]*(?:(?:oder|bzw\.?|or|o|und|and|y|bei|mit|with|con)\s)?$", Options, RegexLimits.MatchMs)]

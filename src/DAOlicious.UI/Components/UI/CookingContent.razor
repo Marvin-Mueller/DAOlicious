@@ -67,7 +67,7 @@
             var used = Listed(screen.Number - 1);
             var scene = SceneOf(screen.Number - 1);
             <li class="cook-step @(scene == StepScene.None ? null : "cook-step--pictured")" id="schritt-@screen.Number" data-recipe-step="@screen.Step" data-step>
-                <StepPicture Scene="scene" Heat="@(_fitted[screen.Number - 1].Oven is [{ Mode: { } heat }] ? heat : null)" Empty="StepWork.KindOf(_shown[screen.Number - 1], cold: true) == StepWorkKind.Preheat" Temperature="@StepScenes.Temperature(_shown[screen.Number - 1])" Foods="FoodsOf(screen.Number - 1)" />
+                <StepPicture Scene="scene" Heat="@HeatOf(screen.Number - 1)" Empty="StepWork.KindOf(_shown[screen.Number - 1], cold: true) == StepWorkKind.Preheat" Temperature="@StepScenes.Temperature(_shown[screen.Number - 1])" Foods="FoodsOf(screen.Number - 1)" />
                 @* The bar above shows where one is; the words are for screen readers and reading aloud. *@
                 <p class="cook-step__label">
                     <span class="cook-step__count">@T["Cook.Step", screen.Step, Recipe.Instructions.Count]</span>
@@ -255,6 +255,10 @@
     private List<List<StepAmount>> _amounts = [];
 
     private int Last => _screens.Count;
+
+    /// <summary>How the screen's oven heats: the mode of its one temperature that is still in the words shown.</summary>
+    private OvenMode? HeatOf(int index) =>
+        _fitted[index].Oven.Where(setting => _shown[index].Contains(setting.Text, StringComparison.Ordinal)).ToList() is [{ Mode: { } heat }] ? heat : null;
 
     protected override void OnParametersSet()
     {

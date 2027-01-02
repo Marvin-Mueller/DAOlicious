@@ -97,7 +97,8 @@ html body:has(.cook, .cook-away) .fsearch { display: none; }
 .cook-step .hint + .cook-step__list { margin-top: var(--space-2); }
 
 /* A duration in the step: tap to start a timer. */
-.timer-chip {
+/* .step-chip: a word of the step that can be tapped; .timer-chip is the one that starts a timer. */
+.timer-chip, .step-chip {
     display: inline-flex;
     align-items: baseline;
     gap: var(--space-1);
@@ -112,21 +113,21 @@ html body:has(.cook, .cook-away) .fsearch { display: none; }
     cursor: pointer;
     transition: transform var(--dur-fast) var(--ease);
 }
-.timer-chip:active { transform: scale(0.96); }
+.timer-chip:active, .step-chip:active { transform: scale(0.96); }
 /* The step text around a chip loses its spaces when it is split; the chip keeps them. */
-.timer-chip { margin-inline: 0.2em; }
+.timer-chip, .step-chip { margin-inline: 0.2em; }
 /* On the recipe page the chip is a quiet link into the cooking mode (prototype: no rim). */
-.steps__item .timer-chip { border-color: transparent; text-decoration: none; }
+.steps__item .timer-chip, .steps__item .step-chip { border-color: transparent; text-decoration: none; }
 /* Started: a short pop under the finger; while it runs the chip stays filled. */
 .timer-chip.is-running { background: var(--color-accent); color: var(--color-on-accent); }
-.timer-chip--started { animation: timer-chip-pop var(--dur-slow) var(--ease-spring); }
+.timer-chip--started, .step-chip--changed { animation: timer-chip-pop var(--dur-slow) var(--ease-spring); }
 @keyframes timer-chip-pop { 40% { transform: scale(1.08); } }
-.timer-chip:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.timer-chip .icon { width: 1em; height: 1em; align-self: center; }
+.timer-chip:focus-visible, .step-chip:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.timer-chip .icon, .step-chip .icon { width: 1em; height: 1em; align-self: center; }
 
 /* An oven temperature the household can set for its own oven (docs/plans/kitchen-fit.md): the chip opens the two
    ways to heat as pictures; the chosen one is kept for every recipe. */
-.oven-sheet__modes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.oven-sheet__modes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-3); }
 .oven-tile {
     position: relative;
     display: grid;
@@ -147,8 +148,9 @@ html body:has(.cook, .cook-away) .fsearch { display: none; }
 .oven-tile:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 /* Also on a short screen, where the steps give up their pictures: here the picture is the choice. */
 .oven-tile .step-picture { display: block; width: 100%; height: auto; margin: 0; padding: var(--space-3); }
-.oven-tile__name { display: inline-flex; align-items: center; gap: var(--space-1); font-weight: var(--weight-strong); }
-.oven-tile__name .icon { width: 1.1em; height: 1.1em; }
+.oven-tile__degrees { font: var(--type-headline); font-variant-numeric: tabular-nums; }
+.oven-tile__name { display: inline-flex; align-items: center; gap: var(--space-1); padding-inline: var(--space-2); color: var(--color-text-2); text-align: center; overflow-wrap: anywhere; }
+.oven-tile__name .icon { flex: none; width: 1.1em; height: 1.1em; }
 .oven-tile__recipe {
     position: absolute;
     inset-block-start: var(--space-2);

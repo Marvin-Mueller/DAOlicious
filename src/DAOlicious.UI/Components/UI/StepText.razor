@@ -9,8 +9,10 @@
 {
     @if (oven is not null)
     {
-        <button type="button" class="timer-chip oven-chip @(oven.Changed ? "oven-chip--own" : null)" popovertarget="@oven.SheetId" aria-haspopup="dialog"
-                aria-label="@oven.Text"><Icon Name="@OvenIcon(oven.Mode)" />@(oven.Mode is null ? oven.Text : oven.Label)</button>
+        @* Only the number shows beside the mode's symbol; the mode's word stays in the text for reading aloud (js/cook-voice.js). *@
+        var spoken = oven.Mode is not null && oven.Text.StartsWith(oven.Label, StringComparison.Ordinal) ? oven.Text[oven.Label.Length..] : null;
+        <button type="button" class="step-chip oven-chip @(oven.Changed ? "oven-chip--own" : null)" popovertarget="@oven.SheetId" aria-haspopup="dialog"
+                aria-label="@oven.Text"><Icon Name="@OvenIcon(oven.Mode)" />@(spoken is null ? oven.Text : oven.Label)<span class="visually-hidden">@spoken</span></button>
     }
     else if (time is not null)
     {
@@ -72,12 +74,15 @@
             }
 
             var rest = segment.Text;
-            // In reading order, so the same words twice go to their own setting each.
-            while (next < Oven.Count && rest.IndexOf(Oven[next].Text, StringComparison.Ordinal) is >= 0 and var at)
+            // In reading order, so the same words twice go to their own setting each. A setting whose sentence
+            // was left out is not in the words any more: the next one that is takes its turn.
+            while (Enumerable.Range(next, Oven.Count - next).Select(n => (Setting: n, At: rest.IndexOf(Oven[n].Text, StringComparison.Ordinal)))
+                       .Where(found => found.At >= 0).Select(found => ((int Setting, int At)?)found).FirstOrDefault() is var (setting, at))
             {
                 Timed(rest[..at]);
-                _pieces.Add((null, [], Oven[next]));
-                rest = rest[(at + Oven[next++].Text.Length)..];
+                _pieces.Add((null, [], Oven[setting]));
+                rest = rest[(at + Oven[setting].Text.Length)..];
+                next = setting + 1;
             }
 
             Timed(rest);
