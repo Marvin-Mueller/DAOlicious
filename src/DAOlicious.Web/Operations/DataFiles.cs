@@ -27,6 +27,8 @@ public static class DataFiles
         // Devices that get the daily reminder (ADR 0049): push endpoints and keys, no content.
         DAOlicious.Web.Reminders.ReminderStore.FileName,
         PlanSettingsStore.FileName,
+        // How the household's kitchen cooks (docs/plans/kitchen-fit.md).
+        DAOlicious.Web.Kitchens.KitchenStore.FileName,
         BorderTripStore.FileName,
         ExportSlipStore.FileName,
         // Areas of the app the household switched off (ADR 0078).

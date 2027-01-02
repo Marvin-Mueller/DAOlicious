@@ -67,7 +67,7 @@
             var used = Listed(screen.Number - 1);
             var scene = SceneOf(screen.Number - 1);
             <li class="cook-step @(scene == StepScene.None ? null : "cook-step--pictured")" id="schritt-@screen.Number" data-recipe-step="@screen.Step" data-step>
-                <StepPicture Scene="scene" Empty="StepWork.KindOf(_shown[screen.Number - 1], cold: true) == StepWorkKind.Preheat" Temperature="@StepScenes.Temperature(_shown[screen.Number - 1])" Foods="FoodsOf(screen.Number - 1)" />
+                <StepPicture Scene="scene" Heat="@HeatOf(screen.Number - 1)" Empty="StepWork.KindOf(_shown[screen.Number - 1], cold: true) == StepWorkKind.Preheat" Temperature="@StepScenes.Temperature(_shown[screen.Number - 1])" Foods="FoodsOf(screen.Number - 1)" />
                 @* The bar above shows where one is; the words are for screen readers and reading aloud. *@
                 <p class="cook-step__label">
                     <span class="cook-step__count">@T["Cook.Step", screen.Step, Recipe.Instructions.Count]</span>
@@ -103,7 +103,7 @@
                     </div>
                 }
                 <p class="cook-step__text">
-                    <StepText Text="@Device.Step(screen.Text)" Number="screen.Step" Adapted="Adapted" LeftOut="LeftOut" LineNames="_lineNames" Amounts="_amounts[screen.Number - 1]" TimerLabel="@(time => T["Cook.Timer.SetTo", time])" />
+                    <StepText Text="@_fitted[screen.Number - 1].Step" Oven="_fitted[screen.Number - 1].Oven" Number="screen.Step" Adapted="Adapted" LeftOut="LeftOut" LineNames="_lineNames" Amounts="_amounts[screen.Number - 1]" TimerLabel="@(time => T["Cook.Timer.SetTo", time])" />
                 </p>
                 @(StepExtras is null ? null : StepExtras(screen))
                 @if (screen.Note is { } note)
@@ -161,6 +161,9 @@
 
     /// <summary>What the amounts are multiplied by for the people eating along.</summary>
     [Parameter] public double Factor { get; set; } = 1.0;
+
+    /// <summary>The household's kitchen (docs/plans/kitchen-fit.md); null = the steps as written.</summary>
+    [Parameter] public Kitchen? Kitchen { get; set; }
 
     /// <summary>The adapted view the recipe page showed; null = as written.</summary>
     [Parameter] public AdaptedRecipe? Adapted { get; set; }
@@ -245,11 +248,17 @@
     private StepScene SceneOf(int index) =>
         EndServes && index == _screens.Count - 1 && _scenes[index] == StepScene.Serve ? StepScene.None : _scenes[index];
 
+    // Each screen's text for the household's kitchen, in the device's measures.
+    private List<(string Step, IReadOnlyList<OvenSetting> Oven)> _fitted = [];
     private List<IReadOnlyList<AdaptedSegment>> _words = [];
     private IReadOnlyList<string> _shown = [];
     private List<List<StepAmount>> _amounts = [];
 
     private int Last => _screens.Count;
+
+    /// <summary>How the screen's oven heats: the mode of its one temperature that is still in the words shown.</summary>
+    private OvenMode? HeatOf(int index) =>
+        _fitted[index].Oven.Where(setting => _shown[index].Contains(setting.Text, StringComparison.Ordinal)).ToList() is [{ Mode: { } heat }] ? heat : null;
 
     protected override void OnParametersSet()
     {
@@ -264,7 +273,8 @@
         _gone = adapts ? DAOlicious.Data.LeftOutLines.WordsOf(Recipe, LeftOutLines) : [];
         _unmarked = [.. IngredientMarks.Unmarked(_marks, Recipe.Flags).Except(goneFromSteps).OrderByDescending(FlagText.Blocks)];
         _lineNames = AdaptedRecipe.LineNames(Recipe);
-        _words = [.. _screens.Select(screen => StepText.Mark(Device.Step(screen.Text), Adapted, LeftOut, _lineNames))];
+        _fitted = [.. _screens.Select(screen => Device.Step(screen.Text, Kitchen))];
+        _words = [.. _fitted.Select(fitted => StepText.Mark(fitted.Step, Adapted, LeftOut, _lineNames))];
         // From the words that are left: a sentence that is left out takes its pan along.
         _shown = [.. _words.Select(words => string.Concat(words.Where(s => !s.LeftOut).Select(s => s.Text)))];
         _scenes = StepScenes.ForAll(_shown);

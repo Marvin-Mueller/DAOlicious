@@ -4,6 +4,21 @@
 <section class="section" aria-labelledby="ds-cook">
     <h2 id="ds-cook" class="section__title">Kochmodus</h2>
     <p class="cook-step__text">Die Zwiebeln <button type="button" class="timer-chip"><Icon Name="clock" />5 Minuten</button> andünsten.</p>
+    @* An oven temperature that can be set (docs/plans/kitchen-fit.md): the chip in the step and the tiles of its sheet. *@
+    <p class="cook-step__text">Bei <button type="button" class="step-chip oven-chip"><Icon Name="oven-fan" />180 °C<span class="visually-hidden"> Umluft</span></button> backen.</p>
+    <div class="oven-sheet__modes">
+        <button type="button" class="oven-tile" aria-pressed="false">
+            <StepPicture Scene="StepScene.Oven" Heat="OvenMode.Conventional" Empty />
+            <span class="oven-tile__degrees"><Icon Name="oven-both" />200 °C</span>
+            <span class="oven-tile__name">Ober-/Unterhitze</span>
+            <span class="oven-tile__recipe">Rezept</span>
+        </button>
+        <button type="button" class="oven-tile" aria-pressed="true">
+            <StepPicture Scene="StepScene.Oven" Heat="OvenMode.Fan" Empty />
+            <span class="oven-tile__degrees"><Icon Name="oven-fan" />180 °C</span>
+            <span class="oven-tile__name">Umluft</span>
+        </button>
+    </div>
     @* A step in pictures (StepPicture, StepAmounts): the scene with its ingredients, amounts at their word, a substitute that opens its sheet. *@
     <StepPicture Scene="StepScene.Pan" Foods="@(["potato", "onion"])" />
     <p class="cook-step__text"><AdaptedText Segments="_step" InStep="true" Amounts="_amounts" /></p>

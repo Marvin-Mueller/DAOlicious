@@ -70,6 +70,9 @@ and a screen that does not turn off. The phone is often offline in the kitchen (
    with a tin, a temperature or a long time, and has no picture when it may be either, nor has a waffle iron. The oven
    shows a temperature only when exactly one can be meant. Decorative for screen readers, which keep "Schritt 2 von 4".
    The first screen shows the ingredients as tiles with the same drawings.
+   **Oven temperatures** whose mode the recipe names are chips like the times: a tap offers fan or top and bottom
+   heat as two oven pictures, the household keeps the answer, and the step, its picture and the recipe page show that
+   temperature from then on (`StepOven`, [plans/kitchen-fit.md](../plans/kitchen-fit.md)).
 4. **Timers live in the browser** (`localStorage`, end time instead of a countdown), so
    they survive a reload and an enhanced navigation, and ring on any page of the web app:
    a chime of three rising notes (Web Audio, woken on every tap on the cooking page, so a timer that survived

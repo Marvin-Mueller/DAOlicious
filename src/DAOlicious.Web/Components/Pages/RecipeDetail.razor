@@ -266,6 +266,7 @@ else
         </div>
         @Dock(Version)
         <RecipeTimers />
+        <OvenSheets Settings="OvenSettings" Chosen="KitchenStore.Get().Oven" ReturnUrl="@(new Uri(Nav.Uri).PathAndQuery)" />
         @* What changed, on paper: the "Warum?" sheet does not print. *@
         @WhyChanges(flags, Version, answered: false, print: true)
         @if (Alternative is (true, var other))
@@ -379,7 +380,7 @@ else
 
     private RenderFragment Steps(string? version) => __builder =>
     {
-        <RecipeSteps data-version-part="steps" Recipe="ShownRecipeFor(version)" Adapted="ShownAdaptedFor(version)" LeftOut="ShownLeftOutFor(version)">
+        <RecipeSteps data-version-part="steps" Recipe="ShownRecipeFor(version)" Kitchen="KitchenFor(version)" Adapted="ShownAdaptedFor(version)" LeftOut="ShownLeftOutFor(version)">
             <Mark Context="step"><StepMediaMark Recipe="ShownRecipeFor(version)" Step="step" Photos="StepMarkPhotosFor(version)" /></Mark>
         </RecipeSteps>
         <RecipeNutrition data-version-part="nutrition" Recipe="ShownRecipeFor(version)" Servings="_servings" />

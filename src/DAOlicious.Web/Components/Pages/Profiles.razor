@@ -113,6 +113,7 @@
 <SettingsSheet Id="@LanguageSheet" Title="@T["Language.Title"]" Open="@(Sheet == LanguageSheet)">
     <LanguageOptions ReturnUrl="@($"/profile?sheet={LanguageSheet}")" />
     <MeasurePicker ReturnUrl="@($"/profile?sheet={LanguageSheet}")" />
+    <OvenPicker ReturnUrl="@($"/profile?sheet={LanguageSheet}")" />
 </SettingsSheet>
 <SettingsLookSheet Open="@(Sheet == SettingsLookSheet.Id)" />
 <SettingsPermissionsSheet />

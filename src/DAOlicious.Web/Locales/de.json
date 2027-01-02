@@ -3424,5 +3424,9 @@
   "Help.Host.Q": "Was schicke ich, wenn uns jemand einlädt?",
   "Help.Host.A": "Tippe unter „Auswärts“ bei der Allergiekarte auf „Für Gastgeber“, wähle den Tag und teile den Link.\nWer für euch kocht, prüft dort ohne Konto eine Zutat, ein Gericht oder ein ganzes Rezept, getippt, als Link oder als Foto, und sieht, ob es passt und was zu ändern ist. Darunter stehen eure Liste, passende Gerichte und Wörter für den Einkauf, aber keine Namen.\nSie gilt bis zum Ende des Essenstags; am selben Ort beendest du sie früher.",
   "Privacy.Stored.Hosts.Title": "Links für Gastgeber",
-  "Privacy.Stored.Hosts": "Machst du unter „Auswärts“ einen Link für jemanden, der für euch kocht, sieht jeder mit diesem Link ohne Anmeldung, was die gewählten Personen zusammen nicht vertragen und nicht mögen, ohne Namen. Er gilt bis zum Ende des Essenstags oder bis du ihn beendest. Was dort jemand prüft, löschen wir nach wenigen Stunden, spätestens beim nächsten Start der App danach. Fotos, Links und ganze Rezepte können dafür an Claude gehen. Ein Rezept bekommt ihr nur, wenn die Person es mit euch teilt. Was jemand schon gesehen oder kopiert hat, lässt sich nicht zurückholen."
+  "Privacy.Stored.Hosts": "Machst du unter „Auswärts“ einen Link für jemanden, der für euch kocht, sieht jeder mit diesem Link ohne Anmeldung, was die gewählten Personen zusammen nicht vertragen und nicht mögen, ohne Namen. Er gilt bis zum Ende des Essenstags oder bis du ihn beendest. Was dort jemand prüft, löschen wir nach wenigen Stunden, spätestens beim nächsten Start der App danach. Fotos, Links und ganze Rezepte können dafür an Claude gehen. Ein Rezept bekommt ihr nur, wenn die Person es mit euch teilt. Was jemand schon gesehen oder kopiert hat, lässt sich nicht zurückholen.",
+  "Kitchen.Oven.Title": "Euer Ofen",
+  "Kitchen.Oven.Fan": "Umluft",
+  "Kitchen.Oven.Conventional": "Ober-/Unterhitze",
+  "Kitchen.Oven.Recipe": "Rezept"
 }

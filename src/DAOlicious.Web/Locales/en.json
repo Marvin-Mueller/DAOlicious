@@ -3424,5 +3424,9 @@
   "Help.Host.Q": "What do I send when someone invites us?",
   "Help.Host.A": "Under “Eating out”, tap “For your host” below the allergy card, pick the day and share the link.\nWhoever cooks for you checks an ingredient, a dish or a whole recipe there, typed, as a link or as a photo, without an account, and sees whether it suits you and what to change. Below are your list, dishes that suit you and words for the shop, but no names.\nIt works until the end of the day of the meal; you can end it earlier in the same place.",
   "Privacy.Stored.Hosts.Title": "Links for hosts",
-  "Privacy.Stored.Hosts": "If you make a link under “Eating out” for someone who cooks for you, anyone with that link sees, without signing in, what the chosen people together can't have and don't like, without names. It works until the end of the day of the meal or until you end it. What someone checks there is deleted after a few hours, at the latest when the app next starts after that. Photos, links and whole recipes can go to Claude for it. You only get a recipe if that person shares it with you. What someone has already seen or copied can't be taken back."
+  "Privacy.Stored.Hosts": "If you make a link under “Eating out” for someone who cooks for you, anyone with that link sees, without signing in, what the chosen people together can't have and don't like, without names. It works until the end of the day of the meal or until you end it. What someone checks there is deleted after a few hours, at the latest when the app next starts after that. Photos, links and whole recipes can go to Claude for it. You only get a recipe if that person shares it with you. What someone has already seen or copied can't be taken back.",
+  "Kitchen.Oven.Title": "Your oven",
+  "Kitchen.Oven.Fan": "Fan",
+  "Kitchen.Oven.Conventional": "Top and bottom heat",
+  "Kitchen.Oven.Recipe": "Recipe"
 }

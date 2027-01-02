@@ -212,6 +212,23 @@ public static partial class StepScenes
         return found is [var only] ? only + "\u00b0" : null;
     }
 
+    /// <summary>Whether the temperature at <paramref name="index"/> is the oven's: not the food's inside, nor a liquid's.</summary>
+    internal static bool IsOvenHeat(string text, int index)
+    {
+        var start = 0;
+        foreach (Match cut in Clause().Matches(text))
+        {
+            if (cut.Index >= index)
+            {
+                return !OtherHeat(StepWork.Fold(text[start..cut.Index]));
+            }
+
+            start = cut.Index + cut.Length;
+        }
+
+        return !OtherHeat(StepWork.Fold(text[start..]));
+    }
+
     /// <summary>The inside of the food, or a liquid that is no matter of the oven.</summary>
     private static bool OtherHeat(string clause) =>
         CoreHeat().IsMatch(clause) || (Liquid().IsMatch(clause) && !StepWork.NamesOven(clause));
@@ -358,7 +375,7 @@ public static partial class StepScenes
     [GeneratedRegex(@"[,.;:!?()]|\b(?:und|and|y|dann|then)\b", RegexOptions.IgnoreCase | Options, RegexLimits.MatchMs)]
     private static partial Regex Clause();
 
-    [GeneratedRegex(@"\bKERN|\bCORE\b|\bINTERNAL|\bINTERNA\b|\bINTERIOR\b|\bINSIDE\b", Options, RegexLimits.MatchMs)]
+    [GeneratedRegex(@"\bKERN|\bCORE\b|\bCENT(?:RE|ER)\b|\bINTERNAL|\bINTERNA\b|\bINTERIOR\b|\bINSIDE\b|\bINNEN|\bIM INNER|\bCENTRO\b", Options, RegexLimits.MatchMs)]
     private static partial Regex CoreHeat();
 
     [GeneratedRegex(@"WASSER\b|MILCH\b|OEL\b|FETT\b|\bWATER\b|\bMILK\b|\bOIL\b|\bAGUA\b|\bLECHE\b|\bACEITE\b", Options, RegexLimits.MatchMs)]

@@ -34,8 +34,8 @@
             @foreach (var (i, written) in Recipe.Instructions.Index())
             {
                 @* Oven temperatures and amounts in the device's measures (ADR 0080). *@
-                var step = Device.Step(written);
-                <li class="steps__item"><CheckLine Position="i">@(Mark is null ? null : Mark(i))<StepText Text="@step" Number="i + 1" Adapted="Adapted" LeftOut="LeftOut" LineNames="_lineNames" TimerLabel="@(time => T["Recipe.Timer.Start", time])" /></CheckLine></li>
+                var (step, oven) = Device.Step(written, Kitchen);
+                <li class="steps__item"><CheckLine Position="i">@(Mark is null ? null : Mark(i))<StepText Text="@step" Oven="oven" Number="i + 1" Adapted="Adapted" LeftOut="LeftOut" LineNames="_lineNames" TimerLabel="@(time => T["Recipe.Timer.Start", time])" /></CheckLine></li>
             }
         </ol>
     }
@@ -60,6 +60,9 @@
 
     /// <summary>What sits before a step (its position from 0), e.g. the mark of its picture.</summary>
     [Parameter] public RenderFragment<int>? Mark { get; set; }
+
+    /// <summary>The household's kitchen (docs/plans/kitchen-fit.md); null = the steps as written.</summary>
+    [Parameter] public Kitchen? Kitchen { get; set; }
 
     private IReadOnlyList<string> _lineNames = [];
 

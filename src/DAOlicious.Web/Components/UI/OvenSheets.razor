@@ -1,0 +1,50 @@
+@using DAOlicious.Web.Kitchens
+@using DAOlicious.Web.Recipes
+
+@* The two ways to heat the oven for a temperature in a step (docs/plans/kitchen-fit.md): one sheet per pair of
+   temperatures, opened by the temperature's chip (StepText). A tap on a picture is the whole answer; the household
+   keeps it for every recipe. The recipe's own mode carries a mark, so what it said stays one tap away. *@
+@foreach (var setting in Settings.DistinctBy(s => s.SheetId))
+{
+    var id = setting.SheetId;
+    <div id="@id" popover class="sheet oven-sheet" aria-labelledby="@($"{id}-title")">
+        <div class="sheet__head">
+            <h2 id="@($"{id}-title")" class="sheet__title">@T["Kitchen.Oven.Title"]</h2>
+            <button type="button" class="btn btn--quiet" popovertarget="@id" popovertargetaction="hide">@T["Common.Done"]</button>
+        </div>
+        <form method="post" action="@KitchenEndpoints.OvenPath" class="oven-sheet__modes" data-enhance data-close-sheet data-return-here>
+            <AntiforgeryToken />
+            <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+            @foreach (var mode in Modes)
+            {
+                var label = mode == OvenMode.Fan ? setting.Fan : setting.Conventional;
+                <button type="submit" name="@KitchenEndpoints.OvenField" value="@KitchenEndpoints.ValueOf(mode)" class="oven-tile"
+                        aria-pressed="@(Chosen == mode ? "true" : "false")" aria-label="@($"{Name(mode)}, {label}")">
+                    <StepPicture Scene="StepScene.Oven" Heat="mode" Empty />
+                    @* The chip's own face, symbol and number: what the step will show after the tap. *@
+                    <span class="oven-tile__degrees"><Icon Name="@StepText.OvenIcon(mode)" />@label</span>
+                    <span class="oven-tile__name">@Name(mode)</span>
+                    @if ((setting.Named ?? mode) == mode)
+                    {
+                        <span class="oven-tile__recipe">@T["Kitchen.Oven.Recipe"]</span>
+                    }
+                </button>
+            }
+        </form>
+    </div>
+}
+
+@code {
+    private static readonly OvenMode[] Modes = [OvenMode.Conventional, OvenMode.Fan];
+
+    /// <summary>The oven temperatures of the page's steps, in the device's measures (<see cref="DeviceMeasures.Step(string, Kitchen?)"/>).</summary>
+    [Parameter, EditorRequired] public IEnumerable<OvenSetting> Settings { get; set; } = [];
+
+    /// <summary>What the household has said so far; null = nothing.</summary>
+    [Parameter] public OvenMode? Chosen { get; set; }
+
+    /// <summary>The page to come back to; js/kitchen.js adds the step that is open.</summary>
+    [Parameter, EditorRequired] public string ReturnUrl { get; set; } = "";
+
+    private string Name(OvenMode mode) => mode == OvenMode.Fan ? T["Kitchen.Oven.Fan"] : T["Kitchen.Oven.Conventional"];
+}
